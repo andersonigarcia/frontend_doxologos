@@ -23,6 +23,8 @@ const CheckoutDirectPage = () => {
     const emailParam = searchParams.get('email');
     const valorParam = searchParams.get('valor');
     const tituloParam = searchParams.get('titulo');
+    const walletUsedParam = parseFloat(searchParams.get('wallet_used') || '0') || 0;
+    const tcleAcceptedParam = searchParams.get('tcle') === '1';
 
     const [booking, setBooking] = useState(null);
     const [inscricao, setInscricao] = useState(null);
@@ -80,7 +82,8 @@ const CheckoutDirectPage = () => {
     const [docType, setDocType] = useState('CPF');
     const [docNumber, setDocNumber] = useState('');
     const [payerEmail, setPayerEmail] = useState('');
-    const [acceptedTcle, setAcceptedTcle] = useState(false);
+    const [acceptedTcle, setAcceptedTcle] = useState(tcleAcceptedParam);
+    const [creatingMpLink, setCreatingMpLink] = useState(false);
 
     // Detecção dinâmica de bandeira, emissor e resiliência
     const [cardBrand, setCardBrand] = useState(null);
@@ -552,20 +555,70 @@ const CheckoutDirectPage = () => {
                     }
                 },
                 device_id: deviceId,
+                wallet_used: walletUsedParam > 0 ? walletUsedParam : undefined,
                 booking_id: bookingId || null,
                 inscricao_id: inscricaoId || null,
                 package_id: packageId || null,
                 paymentMethod: 'credit_card'
             };
 
-            console.log('💳 Processando pagamento com método:', paymentData.payment_method_id);
+            const classifyError = (msg) => {
+                const raw = msg || 'Não foi possível processar o pagamento com cartão.';
+                const lower = raw.toLowerCase();
 
-            const getRejectionTitle = (msg) => {
-                const lower = (msg || '').toLowerCase();
-                if (lower.includes('banco') || lower.includes('segurança') || lower.includes('autoriz') || lower.includes('recusad')) {
-                    return 'Não autorizado pelo seu banco';
+                if (
+                    lower.includes('failed to fetch') ||
+                    lower.includes('networkerror') ||
+                    lower.includes('load failed') ||
+                    lower.includes('instabilidade') ||
+                    lower.includes('comunicação') ||
+                    lower.includes('timeout') ||
+                    lower.includes('502') ||
+                    lower.includes('500')
+                ) {
+                    return {
+                        kind: 'technical',
+                        title: 'Instabilidade temporária na conexão',
+                        message: 'Não conseguimos completar a comunicação com a operadora neste instante. Sua vaga continua reservada — você pode tentar novamente, pagar via PIX ou usar o Link Seguro do Mercado Pago.'
+                    };
                 }
-                return 'Não foi possível concluir no cartão';
+
+                if (
+                    lower.includes('preencha todos os campos') ||
+                    lower.includes('e-mail válido') ||
+                    lower.includes('inválid') ||
+                    lower.includes('cvv') ||
+                    lower.includes('validade')
+                ) {
+                    return {
+                        kind: 'validation',
+                        title: 'Confira os dados informados',
+                        message: raw
+                    };
+                }
+
+                if (
+                    lower.includes('banco') ||
+                    lower.includes('segurança') ||
+                    lower.includes('autoriz') ||
+                    lower.includes('recusad') ||
+                    lower.includes('saldo') ||
+                    lower.includes('limite') ||
+                    lower.includes('tentativas') ||
+                    lower.includes('desativado')
+                ) {
+                    return {
+                        kind: 'bank_decline',
+                        title: 'Cartão não autorizado pelo banco emissor',
+                        message: raw
+                    };
+                }
+
+                return {
+                    kind: 'technical',
+                    title: 'Não foi possível concluir no cartão',
+                    message: raw
+                };
             };
 
             const result = await paymentOrchestrator.processPayment(
@@ -580,13 +633,18 @@ const CheckoutDirectPage = () => {
                         });
                     },
                     onError: (err) => {
-                        console.error('❌ Erro no orquestrador:', err);
-                        const errorMsg = err.message || 'Não foi possível processar o pagamento com cartão.';
-                        setPaymentError(errorMsg);
+                        logger.error('CheckoutDirectPage.orchestrator:error', err, {
+                            bookingId: bookingId || null,
+                            inscricaoId: inscricaoId || null,
+                            packageId: packageId || null,
+                            type: type || 'booking'
+                        });
+                        const classified = classifyError(err?.message);
+                        setPaymentError(classified);
                         toast({
                             variant: 'destructive',
-                            title: getRejectionTitle(errorMsg),
-                            description: errorMsg
+                            title: classified.title,
+                            description: classified.message
                         });
                         setProcessing(false);
                         if (stopMonitoring) stopMonitoring();
@@ -634,7 +692,8 @@ const CheckoutDirectPage = () => {
                             }
                         } else if (statusUpdate.status === 'rejected') {
                             const friendlyMsg = paymentOrchestrator.getErrorMessage(statusUpdate);
-                            setPaymentError(friendlyMsg);
+                            const classified = classifyError(friendlyMsg);
+                            setPaymentError(classified);
                             try {
                                 analytics.trackEvent('payment_error', {
                                     event_category: 'Checkout',
@@ -648,8 +707,8 @@ const CheckoutDirectPage = () => {
                             }
                             toast({
                                 variant: 'destructive',
-                                title: getRejectionTitle(friendlyMsg),
-                                description: friendlyMsg
+                                title: classified.title,
+                                description: classified.message
                             });
                             setProcessing(false);
                         }
@@ -662,17 +721,74 @@ const CheckoutDirectPage = () => {
             }
 
         } catch (error) {
-            console.error('❌ Erro no checkout:', error);
-            const errorMsg = error.message || 'Ocorreu um erro ao processar o pagamento.';
-            setPaymentError(errorMsg);
-            const lower = (errorMsg || '').toLowerCase();
-            const isBankDecline = lower.includes('banco') || lower.includes('segurança') || lower.includes('autoriz') || lower.includes('recusad');
+            logger.error('CheckoutDirectPage.handleSubmit:error', error, {
+                bookingId: bookingId || null,
+                inscricaoId: inscricaoId || null,
+                packageId: packageId || null,
+                type: type || 'booking'
+            });
+            const rawMsg = error?.message || 'Ocorreu um erro ao processar o pagamento.';
+            const lower = rawMsg.toLowerCase();
+            const isNetwork = lower.includes('failed to fetch') || lower.includes('networkerror') || lower.includes('load failed');
+            const classified = isNetwork
+                ? {
+                    kind: 'technical',
+                    title: 'Instabilidade temporária na conexão',
+                    message: 'Não conseguimos completar a comunicação com a operadora neste instante. Sua vaga continua reservada — tente novamente, pague via PIX ou use o Link Seguro do Mercado Pago.'
+                }
+                : {
+                    kind: lower.includes('banco') || lower.includes('autoriz') || lower.includes('recusad') ? 'bank_decline' : 'technical',
+                    title: lower.includes('banco') || lower.includes('autoriz') || lower.includes('recusad') ? 'Cartão não autorizado pelo banco emissor' : 'Não foi possível concluir no cartão',
+                    message: rawMsg
+                };
+            setPaymentError(classified);
             toast({
                 variant: 'destructive',
-                title: isBankDecline ? 'Não autorizado pelo seu banco' : 'Não foi possível concluir no cartão',
-                description: errorMsg
+                title: classified.title,
+                description: classified.message
             });
             setProcessing(false);
+        }
+    };
+
+    const handleMercadoPagoLinkFallback = async () => {
+        if (creatingMpLink) return;
+        setCreatingMpLink(true);
+        try {
+            const totalToPay = type === 'evento'
+                ? Number(inscricao?.evento?.valor || parseFloat(valorParam) || 0)
+                : packageId
+                    ? Number(packageData?.gross_amount || parseFloat(valorParam) || 0)
+                    : Number(booking?.valor_consulta || booking?.services?.price || parseFloat(valorParam) || 0);
+
+            const prefResult = await MercadoPagoService.createPreference({
+                ...(type === 'evento' ? { inscricao_id: inscricaoId } : packageId ? { package_id: packageId } : { booking_id: bookingId }),
+                amount: totalToPay,
+                wallet_used: walletUsedParam > 0 ? walletUsedParam : undefined,
+                description: type === 'evento'
+                    ? `Evento - ${inscricao?.evento?.titulo || 'Doxologos'}`
+                    : packageId
+                        ? `Pacote de Consultas (${packageData?.total_sessions || ''} sessões)`
+                        : `Consulta - ${booking?.services?.name || 'Doxologos'}`,
+                payer: {
+                    email: payerEmail?.trim() || booking?.patient_email || packageData?.patient_email || inscricao?.patient_email || '',
+                    name: cardholderName || booking?.patient_name || packageData?.patient_name || 'Paciente'
+                }
+            });
+
+            if (!prefResult.success || !prefResult.init_point) {
+                throw new Error(prefResult.error || 'Não foi possível gerar o link do Mercado Pago.');
+            }
+
+            window.location.href = prefResult.init_point;
+        } catch (err) {
+            logger.error('CheckoutDirectPage.mpLinkFallback:error', err, { bookingId, inscricaoId, packageId });
+            toast({
+                variant: 'destructive',
+                title: 'Não foi possível abrir o link do Mercado Pago',
+                description: 'Você pode concluir imediatamente via PIX clicando no botão verde acima.'
+            });
+            setCreatingMpLink(false);
         }
     };
 
@@ -737,33 +853,54 @@ const CheckoutDirectPage = () => {
                                 <div className="flex items-start gap-3">
                                     <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                                     <div className="flex-1 text-sm space-y-1">
-                                        <p className="font-bold text-amber-950 text-base">Seu banco não autorizou a tentativa no cartão</p>
-                                        <p className="text-amber-900 leading-relaxed">{paymentError}</p>
-                                        <p className="text-xs text-amber-800 pt-1">
-                                            A plataforma Doxologos está funcionando perfeitamente. Esta recusa é uma restrição do banco emissor do cartão por motivos de segurança do próprio banco para compras online.
+                                        <p className="font-bold text-amber-950 text-base">
+                                            {typeof paymentError === 'object' ? paymentError.title : 'Não foi possível concluir no cartão'}
                                         </p>
+                                        <p className="text-amber-900 leading-relaxed">
+                                            {typeof paymentError === 'object' ? paymentError.message : paymentError}
+                                        </p>
+                                        {typeof paymentError === 'object' && paymentError.kind === 'bank_decline' && (
+                                            <p className="text-xs text-amber-800 pt-1">
+                                                Dica: Essa recusa costuma ser uma proteção antifraude do banco emissor para compras online. Você pode tentar outro cartão, pagar via PIX ou concluir no ambiente do Mercado Pago.
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
-                                <div className="p-4 bg-white/95 rounded-xl border border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-                                    <div className="text-center sm:text-left">
-                                        <div className="flex items-center gap-2 justify-center sm:justify-start">
-                                            <span className="font-bold text-gray-900 text-sm">Sua vaga continua reservada!</span>
-                                            <span className="font-mono font-bold text-xs bg-amber-100 text-amber-900 px-2 py-0.5 rounded border border-amber-200">
-                                                {formatTimer(remainingSeconds)}
+                                <div className="p-4 bg-white/95 rounded-xl border border-amber-200 space-y-3">
+                                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                                        <div className="text-center sm:text-left">
+                                            <div className="flex items-center gap-2 justify-center sm:justify-start">
+                                                <span className="font-bold text-gray-900 text-sm">Sua vaga continua reservada!</span>
+                                                <span className="font-mono font-bold text-xs bg-amber-100 text-amber-900 px-2 py-0.5 rounded border border-amber-200">
+                                                    {formatTimer(remainingSeconds)}
+                                                </span>
+                                            </div>
+                                            <span className="text-xs text-gray-600 block mt-1">
+                                                Pague agora via PIX com aprovação instantânea ou conclua em outra tela pelo Link Seguro do Mercado Pago.
                                             </span>
                                         </div>
-                                        <span className="text-xs text-gray-600 block mt-1">
-                                            Pague agora via PIX com aprovação instantânea e garanta seu atendimento sem depender de liberação bancária do cartão.
-                                        </span>
+                                        <Button
+                                            type="button"
+                                            onClick={() => navigate(getPixCheckoutUrl())}
+                                            className="w-full sm:w-auto bg-[#2d8659] hover:bg-[#236b47] text-white font-semibold shadow-sm flex items-center justify-center gap-2 px-5 py-2.5 text-sm flex-shrink-0"
+                                        >
+                                            <Smartphone className="w-4 h-4" />
+                                            Pagar com PIX Agora
+                                        </Button>
                                     </div>
-                                    <Button
-                                        type="button"
-                                        onClick={() => navigate(getPixCheckoutUrl())}
-                                        className="w-full sm:w-auto bg-[#2d8659] hover:bg-[#236b47] text-white font-semibold shadow-sm flex items-center justify-center gap-2 px-5 py-2.5 text-sm flex-shrink-0"
-                                    >
-                                        <Smartphone className="w-4 h-4" />
-                                        Pagar com PIX Agora
-                                    </Button>
+                                    <div className="pt-2 border-t border-amber-100 flex flex-col sm:flex-row items-center justify-between gap-2">
+                                        <span className="text-xs text-gray-500">Prefere tentar no cartão pelo ambiente externo do Mercado Pago?</span>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            disabled={creatingMpLink}
+                                            onClick={handleMercadoPagoLinkFallback}
+                                            className="w-full sm:w-auto border-amber-300 text-amber-950 hover:bg-amber-50 text-xs font-medium"
+                                        >
+                                            {creatingMpLink ? 'Gerando link seguro...' : 'Abrir Link Seguro do Mercado Pago'}
+                                        </Button>
+                                    </div>
                                 </div>
                             </div>
                         )}

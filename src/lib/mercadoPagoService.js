@@ -233,33 +233,43 @@ export class MercadoPagoService {
         const {
             booking_id,
             inscricao_id,
+            package_id,
             amount,
+            wallet_used,
             description,
             payer,
             payment_methods
         } = paymentData || {};
 
-        const referenceId = booking_id || inscricao_id;
+        const referenceId = package_id || booking_id || inscricao_id;
         const logContext = {
             referenceId,
+            packageId: package_id || null,
+            bookingId: booking_id || null,
+            inscricaoId: inscricao_id || null,
             amount,
+            walletUsed: wallet_used || 0,
             description: description || null,
             payerEmail: payer?.email || null,
             customPaymentMethods: Boolean(payment_methods)
         };
 
         try {
-            if ((!booking_id && !inscricao_id) || !amount) {
-                throw new Error('booking_id ou inscricao_id e amount são obrigatórios');
+            if ((!booking_id && !inscricao_id && !package_id) || !amount) {
+                throw new Error('booking_id, inscricao_id ou package_id e amount são obrigatórios');
             }
 
             const payload = {
                 ...(booking_id ? { booking_id } : {}),
                 ...(inscricao_id ? { inscricao_id } : {}),
+                ...(package_id ? { package_id } : {}),
                 amount,
-                description: description || (booking_id
-                    ? `Consulta Online - Agendamento ${referenceId}`
-                    : `Pagamento de Evento - Inscrição ${referenceId}`),
+                ...(wallet_used ? { wallet_used } : {}),
+                description: description || (package_id
+                    ? `Pacote de Consultas - Pacote ${referenceId}`
+                    : booking_id
+                        ? `Consulta Online - Agendamento ${referenceId}`
+                        : `Pagamento de Evento - Inscrição ${referenceId}`),
                 payer: payer || {},
                 payment_methods: payment_methods || {
                     excluded_payment_methods: [],
@@ -732,9 +742,19 @@ export class MercadoPagoService {
 
         } catch (error) {
             logger.error('MercadoPagoService.processCardPayment:error', error, logContext);
+            const rawMsg = error?.message || '';
+            const isNetworkError =
+                error?.name === 'TypeError' ||
+                rawMsg.toLowerCase().includes('failed to fetch') ||
+                rawMsg.toLowerCase().includes('networkerror') ||
+                rawMsg.toLowerCase().includes('load failed');
+
             return {
                 success: false,
-                error: error.message
+                isNetworkError,
+                error: isNetworkError
+                    ? 'Instabilidade temporária na comunicação com o sistema de pagamento. Tente novamente, pague via PIX ou use o Link Seguro do Mercado Pago.'
+                    : rawMsg || 'Não foi possível processar o pagamento com cartão.'
             };
         }
     }
