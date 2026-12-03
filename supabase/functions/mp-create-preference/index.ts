@@ -51,19 +51,19 @@ Deno.serve(async (req) => {
     const body = await req.json();
     console.log('[MP] Body recebido:', JSON.stringify(body));
 
-    const { booking_id, inscricao_id, amount, description, payer, payment_methods, wallet_used } = body;
+    const { booking_id, inscricao_id, package_id, amount, description, payer, payment_methods, wallet_used } = body;
     console.log('[MP] payment_methods extraído:', payment_methods);
     console.log('[MP] wallet_used:', wallet_used);
 
-    if (!booking_id && !inscricao_id) {
+    if (!booking_id && !inscricao_id && !package_id) {
       return new Response(
-        JSON.stringify({ error: 'booking_id or inscricao_id required' }),
+        JSON.stringify({ error: 'booking_id, inscricao_id or package_id required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     const MP_ACCESS_TOKEN = Deno.env.get('MP_ACCESS_TOKEN') || '';
-    const FRONTEND_URL = Deno.env.get('FRONTEND_URL') || 'http://localhost:3000';
+    const FRONTEND_URL = Deno.env.get('FRONTEND_URL') || 'https://doxologos.com.br';
 
     if (!MP_ACCESS_TOKEN) {
       return new Response(
@@ -74,11 +74,46 @@ Deno.serve(async (req) => {
 
     let finalAmount = amount || 0;
     let payerData = payer || {};
-    let referenceId = booking_id || inscricao_id;
-    let referenceType = booking_id ? 'booking' : 'evento';
+    let referenceId = package_id || booking_id || inscricao_id;
+    let referenceType = package_id ? 'package' : booking_id ? 'booking' : 'evento';
+    const externalReference = package_id
+      ? `PACOTE_${package_id}`
+      : booking_id
+        ? booking_id
+        : `EVENTO_${inscricao_id}`;
 
+    // Se for pacote, buscar dados do pacote
+    if (package_id) {
+      const pkgRes = await fetch(`${SUPABASE_URL}/rest/v1/packages?select=*&id=eq.${package_id}`, {
+        headers: { 'apikey': SERVICE_ROLE, 'Authorization': `Bearer ${SERVICE_ROLE}` }
+      });
+
+      if (!pkgRes.ok) {
+        return new Response(
+          JSON.stringify({ error: 'package lookup failed' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const pkgs = await pkgRes.json();
+      const pkg = pkgs[0];
+
+      if (!pkg) {
+        return new Response(
+          JSON.stringify({ error: 'package not found' }),
+          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      finalAmount = amount || pkg.gross_amount || 0;
+      payerData = payer || {
+        name: pkg.patient_name,
+        email: pkg.patient_email
+      };
+      payerData.user_id = pkg.user_id;
+    }
     // Se for booking, buscar dados do booking
-    if (booking_id) {
+    else if (booking_id) {
       const bookingRes = await fetch(`${SUPABASE_URL}/rest/v1/bookings?select=*,services:service_id(*)&id=eq.${booking_id}`, {
         headers: { 'apikey': SERVICE_ROLE, 'Authorization': `Bearer ${SERVICE_ROLE}` }
       });
@@ -190,13 +225,13 @@ Deno.serve(async (req) => {
     // Criar objeto de preferência base
     const preference: any = {
       items: [{
-        title: description || (referenceType === 'booking' ? 'Consulta Online' : 'Inscrição em Evento'),
-        description: referenceType === 'booking' ? `Agendamento ${booking_id}` : `Evento ${inscricao_id}`,
+        title: description || (referenceType === 'package' ? 'Pacote de Consultas' : referenceType === 'booking' ? 'Consulta Online' : 'Inscrição em Evento'),
+        description: referenceType === 'package' ? `Pacote ${package_id}` : referenceType === 'booking' ? `Agendamento ${booking_id}` : `Evento ${inscricao_id}`,
         quantity: 1,
         unit_price: Number(finalAmount),
         currency_id: 'BRL'
       }],
-      external_reference: referenceId,
+      external_reference: externalReference,
       payer: {
         name: payerData.name,
         email: payerData.email,
@@ -204,10 +239,9 @@ Deno.serve(async (req) => {
         identification: payerData.identification || {},
         address: payerData.address || {}
       },
-      // Forçar checkout como guest (sem login)
-      purpose: 'wallet_purchase',
+      // Checkout Pro sem purpose='wallet_purchase' permite pagamento como convidado (guest)
+      // sem exigir login na conta Mercado Pago.
       binary_mode: false,
-      // Configurações adicionais para evitar login
       additional_info: JSON.stringify({
         items: [{
           id: referenceId,
@@ -217,7 +251,7 @@ Deno.serve(async (req) => {
         }]
       }),
       back_urls: {
-        success: `${FRONTEND_URL}/checkout/success?external_reference=${referenceId}&type=${referenceType}`,
+        success: `${FRONTEND_URL}/checkout/success?${referenceType === 'package' ? `package_id=${package_id}` : referenceType === 'booking' ? `booking_id=${booking_id}` : `inscricao_id=${inscricao_id}&type=evento`}`,
         failure: `${FRONTEND_URL}/checkout/failure?external_reference=${referenceId}&type=${referenceType}`,
         pending: `${FRONTEND_URL}/checkout/pending?external_reference=${referenceId}&type=${referenceType}`
       },
@@ -276,13 +310,13 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Create payment record
+    // Create payment record (colunas reais de public.payments)
     const paymentRecord: any = {
       mp_preference_id: mpJson.id,
       status: 'pending',
-      transaction_amount: finalAmount,
+      amount: finalAmount,
       wallet_balance_used: walletUsedAmount,
-      currency_id: 'BRL',
+      currency: 'BRL',
       payer_email: payerData.email,
       payment_url: mpJson.init_point,
       qr_code: mpJson.qr_code,
@@ -304,7 +338,7 @@ Deno.serve(async (req) => {
             p_amount: -walletUsedAmount,
             p_type: 'debit_payment',
             p_description: 'Pagamento parcial via carteira',
-            p_booking_id: booking_id
+            p_booking_id: booking_id || null
         });
 
         if (walletError) {
@@ -316,8 +350,10 @@ Deno.serve(async (req) => {
         }
     }
 
-    // Adicionar booking_id ou inscricao_id dependendo do tipo
-    if (booking_id) {
+    // Adicionar package_id, booking_id ou inscricao_id dependendo do tipo
+    if (package_id) {
+      paymentRecord.package_id = package_id;
+    } else if (booking_id) {
       paymentRecord.booking_id = booking_id;
     } else if (inscricao_id) {
       paymentRecord.inscricao_id = inscricao_id;

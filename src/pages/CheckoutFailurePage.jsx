@@ -81,8 +81,15 @@ const CheckoutFailurePage = () => {
     };
 
     const handleRetry = () => {
-        if (booking?.id) {
-            navigate(`/checkout?booking_id=${booking.id}`);
+        const refType = searchParams.get('type');
+        if (refType === 'package' && externalReference) {
+            navigate(`/checkout?package_id=${externalReference}`);
+        } else if (refType === 'evento' && externalReference) {
+            navigate(`/checkout?type=evento&inscricao_id=${externalReference}`);
+        } else if (booking?.id || externalReference) {
+            navigate(`/checkout?booking_id=${booking?.id || externalReference}`);
+        } else {
+            navigate('/paciente');
         }
     };
 

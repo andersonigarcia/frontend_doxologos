@@ -561,6 +561,23 @@ const CheckoutPage = () => {
                 user_id: sessionData?.user?.id
             };
 
+            // Fluxo Checkout Pro (botão "Pagar em ambiente seguro do Mercado Pago") para cartão sem token local
+            if ((selectedMethod === 'credit_card' || selectedMethod === 'debit_card') && !(usingCredit && creditCoversTotal)) {
+                logger.info('CheckoutPage.handlePayment:creating-mp-preference', buildLogContext({
+                    referenceId,
+                    amount,
+                    selectedMethod
+                }));
+
+                const prefResult = await MercadoPagoService.createPreference(paymentData);
+                if (!prefResult.success || !prefResult.init_point) {
+                    throw new Error(prefResult.error || 'Não foi possível gerar o link seguro do Mercado Pago.');
+                }
+
+                window.location.href = prefResult.init_point;
+                return;
+            }
+
             logger.info('CheckoutPage.handlePayment:using-orchestrator', buildLogContext({
                 referenceId,
                 amount,
@@ -834,9 +851,10 @@ const CheckoutPage = () => {
     };
 
     const navigateToDirectCard = () => {
-        if (!acceptedTcle) {
-            setAcceptedTcle(true);
-        }
+        const walletUsed = usingCredit && type !== 'evento'
+            ? Math.min(bookingTotal, availableCreditAmount)
+            : 0;
+        const resolvedEmail = payerEmail.trim() || fallbackEmail;
         const params = new URLSearchParams({
             ...(bookingId && { booking_id: bookingId }),
             ...(inscricaoId && { inscricao_id: inscricaoId }),
@@ -844,6 +862,9 @@ const CheckoutPage = () => {
             ...(type && { type }),
             ...(valorParam && { valor: valorParam }),
             ...(tituloParam && { titulo: tituloParam }),
+            ...(walletUsed > 0 && { wallet_used: String(walletUsed) }),
+            ...(acceptedTcle && { tcle: '1' }),
+            ...(resolvedEmail && { email: resolvedEmail }),
         });
         navigate(`/checkout-direct?${params.toString()}`);
     };
@@ -1115,7 +1136,18 @@ const CheckoutPage = () => {
                         }
                         handlePayment();
                     }}
-                    onPayDirectCard={navigateToDirectCard}
+                    onPayDirectCard={() => {
+                        if (!acceptedTcle) {
+                            tcleCardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+                            document.getElementById('tcle-checkbox')?.focus?.();
+                            toast({
+                                title: 'Confirme os termos antes de continuar',
+                                description: 'Marque a caixa de sigilo ético e termos de cuidado acima para prosseguir com o cartão.'
+                            });
+                            return;
+                        }
+                        navigateToDirectCard();
+                    }}
                     formatCurrency={MercadoPagoService.formatCurrency}
                 />
             )}

@@ -23,6 +23,8 @@ function buildPaymentReminderEmail(booking: any, frontendUrl: string): string {
 
   const valor = parseFloat(booking.valor_consulta || 0).toFixed(2).replace('.', ',');
 
+  const checkoutUrl = `${frontendUrl.replace(/\/$/, '')}/checkout?booking_id=${booking.id}`;
+
   return `
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -49,7 +51,7 @@ function buildPaymentReminderEmail(booking: any, frontendUrl: string): string {
       
       <p style="font-size: 16px; margin: 20px 0;">
         Você tem uma consulta agendada em breve, mas o pagamento ainda está pendente.
-        <strong>Clique no botão abaixo para finalizar o pagamento na sua área:</strong>
+        <strong>Clique no botão abaixo para concluir com PIX ou Cartão em poucos segundos, sem precisar fazer login novamente:</strong>
       </p>
 
       <div class="info-box">
@@ -61,13 +63,13 @@ function buildPaymentReminderEmail(booking: any, frontendUrl: string): string {
       </div>
 
       <p style="text-align: center; margin: 30px 0;">
-        <a href="${frontendUrl}/paciente" class="btn" style="font-size: 16px; padding: 16px 40px; text-decoration: none;">💳 Finalizar Pagamento</a>
+        <a href="${checkoutUrl}" class="btn" style="font-size: 16px; padding: 16px 40px; text-decoration: none;">💳 Concluir Pagamento Agora</a>
       </p>
 
       <div style="background: #dbeafe; padding: 20px; margin: 20px 0; border-radius: 6px; border-left: 4px solid #3b82f6;">
         <p style="margin: 0 0 10px 0; font-weight: bold; color: #1e40af;">✅ O que acontece após o pagamento:</p>
         <ul style="margin: 0; padding-left: 20px; color: #1e3a8a;">
-          <li>O link e senha da sala Zoom estarão disponíveis na sua área</li>
+          <li>O link da sua sala de atendimento online ficará disponível na sua área e por e-mail</li>
           <li>Você receberá um lembrete 24h antes da consulta</li>
           <li>Terá acesso ao histórico e informações da consulta</li>
         </ul>
@@ -112,11 +114,9 @@ export default async function handler(req: Request) {
     // ========================================
     const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
 
-    // Busca agendamentos futuros que não têm zoom_link ainda
-    // (indica que pagamento ainda não foi confirmado e reunião não foi criada)
-    // Ou agendamentos com status = 'pending'
+    // Busca agendamentos futuros realmente pendentes de pagamento (evita disparar para confirmados/cancelados)
     const bookingsRes = await fetch(
-      `${supabaseUrl}/rest/v1/bookings?booking_date=gte.${today}&zoom_link=is.null&select=id,patient_name,patient_email,booking_date,booking_time,valor_consulta,service_name,professional_name,last_payment_reminder_sent_at&order=booking_date.asc`,
+      `${supabaseUrl}/rest/v1/bookings?booking_date=gte.${today}&status=in.(pending,pending_payment,awaiting_payment)&or=(payment_status.is.null,payment_status.neq.approved)&select=id,patient_name,patient_email,booking_date,booking_time,valor_consulta,service_name,professional_name,last_payment_reminder_sent_at&order=booking_date.asc`,
       {
         headers: {
           Authorization: `Bearer ${supabaseKey}`,
