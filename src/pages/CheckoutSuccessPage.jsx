@@ -254,12 +254,22 @@ const CheckoutSuccessPage = () => {
                                             <div className="flex items-center text-gray-700">
                                                 <Calendar className="w-4 h-4 mr-2 text-blue-600" />
                                                 <span className="font-medium">
-                                                    {booking.booking_date ? new Date(booking.booking_date).toLocaleDateString('pt-BR', {
-                                                        weekday: 'long',
-                                                        year: 'numeric',
-                                                        month: 'long',
-                                                        day: 'numeric'
-                                                    }) : 'A combinar'}
+                                                    {booking.booking_date ? (
+                                                        String(booking.booking_date).includes('T')
+                                                            ? new Date(booking.booking_date).toLocaleDateString('pt-BR', {
+                                                                weekday: 'long',
+                                                                year: 'numeric',
+                                                                month: 'long',
+                                                                day: 'numeric',
+                                                                timeZone: 'UTC'
+                                                            })
+                                                            : new Date(`${booking.booking_date}T00:00:00`).toLocaleDateString('pt-BR', {
+                                                                weekday: 'long',
+                                                                year: 'numeric',
+                                                                month: 'long',
+                                                                day: 'numeric'
+                                                            })
+                                                    ) : 'A combinar'}
                                                 </span>
                                             </div>
                                             <div className="flex items-center text-gray-700">

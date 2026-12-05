@@ -66,6 +66,7 @@ const TerapiaVicioApostasPage = lazy(() => import('@/pages/TerapiaVicioApostasPa
 const TerapiaAbusoEspiritualPage = lazy(() => import('@/pages/TerapiaAbusoEspiritualPage'));
 const FaturamentoMensalPage = lazy(() => import('@/pages/FaturamentoMensalPage'));
 const GuiaEnemPage = lazy(() => import('@/pages/GuiaEnemPage'));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 
 
@@ -118,8 +119,9 @@ function AppContent() {
     }
   }, [location, navigate]);
 
-  // Keep WhatsApp support accessible across the booking funnel (button sits above mobile sticky CTAs)
-  const shouldHideWhatsApp = false;
+  // Oculta botão flutuante de WhatsApp em rotas clínicas/internas onde há navegação inferior ou teleconsulta
+  const shouldHideWhatsApp = ['/sala-espera', '/profissional', '/admin', '/checkout-direct']
+    .some((prefix) => location.pathname.startsWith(prefix));
 
   return (
     <div className="min-h-screen">
@@ -177,6 +179,8 @@ function AppContent() {
               <PacientePage />
             </PageErrorBoundary>
           } />
+          <Route path="/paciente" element={<Navigate to="/area-do-paciente" replace />} />
+          <Route path="/privacidade" element={<Navigate to="/termos-e-condicoes" replace />} />
           <Route path="/sala-espera/:id" element={
             <PageErrorBoundary pageName="Sala de Espera">
               <SalaEsperaPage />
@@ -542,6 +546,11 @@ function AppContent() {
           <Route path="/teste-abuso-espiritual-violencia-eclesiastica" element={
             <PageErrorBoundary pageName="Inventário de Violência Eclesiástica e Abuso Espiritual">
               <AssessmentPage />
+            </PageErrorBoundary>
+          } />
+          <Route path="*" element={
+            <PageErrorBoundary pageName="Página não encontrada">
+              <NotFoundPage />
             </PageErrorBoundary>
           } />
 

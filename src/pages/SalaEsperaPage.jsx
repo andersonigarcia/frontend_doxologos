@@ -176,7 +176,7 @@ const SalaEsperaPage = () => {
     }
     
     if (error || !booking) {
-        const backPath = userRole === 'professional' ? '/profissional' : '/paciente';
+        const backPath = userRole === 'professional' ? '/profissional' : '/area-do-paciente';
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
                 <div className="bg-white p-8 rounded-xl shadow-lg max-w-md w-full text-center">
@@ -311,7 +311,7 @@ const SalaEsperaPage = () => {
                                     </Button>
                                 )}
                                 <Button
-                                    onClick={() => navigate(isStaffViewer ? '/profissional' : '/paciente')}
+                                    onClick={() => navigate(isStaffViewer ? '/profissional' : '/area-do-paciente')}
                                     variant="outline"
                                     className="border-gray-300"
                                 >
@@ -367,7 +367,7 @@ const SalaEsperaPage = () => {
                                         <li>Retorne a esta página 5 minutos antes do início</li>
                                     </ul>
                                 </div>
-                                <Button onClick={() => navigate('/paciente')} variant="outline" className="border-gray-300 text-gray-700">
+                                <Button onClick={() => navigate('/area-do-paciente')} variant="outline" className="border-gray-300 text-gray-700">
                                     <ArrowLeft className="w-4 h-4 mr-2" /> Voltar à Área do Paciente
                                 </Button>
                             </motion.div>
@@ -516,7 +516,7 @@ const SalaEsperaPage = () => {
 
                                     <Button
                                         variant="outline"
-                                        onClick={() => navigate('/paciente')}
+                                        onClick={() => navigate('/area-do-paciente')}
                                         className="w-full text-xs h-10 border-gray-300"
                                     >
                                         Voltar à Área do Paciente

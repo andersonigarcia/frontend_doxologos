@@ -28,7 +28,7 @@ const CheckoutStickyCtaMobile = ({
                             className="w-full bg-[#2d8659] hover:bg-[#236b47] text-white font-bold h-12 rounded-xl shadow-md text-sm flex items-center justify-center gap-1.5"
                         >
                             <CreditCard className="w-4 h-4" />
-                            Pagar com Cartão
+                            {selectedMethod === 'debit_card' ? 'Pagar com Débito' : 'Pagar com Cartão'}
                         </Button>
                     ) : (
                         <Button

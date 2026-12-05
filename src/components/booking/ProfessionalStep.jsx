@@ -409,8 +409,17 @@ const ProfessionalStep = ({
     return 'individual';
   };
 
+  const selectedProfObj = useMemo(
+    () => professionals.find((p) => p.id === selectedProfessional) || null,
+    [professionals, selectedProfessional]
+  );
+
   const servicesWithDetails = useMemo(() => {
-    return services.map((service) => {
+    const baseServices = isServiceOnly && selectedProfObj?.services_ids?.length > 0
+      ? services.filter((s) => selectedProfObj.services_ids.includes(s.id))
+      : services;
+
+    return baseServices.map((service) => {
       const professionalCount = professionals.filter(
         (professional) => professional.services_ids && professional.services_ids.includes(service.id)
       ).length;
@@ -420,7 +429,7 @@ const ProfessionalStep = ({
         category: getServiceCategory(service.name)
       };
     });
-  }, [services, professionals]);
+  }, [services, professionals, isServiceOnly, selectedProfObj]);
 
   const maxProfCount = useMemo(() => {
     if (!servicesWithDetails.length) return 0;
@@ -517,6 +526,20 @@ const ProfessionalStep = ({
       {stageIndicator === 'service' ? <div className="text-center mb-8">
         <h2 className="text-3xl font-bold mb-3">Qual atendimento você procura?</h2>
         <p className="text-gray-600 text-lg">Selecione a especialidade desejada para encontrarmos o psicólogo ideal para o seu momento.</p>
+        {isServiceOnly && selectedProfObj && (
+          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900">
+            <span>
+              Agendando com <strong>{selectedProfObj.name}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => onSelectProfessional?.('')}
+              className="font-semibold text-[#1b3c37] underline hover:text-[#132d29] ml-1"
+            >
+              Escolher outro profissional
+            </button>
+          </div>
+        )}
       </div> : ''}
 
 

@@ -61,7 +61,7 @@ const LgpdCookieBanner = () => {
     <div
       role="region"
       aria-label="Gestão de Consentimento de Cookies LGPD"
-      className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6 bg-slate-900/95 backdrop-blur-md text-white border-t border-slate-800 shadow-2xl transition-all duration-300 animate-in slide-in-from-bottom"
+      className="fixed bottom-0 left-0 right-0 z-[60] p-4 md:p-6 bg-slate-900/95 backdrop-blur-md text-white border-t border-slate-800 shadow-2xl transition-all duration-300 animate-in slide-in-from-bottom"
     >
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         {/* Ícone e Texto Informativo */}
@@ -77,8 +77,8 @@ const LgpdCookieBanner = () => {
             <p>
               Utilizamos cookies essenciais para garantir o funcionamento seguro do agendamento de consultas e telepsicologia. 
               Também usamos cookies de analytics para aprimorar sua experiência. Saiba mais em nossa{' '}
-              <Link to="/privacidade" className="text-indigo-400 underline hover:text-indigo-300 transition-colors">
-                Política de Privacidade
+              <Link to="/termos-e-condicoes" className="text-indigo-400 underline hover:text-indigo-300 transition-colors">
+                Termos e Política de Privacidade
               </Link>.
             </p>
 

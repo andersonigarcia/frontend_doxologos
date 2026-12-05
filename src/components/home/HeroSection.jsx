@@ -24,7 +24,7 @@ const HeroSection = ({
   }
 
   return (
-    <section id="inicio" className="pt-24 sm:pt-32 pb-12 sm:pb-20 hero-gradient">
+    <section id="inicio" className="pt-28 sm:pt-36 pb-12 sm:pb-20 hero-gradient">
       <div className="container mx-auto px-4">
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
           {/* Conteúdo Principal - Otimizado para Mobile */}
@@ -32,7 +32,7 @@ const HeroSection = ({
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
-            className="order-2 md:order-1"
+            className="order-1"
           >
             {/* Título Mobile-Optimized - Editorial Serif */}
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 leading-tight text-[#1b3c37]" id="hero-title">
@@ -116,7 +116,7 @@ const HeroSection = ({
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
-            className="order-1 md:order-2"
+            className="order-2"
           >
             <VideoShowcase
               videos={videos}

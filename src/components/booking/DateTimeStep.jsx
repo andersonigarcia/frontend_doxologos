@@ -35,8 +35,10 @@ const DateTimeStep = ({
   onSelectTime,
   selectedSlots = [],
   onToggleSlot,
+  onSelectSingleSlot,
   onRemoveSlot,
   onClearSlots,
+  requestedPackageCount = 0,
   currentMonth,
   onPrevMonth,
   onNextMonth,
@@ -54,6 +56,25 @@ const DateTimeStep = ({
 }) => {
 
   const professional = professionals.find((prof) => prof.id === selectedProfessional);
+  const [bookingMode, setBookingMode] = useState(() =>
+    requestedPackageCount > 1 || selectedSlots.length > 1 ? 'package' : 'single'
+  );
+
+  React.useEffect(() => {
+    if (requestedPackageCount > 1 || selectedSlots.length > 1) {
+      setBookingMode('package');
+    }
+  }, [requestedPackageCount, selectedSlots.length]);
+
+  const handleModeChange = (mode) => {
+    setBookingMode(mode);
+    if (mode === 'single' && selectedSlots.length > 1) {
+      const latestSlot = selectedSlots[selectedSlots.length - 1];
+      if (onSelectSingleSlot) {
+        onSelectSingleSlot(latestSlot);
+      }
+    }
+  };
 
   // Datas disponíveis no mês exibido
   const availableDatesInMonth = useMemo(() => {
@@ -176,14 +197,24 @@ const DateTimeStep = ({
 
   const timePeriods = groupTimesByPeriod(availableTimes);
 
-  // Handler com suporte a marcar e desmarcar horário
+  // Handler com suporte a modo avulso (1 horário) e pacote (múltiplos horários)
   const handleSlotToggle = (time) => {
     const isSlotSelected = selectedSlots.some((s) => s.date === selectedDate && s.time === time);
+    if (bookingMode === 'single') {
+      if (isSlotSelected) {
+        onSelectSingleSlot ? onSelectSingleSlot(null) : onToggleSlot?.({ date: selectedDate, time });
+      } else {
+        onSelectTime?.(time);
+        onSelectSingleSlot
+          ? onSelectSingleSlot({ date: selectedDate, time })
+          : onToggleSlot?.({ date: selectedDate, time });
+      }
+      return;
+    }
+
     if (isSlotSelected) {
-      // Ao desmarcar horário, remove do pacote e não reaplica como selectedTime
       onToggleSlot?.({ date: selectedDate, time });
     } else {
-      // Ao marcar novo horário
       onSelectTime?.(time);
       onToggleSlot?.({ date: selectedDate, time });
     }
@@ -293,7 +324,45 @@ const DateTimeStep = ({
         </div>
       </div>
 
-      {/* Carrinho de Agendamento Múltiplo / Pacote de Sessões */}
+      {/* Seletor Explícito de Modalidade: Consulta Avulsa vs Pacote */}
+      <div className="mb-6">
+        <div
+          role="radiogroup"
+          aria-label="Modalidade de agendamento"
+          className="grid grid-cols-2 gap-2 p-1.5 bg-gray-100 rounded-xl border border-gray-200 max-w-lg mx-auto"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked={bookingMode === 'single'}
+            onClick={() => handleModeChange('single')}
+            className={`px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all min-h-[44px] ${
+              bookingMode === 'single'
+                ? 'bg-white text-[#1b3c37] shadow-sm ring-1 ring-[#1b3c37]/15'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            Consulta Avulsa (1 sessão)
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={bookingMode === 'package'}
+            onClick={() => handleModeChange('package')}
+            className={`px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all min-h-[44px] flex items-center justify-center gap-1.5 ${
+              bookingMode === 'package'
+                ? 'bg-white text-[#1b3c37] shadow-sm ring-1 ring-[#1b3c37]/15'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+            <span>Pacote (2+ sessões)</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Carrinho de Agendamento Múltiplo / Pacote de Sessões (visível apenas no modo Pacote) */}
+      {bookingMode === 'package' && (
       <div className={`mb-6 p-3 sm:p-4 bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 rounded-xl border-2 border-emerald-300/70 shadow-sm ${selectedSlots.length === 0 ? 'py-3' : ''}`}>
         <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 ${selectedSlots.length > 0 ? 'mb-3 pb-3 border-b border-emerald-200/60' : ''}`}>
           <div className="flex items-center gap-2.5">
@@ -301,23 +370,22 @@ const DateTimeStep = ({
               <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-sm sm:text-base flex items-center gap-2">
-                Agendamento Múltiplo (Pacote de Sessões)
+              <h3 className="font-bold text-gray-900 text-sm sm:text-base flex flex-wrap items-center gap-2">
+                Pacote de Sessões
+                {requestedPackageCount > 1 && selectedSlots.length < requestedPackageCount && (
+                  <span className="px-2 py-0.5 text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 rounded-full">
+                    Meta sugerida: {requestedPackageCount} sessões
+                  </span>
+                )}
                 {selectedSlots.length > 0 && (
                   <span className="px-2 py-0.5 text-xs font-extrabold bg-[#1b5e20] text-white rounded-full">
                     {selectedSlots.length} {selectedSlots.length === 1 ? 'Sessão' : 'Sessões'}
                   </span>
                 )}
               </h3>
-              {selectedSlots.length > 0 ? (
-                <p className="text-xs text-gray-700 mt-0.5">
-                  Selecione uma ou mais datas/horários para garantir sua agenda inteira com pagamento único.
-                </p>
-              ) : (
-                <p className="text-xs text-gray-700 hidden sm:block mt-0.5">
-                  Selecione uma ou mais datas/horários para garantir sua agenda inteira com pagamento único.
-                </p>
-              )}
+              <p className="text-xs text-gray-700 mt-0.5">
+                Selecione datas e horários no calendário para reservar seu acompanhamento com pagamento único.
+              </p>
             </div>
           </div>
           {selectedSlots.length > 0 && (
@@ -375,6 +443,7 @@ const DateTimeStep = ({
           </p>
         )}
       </div>
+      )}
 
       <div className="grid lg:grid-cols-2 gap-6 mb-6">
 
@@ -587,10 +656,10 @@ const DateTimeStep = ({
                                   onClick={() => !disabled && handleSlotToggle(time)}
                                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !disabled && handleSlotToggle(time)}
                                   disabled={disabled}
-                                  role="checkbox"
+                                  role={bookingMode === 'package' ? 'checkbox' : 'radio'}
                                   aria-checked={isSlotSelected}
                                   aria-disabled={disabled}
-                                  aria-label={`Horário ${time} da manhã${disabled ? ', ocupado' : isSlotSelected ? ', selecionado no pacote' : ''}`}
+                                  aria-label={`Horário ${time} da manhã${disabled ? ', ocupado' : isSlotSelected ? ', selecionado' : ''}`}
                                   className={`h-14 md:h-12 p-3 rounded-lg border-2 transition-all duration-300 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${disabled
                                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200 line-through'
                                     : isSlotSelected
@@ -599,7 +668,7 @@ const DateTimeStep = ({
                                     }`}
                                   whileHover={!disabled ? { scale: 1.02, y: -2 } : {}}
                                   whileTap={!disabled ? { scale: 0.98 } : {}}
-                                  title={disabled ? 'Horário não disponível' : `Adicionar/remover ${time} no pacote`}
+                                  title={disabled ? 'Horário não disponível' : bookingMode === 'package' ? `Adicionar/remover ${time} no pacote` : `Selecionar ${time}`}
                                 >
                                   <div className="text-base flex items-center justify-center gap-1.5">
                                     {isSlotSelected && <Check className="w-4 h-4" aria-hidden="true" />}
@@ -632,10 +701,10 @@ const DateTimeStep = ({
                                   onClick={() => !disabled && handleSlotToggle(time)}
                                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !disabled && handleSlotToggle(time)}
                                   disabled={disabled}
-                                  role="checkbox"
+                                  role={bookingMode === 'package' ? 'checkbox' : 'radio'}
                                   aria-checked={isSlotSelected}
                                   aria-disabled={disabled}
-                                  aria-label={`Horário ${time} da tarde${disabled ? ', ocupado' : isSlotSelected ? ', selecionado no pacote' : ''}`}
+                                  aria-label={`Horário ${time} da tarde${disabled ? ', ocupado' : isSlotSelected ? ', selecionado' : ''}`}
                                   className={`h-14 md:h-12 p-3 rounded-lg border-2 transition-all duration-300 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${disabled
                                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200 line-through'
                                     : isSlotSelected
@@ -644,7 +713,7 @@ const DateTimeStep = ({
                                     }`}
                                   whileHover={!disabled ? { scale: 1.02, y: -2 } : {}}
                                   whileTap={!disabled ? { scale: 0.98 } : {}}
-                                  title={disabled ? 'Horário não disponível' : `Adicionar/remover ${time} no pacote`}
+                                  title={disabled ? 'Horário não disponível' : bookingMode === 'package' ? `Adicionar/remover ${time} no pacote` : `Selecionar ${time}`}
                                 >
                                   <div className="text-base flex items-center justify-center gap-1.5">
                                     {isSlotSelected && <Check className="w-4 h-4" aria-hidden="true" />}
@@ -677,10 +746,10 @@ const DateTimeStep = ({
                                   onClick={() => !disabled && handleSlotToggle(time)}
                                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !disabled && handleSlotToggle(time)}
                                   disabled={disabled}
-                                  role="checkbox"
+                                  role={bookingMode === 'package' ? 'checkbox' : 'radio'}
                                   aria-checked={isSlotSelected}
                                   aria-disabled={disabled}
-                                  aria-label={`Horário ${time} da noite${disabled ? ', ocupado' : isSlotSelected ? ', selecionado no pacote' : ''}`}
+                                  aria-label={`Horário ${time} da noite${disabled ? ', ocupado' : isSlotSelected ? ', selecionado' : ''}`}
                                   className={`h-14 md:h-12 p-3 rounded-lg border-2 transition-all duration-300 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${disabled
                                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200 line-through'
                                     : isSlotSelected
@@ -689,7 +758,7 @@ const DateTimeStep = ({
                                     }`}
                                   whileHover={!disabled ? { scale: 1.02, y: -2 } : {}}
                                   whileTap={!disabled ? { scale: 0.98 } : {}}
-                                  title={disabled ? 'Horário não disponível' : `Adicionar/remover ${time} no pacote`}
+                                  title={disabled ? 'Horário não disponível' : bookingMode === 'package' ? `Adicionar/remover ${time} no pacote` : `Selecionar ${time}`}
                                 >
                                   <div className="text-base flex items-center justify-center gap-1.5">
                                     {isSlotSelected && <Check className="w-4 h-4" aria-hidden="true" />}

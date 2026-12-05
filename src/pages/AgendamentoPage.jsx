@@ -98,6 +98,11 @@ const AgendamentoPage = () => {
   const serviceParam = searchParams.get('service');
   const specialtyParam = searchParams.get('specialty');
   const professionalParam = searchParams.get('professional');
+  const pacoteParam = searchParams.get('pacote');
+  const requestedPackageCount = useMemo(() => {
+    const parsed = Number.parseInt(pacoteParam || '', 10);
+    return Number.isFinite(parsed) && parsed > 1 ? parsed : 0;
+  }, [pacoteParam]);
   const assessmentParam = searchParams.get('assessment');
   const severityParam = searchParams.get('severity');
   const nameParam = searchParams.get('name');
@@ -149,6 +154,17 @@ const AgendamentoPage = () => {
       }
       return next;
     });
+  };
+
+  const handleSelectSingleSlot = (slot) => {
+    if (!slot?.date || !slot?.time) {
+      setSelectedSlots([]);
+      setSelectedTime('');
+      return;
+    }
+    setSelectedDate(slot.date);
+    setSelectedTime(slot.time);
+    setSelectedSlots([slot]);
   };
 
   const handleClearSlots = () => {
@@ -229,9 +245,14 @@ const AgendamentoPage = () => {
 
   const handleServiceSelect = (serviceId) => {
     setSelectedService(serviceId);
-    setSelectedProfessional('');
+    const currentProf = professionals.find((p) => p.id === selectedProfessional);
+    const supportsService = Boolean(currentProf?.services_ids?.includes(serviceId));
+    if (!supportsService) {
+      setSelectedProfessional('');
+    }
     setSelectedDate('');
     setSelectedTime('');
+    setSelectedSlots([]);
   };
 
   const handleProfessionalSelect = (professionalId) => {
@@ -379,10 +400,17 @@ const AgendamentoPage = () => {
       if (matchedProf) {
         setSelectedProfessional(matchedProf.id);
         deepLinkProcessedRef.current.professional = true;
-        setStep((prev) => (prev <= 2 ? 3 : prev));
+
+        if (selectedService || serviceParam || specialtyParam) {
+          setStep((prev) => (prev <= 2 ? 3 : prev));
+        } else if (Array.isArray(matchedProf.services_ids) && matchedProf.services_ids.length === 1) {
+          setSelectedService(matchedProf.services_ids[0]);
+          deepLinkProcessedRef.current.service = true;
+          setStep((prev) => (prev <= 2 ? 3 : prev));
+        }
       }
     }
-  }, [professionals, professionalParam]);
+  }, [professionals, professionalParam, selectedService, serviceParam, specialtyParam]);
 
   // Preenchimento de dados do lead no formulário caso tenham vindo da autoavaliação
   const patientDataPrefilledRef = useRef(false);
@@ -1019,7 +1047,7 @@ const AgendamentoPage = () => {
     }
 
 
-    const selectedDateTime = new Date(`${selectedDate}T${selectedTime}:00`);
+    const selectedDateTime = new Date(`${effectiveDate}T${effectiveTime}:00`);
     if (Number.isNaN(selectedDateTime.getTime())) {
       toast({
         variant: 'destructive',
@@ -1500,8 +1528,17 @@ const AgendamentoPage = () => {
                 bookingStartTrackedRef.current = true;
                 try { trackBookingStart(); } catch (e) { /* ignore */ }
               }
-              trackBookingStep(2, { step_name: 'professional_selected', professionalId: selectedProfessional, serviceId: selectedService });
-              setStep(2);
+              const preselectedProf = professionals.find((p) => p.id === selectedProfessional);
+              const canJumpToSchedule = Boolean(
+                selectedProfessional && preselectedProf?.services_ids?.includes(selectedService)
+              );
+              if (canJumpToSchedule) {
+                trackBookingStep(3, { step_name: 'datetime_step', professionalId: selectedProfessional, serviceId: selectedService });
+                setStep(3);
+              } else {
+                trackBookingStep(2, { step_name: 'professional_selected', professionalId: selectedProfessional, serviceId: selectedService });
+                setStep(2);
+              }
             }}
             availability={availability}
             displayMode="service-only"
@@ -1535,8 +1572,10 @@ const AgendamentoPage = () => {
             onSelectTime={setSelectedTime}
             selectedSlots={selectedSlots}
             onToggleSlot={handleToggleSlot}
+            onSelectSingleSlot={handleSelectSingleSlot}
             onRemoveSlot={handleRemoveSlot}
             onClearSlots={handleClearSlots}
+            requestedPackageCount={requestedPackageCount}
             currentMonth={currentMonth}
             onPrevMonth={prevMonth}
             onNextMonth={nextMonth}

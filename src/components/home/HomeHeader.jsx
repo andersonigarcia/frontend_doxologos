@@ -121,6 +121,23 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
             )}
             {user ? (
               <>
+                <Link
+                  to="/agendamento"
+                  onClick={() => {
+                    try {
+                      analytics.trackEvent('cta_click', {
+                        event_category: 'Conversion',
+                        event_label: 'agendar_consulta',
+                        page_section: 'header_desktop_logged_in'
+                      });
+                    } catch (e) {}
+                  }}
+                >
+                  <Button size="sm" className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] flex items-center gap-1.5 shadow-sm font-medium">
+                    <Calendar className="w-4 h-4" />
+                    Agendar Consulta
+                  </Button>
+                </Link>
                 <div className="h-6 w-px bg-[#e4ded5]" />
                 <UserBadge user={user} userRole={userRole} onLogout={onLogout} layout="row" showLogoutButton />
               </>
@@ -146,6 +163,7 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
           </div>
 
           <button
+            id="mobile-menu-button"
             className="md:hidden p-2 rounded-lg text-[#1b3c37] hover:bg-[#e4ded5]/50"
             onClick={onToggleMenu}
             aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
@@ -196,7 +214,25 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
               </Link>
             )}
             {user ? (
-              <div className="border-t border-[#e4ded5] pt-4">
+              <div className="border-t border-[#e4ded5] pt-4 space-y-3">
+                <Link
+                  to="/agendamento"
+                  className="block"
+                  onClick={() => {
+                    try {
+                      analytics.trackEvent('cta_click', {
+                        event_category: 'Conversion',
+                        event_label: 'agendar_consulta',
+                        page_section: 'header_mobile_logged_in'
+                      });
+                    } catch (e) {}
+                  }}
+                >
+                  <Button className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] flex items-center justify-center gap-2">
+                    <Calendar className="w-4 h-4" />
+                    Agendar Consulta
+                  </Button>
+                </Link>
                 <UserBadge
                   user={user}
                   userRole={userRole}
