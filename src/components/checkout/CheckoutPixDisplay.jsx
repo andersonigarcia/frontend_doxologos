@@ -43,23 +43,23 @@ const CheckoutPixDisplay = ({
 
     return (
         <div ref={containerRef} id="checkout-pix-display">
-            <Card className="p-5 sm:p-6 border-2 border-emerald-500/30 shadow-lg">
-            <h3 className="text-xl font-bold mb-4 text-center text-emerald-900 flex items-center justify-center gap-2">
-                <Smartphone className="w-5 h-5 text-emerald-600" />
+            <Card className="p-5 sm:p-6 border-2 border-[#1b3c37]/25 shadow-lg">
+            <h3 className="text-xl font-bold mb-4 text-center text-[#1b3c37] flex items-center justify-center gap-2">
+                <Smartphone className="w-5 h-5 text-[#1b3c37]" />
                 Pague com PIX
             </h3>
 
             <div className="flex flex-col items-center">
                 {/* Destaque Mobile: Copia e Cola no mesmo aparelho */}
-                <div className="w-full bg-emerald-50/80 border border-emerald-200 p-4 rounded-xl mb-5 text-center">
-                    <p className="text-xs font-semibold text-emerald-800 mb-2">
+                <div className="w-full bg-[#edf0ed] border border-[#9bab9b]/40 p-4 rounded-xl mb-5 text-center">
+                    <p className="text-xs font-semibold text-[#1b3c37] mb-2">
                         📲 Pagamento no celular: Copie o código abaixo e cole no app do seu banco
                     </p>
 
                     <Button
                         size="lg"
                         onClick={handleCopyClick}
-                        className="w-full bg-[#2d8659] hover:bg-[#236b47] text-white font-bold h-12 text-base shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all touch-manipulation"
+                        className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] font-bold h-12 text-base shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all touch-manipulation"
                     >
                         <Smartphone className="w-5 h-5" />
                         Copiar Código PIX Copia e Cola
@@ -119,7 +119,7 @@ const CheckoutPixDisplay = ({
                                     });
                                 } catch (e) {}
                             }}
-                            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1b5e20] hover:underline min-h-[36px]"
+                            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1b3c37] hover:underline min-h-[36px]"
                         >
                             <MessageCircle className="w-4 h-4" />
                             Teve dificuldade com o PIX? Fale conosco no WhatsApp

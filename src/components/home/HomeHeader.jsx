@@ -37,10 +37,10 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
 
 
   return (
-    <header className="fixed top-0 w-full bg-[#f8f6f0]/95 backdrop-blur-md border-b border-[#e4ded5] shadow-xs z-50">
+    <header className="fixed top-0 w-full bg-[#f8f6f0] border-b border-[#e4ded5] shadow-xs z-50">
       {/* Top Announcement Bar - Especial ENEM */}
       {ENEM_CAMPAIGN.active && !bannerDismissed && (
-        <div className="bg-[#1b3c37] text-white text-xs sm:text-sm py-2 px-3 border-b border-[#2d8659]/30">
+        <div className="bg-[#1b3c37] text-white text-xs sm:text-sm py-2 px-3 border-b border-[#c9baa3]/25">
           <div className="container mx-auto flex items-center justify-between gap-2">
             <Link
               to={ENEM_CAMPAIGN.route}
@@ -61,14 +61,14 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
               <span className="font-medium text-[#f0ebe1] text-xs sm:text-sm truncate">
                 📘 Guia para Famílias: Como apoiar seu filho sem aumentar a pressão
               </span>
-              <span className="text-[#a9d6c3] font-bold text-xs shrink-0 flex items-center gap-1">
+              <span className="text-[#c9baa3] font-bold text-xs shrink-0 flex items-center gap-1">
                 Acessar Guia →
               </span>
             </Link>
             <button
               onClick={handleDismissBanner}
               aria-label="Fechar aviso do ENEM"
-              className="text-[#a9d6c3] hover:text-white p-1 rounded-sm transition-colors shrink-0"
+              className="text-[#c9baa3] hover:text-white p-1 rounded-sm transition-colors shrink-0"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -94,7 +94,7 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
               className="text-[#262624] hover:text-[#1b3c37] transition-colors font-medium text-sm inline-flex items-center gap-1.5"
             >
               <span>{ferramentasNavItem.label}</span>
-              <span className="text-[10px] bg-emerald-100 text-[#2d8659] px-1.5 py-0.5 rounded-full font-bold">{assessmentsCount} Testes</span>
+              <span className="text-[10px] bg-[#2d8659]/10 text-[#1e6b44] border border-[#2d8659]/25 px-1.5 py-0.5 rounded-full font-bold">{assessmentsCount} Testes</span>
             </Link>
 
             <Link
@@ -107,10 +107,10 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
             {ENEM_CAMPAIGN.active && (
               <Link
                 to={ENEM_CAMPAIGN.route}
-                className="text-[#1b3c37] hover:text-[#2d8659] transition-colors font-semibold text-sm inline-flex items-center gap-1.5"
+                className="text-[#1b3c37] hover:text-[#132d29] transition-colors font-semibold text-sm inline-flex items-center gap-1.5"
               >
                 <span>Guia ENEM</span>
-                <span className="text-[10px] bg-emerald-100 text-[#2d8659] px-1.5 py-0.5 rounded-full font-bold">Novo</span>
+                <span className="text-[10px] bg-[#f4efe6] text-[#8a6523] border border-[#c9baa3] px-1.5 py-0.5 rounded-full font-bold">Novo</span>
               </Link>
             )}
 
@@ -190,7 +190,7 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
             ))}
             <Link to={ferramentasNavItem.to} className="block text-[#262624] hover:text-[#1b3c37] font-medium flex items-center justify-between" role="menuitem">
               <span>{ferramentasNavItem.label}</span>
-              <span className="text-[10px] bg-emerald-100 text-[#2d8659] px-2 py-0.5 rounded-full font-bold">{assessmentsCount} Testes Gratuitos</span>
+              <span className="text-[10px] bg-[#2d8659]/10 text-[#1e6b44] border border-[#2d8659]/25 px-2 py-0.5 rounded-full font-bold">{assessmentsCount} Testes Gratuitos</span>
             </Link>
 
             <Link to={blogNavItem.to} className="block text-[#262624] hover:text-[#1b3c37] font-medium" role="menuitem">
@@ -200,11 +200,11 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
             {ENEM_CAMPAIGN.active && (
               <Link
                 to={ENEM_CAMPAIGN.route}
-                className="block text-[#1b3c37] hover:text-[#2d8659] font-semibold flex items-center justify-between"
+                className="block text-[#1b3c37] hover:text-[#132d29] font-semibold flex items-center justify-between"
                 role="menuitem"
               >
                 <span>Guia ENEM (Famílias)</span>
-                <span className="text-[10px] bg-emerald-100 text-[#2d8659] px-2 py-0.5 rounded-full font-bold">Novo</span>
+                <span className="text-[10px] bg-[#f4efe6] text-[#8a6523] border border-[#c9baa3] px-2 py-0.5 rounded-full font-bold">Novo</span>
               </Link>
             )}
 

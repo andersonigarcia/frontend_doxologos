@@ -232,36 +232,36 @@ const DateTimeStep = ({
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-xl shadow-lg p-4 sm:p-8 pb-32 sm:pb-8">
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold mb-3 flex items-center justify-center">
-          <Clock className="w-8 h-8 mr-3 text-[#2d8659]" />Escolha Data e Horário
+        <h2 className="font-serif text-2xl sm:text-3xl font-bold mb-3 flex items-center justify-center text-[#1b3c37]">
+          <Clock className="w-7 h-7 mr-3 text-[#1b3c37]" />Escolha Data e Horário
         </h2>
-        <p className="text-gray-600 text-lg">Selecione o melhor dia e horário para sua consulta</p>
+        <p className="text-[#262624]/80 text-base sm:text-lg">Selecione o melhor dia e horário para sua consulta</p>
       </div>
 
-      <div className="mb-8 p-6 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg border border-blue-200">
+      <div className="mb-8 p-5 sm:p-6 bg-[#f8f6f0] rounded-xl border border-[#e4ded5]">
         <div className="grid md:grid-cols-2 gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-[#2d8659] rounded-full flex items-center justify-center flex-shrink-0">
+            <div className="w-12 h-12 bg-[#1b3c37] rounded-full flex items-center justify-center flex-shrink-0">
               {professional?.image_url ? (
                 <img src={professional.image_url} alt={professional.name} className="w-12 h-12 rounded-full object-cover" width={48} height={48} loading="lazy" />
               ) : (
-                <User className="w-6 h-6 text-white" />
+                <User className="w-6 h-6 text-[#f0ebe1]" />
               )}
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-700">Profissional:</p>
-              <p className="font-bold text-[#2d8659]">{professional?.name}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#262624]/65">Profissional</p>
+              <p className="font-bold text-[#1b3c37]">{professional?.name}</p>
             </div>
           </div>
           {selectedServiceDetails && (
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
-                <CreditCard className="w-6 h-6 text-white" />
+              <div className="w-12 h-12 bg-[#edf0ed] border border-[#9bab9b]/40 rounded-full flex items-center justify-center flex-shrink-0">
+                <CreditCard className="w-6 h-6 text-[#1b3c37]" />
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-800">Serviço:</p>
-                <p className="font-bold text-blue-800">{selectedServiceDetails.name}</p>
-                <p className="text-sm text-gray-700">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#262624]/65">Serviço</p>
+                <p className="font-bold text-[#1b3c37]">{selectedServiceDetails.name}</p>
+                <p className="text-sm text-[#262624]/80">
                   {selectedServiceDetails.duration_minutes >= 60
                     ? `${Math.floor(selectedServiceDetails.duration_minutes / 60)}h${selectedServiceDetails.duration_minutes % 60 > 0
                       ? ` ${selectedServiceDetails.duration_minutes % 60}min`
@@ -284,42 +284,42 @@ const DateTimeStep = ({
       {/* Quick Pick Buttons */}
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-3">
-          <Zap className="w-5 h-5 text-[#236b47]" aria-hidden="true" />
-          <p className="text-sm font-semibold text-gray-800">Atalhos Rápidos</p>
+          <Zap className="w-5 h-5 text-[#1b3c37]" aria-hidden="true" />
+          <p className="text-sm font-semibold text-[#1b3c37]">Atalhos Rápidos</p>
         </div>
         <div className="grid grid-cols-3 gap-2 md:gap-3">
           <motion.button
             type="button"
             onClick={() => handleQuickPick(0)}
             aria-label="Buscar horários disponíveis hoje"
-            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-lg border-2 border-[#2d8659]/30 bg-gradient-to-br from-[#2d8659]/5 to-[#2d8659]/10 hover:border-[#236b47] hover:shadow-md transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47]"
+            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-xl border border-[#e4ded5] bg-[#f8f6f0] hover:border-[#1b3c37] hover:bg-[#edf0ed] hover:shadow-sm transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
             whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
           >
-            <Sun className="w-5 h-5 md:w-6 md:h-6 text-[#236b47] mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
-            <span className="text-xs md:text-sm font-semibold text-gray-800">Hoje</span>
+            <Sun className="w-5 h-5 md:w-6 md:h-6 text-[#1b3c37] mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
+            <span className="text-xs md:text-sm font-semibold text-[#1b3c37]">Hoje</span>
           </motion.button>
           <motion.button
             type="button"
             onClick={() => handleQuickPick(1)}
             aria-label="Buscar horários disponíveis a partir de amanhã"
-            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-lg border-2 border-blue-500/30 bg-gradient-to-br from-blue-50 to-blue-100 hover:border-blue-700 hover:shadow-md transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-xl border border-[#e4ded5] bg-[#f8f6f0] hover:border-[#1b3c37] hover:bg-[#edf0ed] hover:shadow-sm transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
             whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
           >
-            <Sunset className="w-5 h-5 md:w-6 md:h-6 text-blue-700 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
-            <span className="text-xs md:text-sm font-semibold text-gray-800">Amanhã</span>
+            <Sunset className="w-5 h-5 md:w-6 md:h-6 text-[#1b3c37] mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
+            <span className="text-xs md:text-sm font-semibold text-[#1b3c37]">Amanhã</span>
           </motion.button>
           <motion.button
             type="button"
             onClick={() => handleQuickPick(7)}
             aria-label="Buscar horários disponíveis nesta semana"
-            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-lg border-2 border-purple-500/30 bg-gradient-to-br from-purple-50 to-purple-100 hover:border-purple-700 hover:shadow-md transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-700"
+            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-xl border border-[#e4ded5] bg-[#f8f6f0] hover:border-[#1b3c37] hover:bg-[#edf0ed] hover:shadow-sm transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
             whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
           >
-            <Calendar className="w-5 h-5 md:w-6 md:h-6 text-purple-700 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
-            <span className="text-xs md:text-sm font-semibold text-gray-800">Esta Semana</span>
+            <Calendar className="w-5 h-5 md:w-6 md:h-6 text-[#1b3c37] mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
+            <span className="text-xs md:text-sm font-semibold text-[#1b3c37]">Esta Semana</span>
           </motion.button>
         </div>
       </div>
@@ -480,7 +480,7 @@ const DateTimeStep = ({
             onTouchEnd={onTouchEnd}
             className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200"
           >
-            <div className="bg-gradient-to-r from-[#2d8659] to-[#236b47] text-white px-4 py-3">
+            <div className="bg-[#1b3c37] text-[#f0ebe1] px-4 py-3">
               <div className="flex items-center justify-between">
                 <button
                   type="button"
@@ -538,13 +538,13 @@ const DateTimeStep = ({
                     aria-selected={isSelected}
                     aria-disabled={disabled}
                     role="gridcell"
-                    className={`aspect-square rounded-lg flex flex-col items-center justify-center text-sm font-medium transition-all relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${disabled
+                    className={`aspect-square rounded-lg flex flex-col items-center justify-center text-sm font-medium transition-all relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37] ${disabled
                       ? 'text-gray-400 cursor-not-allowed bg-gray-50/60 border border-transparent'
                       : isSelected
-                        ? 'bg-[#236b47] text-white shadow-lg scale-105 font-bold ring-2 ring-[#236b47] ring-offset-1'
+                        ? 'bg-[#1b3c37] text-[#f0ebe1] shadow-lg scale-105 font-bold ring-2 ring-[#1b3c37] ring-offset-1'
                         : isToday
-                          ? 'bg-blue-100 text-blue-900 border-2 border-blue-500 hover:bg-blue-200 font-bold'
-                          : 'text-gray-800 hover:bg-[#236b47]/10 hover:border-[#236b47] border border-gray-200 bg-white shadow-xs'
+                          ? 'bg-[#f4efe6] text-[#1b3c37] border-2 border-[#c9baa3] hover:bg-[#edf0ed] font-bold'
+                          : 'text-[#262624] hover:bg-[#edf0ed] hover:border-[#1b3c37]/50 border border-[#e4ded5] bg-white shadow-xs'
                       }`}
                     whileHover={!disabled ? { scale: 1.05 } : {}}
                     whileTap={!disabled ? { scale: 0.95 } : {}}
@@ -870,7 +870,7 @@ const DateTimeStep = ({
           <Button
             onClick={onNext}
             disabled={selectedSlots.length === 0 && (!selectedDate || !selectedTime)}
-            className="w-full md:w-auto bg-[#236b47] hover:bg-[#1b5e20] text-white min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full md:w-auto bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Continuar {selectedSlots.length > 1 ? `(${selectedSlots.length} Sessões)` : ''}
           </Button>

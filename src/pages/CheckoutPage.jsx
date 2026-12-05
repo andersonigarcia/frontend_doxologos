@@ -895,7 +895,7 @@ const CheckoutPage = () => {
         return (
             <div className="min-h-screen bg-gray-50 flex items-center justify-center">
                 <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#2d8659] mx-auto mb-4"></div>
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1b3c37] mx-auto mb-4"></div>
                     <p className="text-gray-600">Carregando...</p>
                 </div>
             </div>
@@ -1049,7 +1049,7 @@ const CheckoutPage = () => {
                                 onClick={handlePayment}
                                 disabled={processing || !acceptedTcle}
                                 size="lg"
-                                className="w-full bg-[#2d8659] hover:bg-[#236b47]"
+                                className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1]"
                             >
                                 {processing ? (
                                     <>
@@ -1068,7 +1068,7 @@ const CheckoutPage = () => {
                                             onClick={navigateToDirectCard}
                                             size="lg"
                                             disabled={processing || !acceptedTcle}
-                                            className="w-full bg-[#2d8659] hover:bg-[#236b47]"
+                                            className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1]"
                                         >
                                             <CreditCard className="w-5 h-5 mr-2" />
                                             {selectedMethod === 'debit_card' ? 'Pagar com Cartão de Débito' : 'Pagar com Cartão de Crédito'}
@@ -1103,7 +1103,7 @@ const CheckoutPage = () => {
                                         disabled={processing || !acceptedTcle}
                                         size="lg"
                                         aria-label={selectedMethod === 'pix' ? 'Gerar código PIX para pagamento imediato' : 'Continuar para pagamento'}
-                                        className="w-full bg-[#2d8659] hover:bg-[#236b47] min-h-[48px] font-bold text-base shadow-lg shadow-[#2d8659]/20"
+                                        className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] min-h-[48px] font-bold text-base shadow-lg shadow-[#1b3c37]/20"
                                     >
                                         {processing ? (
                                             <>

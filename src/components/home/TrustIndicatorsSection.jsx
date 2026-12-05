@@ -1,54 +1,54 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Shield, Users, Star, Award, CheckCircle, Lock } from 'lucide-react';
+import { Shield, Users, Clock, Award, CheckCircle, Lock } from 'lucide-react';
 
 /**
  * Compact Trust Indicators - Mobile-First
- * Carrossel horizontal de badges de confiança
+ * Carrossel horizontal de badges de confiança com identidade visual Doxologos
  */
 
 const trustIndicators = [
     {
-        icon: Star,
-        value: '4.9/5.0',
-        label: 'Avaliação',
-        color: 'yellow',
-        bgColor: 'from-yellow-500 to-orange-500'
+        icon: Clock,
+        value: '50 min',
+        label: 'Sessão Online',
+        badgeClass: 'bg-[#1b3c37] text-[#f0ebe1]',
+        valueClass: 'text-[#1b3c37]'
     },
     {
         icon: Users,
         value: '280+',
         label: 'Consultas',
-        color: 'blue',
-        bgColor: 'from-blue-500 to-cyan-500'
+        badgeClass: 'bg-[#2d8659] text-white',
+        valueClass: 'text-[#1e6b44]'
     },
     {
         icon: Shield,
         value: 'CRP',
         label: 'Registrado',
-        color: 'green',
-        bgColor: 'from-green-500 to-emerald-500'
+        badgeClass: 'bg-[#1b3c37] text-[#c9baa3]',
+        valueClass: 'text-[#1b3c37]'
     },
     {
         icon: Lock,
         value: 'LGPD',
         label: 'Compliant',
-        color: 'purple',
-        bgColor: 'from-purple-500 to-pink-500'
+        badgeClass: 'bg-[#b89352] text-white',
+        valueClass: 'text-[#8a6523]'
     },
     {
         icon: Award,
         value: '100%',
         label: 'Sigilo CFP',
-        color: 'indigo',
-        bgColor: 'from-indigo-500 to-blue-500'
+        badgeClass: 'bg-[#2d8659] text-white',
+        valueClass: 'text-[#1e6b44]'
     },
     {
         icon: CheckCircle,
         value: '24h',
         label: 'Resposta',
-        color: 'teal',
-        bgColor: 'from-teal-500 to-green-500'
+        badgeClass: 'bg-[#b89352] text-white',
+        valueClass: 'text-[#8a6523]'
     }
 ];
 
@@ -76,7 +76,7 @@ const TrustIndicatorsSection = () => {
     };
 
     return (
-        <section className="py-8 sm:py-12 bg-gradient-to-br from-gray-50 to-white border-y border-gray-100">
+        <section className="py-8 sm:py-12 bg-white border-y border-[#e4ded5]">
             <div className="container mx-auto px-4">
                 {/* Mobile: Carrossel */}
                 <div className="md:hidden">
@@ -87,20 +87,20 @@ const TrustIndicatorsSection = () => {
                         transition={{ duration: 0.5 }}
                         className="flex flex-col items-center"
                     >
-                        {/* Ícone grande */}
-                        <div className={`w-20 h-20 bg-gradient-to-br ${trustIndicators[currentIndex].bgColor} rounded-2xl flex items-center justify-center mb-4 shadow-lg`}>
+                        {/* Ícone */}
+                        <div className={`w-16 h-16 ${trustIndicators[currentIndex].badgeClass} rounded-2xl flex items-center justify-center mb-4 shadow-md`}>
                             {React.createElement(trustIndicators[currentIndex].icon, {
-                                className: "w-10 h-10 text-white"
+                                className: "w-8 h-8"
                             })}
                         </div>
 
                         {/* Valor */}
-                        <div className="text-4xl font-bold text-gray-900 mb-1">
+                        <div className={`text-3xl font-bold mb-1 ${trustIndicators[currentIndex].valueClass}`}>
                             {trustIndicators[currentIndex].value}
                         </div>
 
                         {/* Label */}
-                        <div className="text-lg text-gray-600 mb-6">
+                        <div className="text-base text-[#262624]/80 mb-6">
                             {trustIndicators[currentIndex].label}
                         </div>
 
@@ -112,7 +112,7 @@ const TrustIndicatorsSection = () => {
                                     onClick={() => handleIndicatorClick(index)}
                                     className={`h-2 rounded-full transition-all touch-manipulation ${index === currentIndex
                                         ? 'w-8 bg-[#2d8659]'
-                                        : 'w-2 bg-gray-300'
+                                        : 'w-2 bg-[#c9baa3]'
                                         }`}
                                     aria-label={`Ver indicador ${index + 1}`}
                                 />
@@ -130,17 +130,17 @@ const TrustIndicatorsSection = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1 }}
-                            className="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow"
+                            className="flex flex-col items-center p-4 bg-[#f8f6f0]/70 rounded-xl border border-[#e4ded5] shadow-xs hover:shadow-md hover:bg-white transition-all"
                         >
-                            <div className={`w-12 h-12 bg-gradient-to-br ${indicator.bgColor} rounded-lg flex items-center justify-center mb-2`}>
+                            <div className={`w-11 h-11 ${indicator.badgeClass} rounded-xl flex items-center justify-center mb-2.5 shadow-xs`}>
                                 {React.createElement(indicator.icon, {
-                                    className: "w-6 h-6 text-white"
+                                    className: "w-5 h-5"
                                 })}
                             </div>
-                            <div className="text-2xl font-bold text-gray-900">
+                            <div className={`text-2xl font-bold ${indicator.valueClass}`}>
                                 {indicator.value}
                             </div>
-                            <div className="text-sm text-gray-600 text-center">
+                            <div className="text-sm text-[#262624]/80 text-center font-medium">
                                 {indicator.label}
                             </div>
                         </motion.div>
@@ -148,8 +148,8 @@ const TrustIndicatorsSection = () => {
                 </div>
 
                 {/* Texto de apoio */}
-                <p className="text-center text-sm text-gray-500 mt-6">
-                    Confiança e qualidade comprovadas por nossos pacientes
+                <p className="text-center text-sm text-[#262624]/70 mt-6">
+                    Ética profissional, acolhimento humano e sigilo clínico em cada sessão
                 </p>
             </div>
         </section>

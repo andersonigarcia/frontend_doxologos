@@ -57,15 +57,15 @@ const BookingStepper = ({
                     type="button"
                     onClick={() => step.id <= currentStep && onStepClick?.(step.id)}
                     disabled={step.id > currentStep}
-                    className="min-w-[44px] min-h-[44px] p-2 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47]"
+                    className="min-w-[44px] min-h-[44px] p-2 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
                     aria-label={`Etapa ${step.id}: ${step.label}${isCompleted ? ' (concluída)' : isCurrent ? ' (etapa atual)' : ''}`}
                     aria-current={isCurrent ? 'step' : undefined}
                   >
                     <span
                       className={`block rounded-full transition-all duration-300 ${isCompleted
-                          ? 'bg-[#236b47] w-2.5 h-2.5'
+                          ? 'bg-[#1b3c37] w-2.5 h-2.5'
                           : isCurrent
-                            ? 'bg-[#236b47] w-3 h-3 ring-2 ring-[#236b47]/30'
+                            ? 'bg-[#1b3c37] w-3 h-3 ring-2 ring-[#1b3c37]/30'
                             : 'bg-gray-300 w-2 h-2'
                         }`}
                     />
@@ -76,7 +76,7 @@ const BookingStepper = ({
 
             {/* Current Step Label */}
             <div className="flex items-center gap-2 flex-1 min-w-0">
-              <span className="text-xs font-semibold text-[#236b47] whitespace-nowrap">
+              <span className="text-xs font-semibold text-[#1b3c37] whitespace-nowrap">
                 Etapa {currentStep}/{steps.length}
               </span>
               <span className="text-xs text-gray-700 truncate">
@@ -85,7 +85,7 @@ const BookingStepper = ({
             </div>
 
             {/* Progress Percentage */}
-            <div className="text-xs font-bold text-[#236b47] whitespace-nowrap">
+            <div className="text-xs font-bold text-[#1b3c37] whitespace-nowrap">
               {Math.round(progressWidth)}%
             </div>
           </div>
@@ -93,7 +93,7 @@ const BookingStepper = ({
           {/* Progress Bar */}
           <div className="mt-2 h-1 bg-gray-200 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#2d8659] to-[#236b47] transition-all duration-500 ease-out"
+              className="h-full bg-gradient-to-r from-[#1b3c37] to-[#406b62] transition-all duration-500 ease-out"
               style={{ width: `${progressWidth}%` }}
             />
           </div>
@@ -105,7 +105,7 @@ const BookingStepper = ({
         <div className="relative">
           <div className="absolute top-5 left-0 w-full h-0.5 bg-gray-200 -z-10" />
           <div
-            className="absolute top-5 left-0 h-0.5 bg-[#236b47] -z-10 transition-all duration-500 ease-out"
+            className="absolute top-5 left-0 h-0.5 bg-[#1b3c37] -z-10 transition-all duration-500 ease-out"
             style={{ width: `${progressWidth}%` }}
           />
 
@@ -124,10 +124,10 @@ const BookingStepper = ({
                     disabled={!isClickable}
                     aria-label={`Etapa ${step.id}: ${step.label}${isCompleted ? ' (concluída)' : isCurrent ? ' (etapa atual)' : ''}`}
                     aria-current={isCurrent ? 'step' : undefined}
-                    className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center font-bold transition-all duration-300 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] focus-visible:ring-offset-2 ${isCompleted
-                        ? 'bg-[#236b47] text-white shadow-lg hover:bg-[#1b5e20] hover:scale-110'
+                    className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center font-bold transition-all duration-300 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37] focus-visible:ring-offset-2 ${isCompleted
+                        ? 'bg-[#1b3c37] text-[#f0ebe1] shadow-lg hover:bg-[#132d29] hover:scale-110'
                         : isCurrent
-                          ? 'bg-[#236b47] text-white shadow-lg ring-4 ring-[#236b47]/30'
+                          ? 'bg-[#1b3c37] text-[#f0ebe1] shadow-lg ring-4 ring-[#1b3c37]/25'
                           : isEnabled
                             ? 'bg-gray-200 text-gray-700 hover:bg-gray-300 cursor-pointer'
                             : 'bg-gray-100 text-gray-400 cursor-not-allowed'
@@ -142,7 +142,7 @@ const BookingStepper = ({
                     )}
                   </button>
                   <p
-                    className={`mt-3 text-xs text-center md:text-sm transition-colors font-medium ${isCompleted || isCurrent ? 'text-[#236b47]' : 'text-gray-700'
+                    className={`mt-3 text-xs text-center md:text-sm transition-colors font-medium ${isCompleted || isCurrent ? 'text-[#1b3c37]' : 'text-gray-700'
                       }`}
                   >
                     {step.label}

@@ -78,7 +78,7 @@ const PatientAccountStep = ({
                 {...register('email', {
                   setValueAs: (value) => (value ?? '').trim(),
                 })}
-                className={`w-full px-4 py-3 border rounded-2xl bg-gray-50/50 focus:bg-white transition-colors focus:ring-2 focus:ring-[#2d8659] focus:border-transparent ${emailError ? 'border-red-500' : emailExists === true ? 'border-green-500' : emailExists === false ? 'border-blue-500' : 'border-gray-200'
+                className={`w-full px-4 py-3 border rounded-2xl bg-[#f8f6f0]/60 focus:bg-white transition-colors focus:ring-2 focus:ring-[#1b3c37] focus:border-transparent ${emailError ? 'border-red-500' : emailExists === true ? 'border-[#1b3c37]' : emailExists === false ? 'border-[#9bab9b]' : 'border-[#e4ded5]'
                   }`}
                 placeholder="seu@email.com"
               />
@@ -155,7 +155,7 @@ const PatientAccountStep = ({
                       {...register('name', {
                         setValueAs: (value) => (value ?? '').trim(),
                       })}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-2xl bg-gray-50/50 focus:bg-white transition-colors focus:ring-2 focus:ring-[#2d8659] focus:border-transparent pr-10"
+                      className="w-full px-4 py-3 border border-[#e4ded5] rounded-2xl bg-[#f8f6f0]/60 focus:bg-white transition-colors focus:ring-2 focus:ring-[#1b3c37] focus:border-transparent pr-10"
                       placeholder="Como você prefere ser chamado(a)?"
                     />
                     {/* Checkmark de validação */}
@@ -189,7 +189,7 @@ const PatientAccountStep = ({
                           event.target.value = formatted;
                         },
                       })}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-2xl bg-gray-50/50 focus:bg-white transition-colors focus:ring-2 focus:ring-[#2d8659] focus:border-transparent pr-10"
+                      className="w-full px-4 py-3 border border-[#e4ded5] rounded-2xl bg-[#f8f6f0]/60 focus:bg-white transition-colors focus:ring-2 focus:ring-[#1b3c37] focus:border-transparent pr-10"
                       placeholder="(00) 00000-0000 (para lembretes da consulta)"
                       maxLength={15}
                     />
@@ -401,21 +401,21 @@ const PatientAccountStep = ({
       )}
 
       {/* Banner Informativo da Sala Online - Compacto e Mobile-Friendly */}
-      <div className="mt-6 p-4 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-[#2d8659]/10 text-[#2d8659] flex items-center justify-center flex-shrink-0">
+      <div className="mt-6 p-4 bg-[#edf0ed] border border-[#9bab9b]/40 rounded-2xl flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-[#1b3c37] text-[#f0ebe1] flex items-center justify-center flex-shrink-0">
           <Video className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-sm font-semibold text-gray-900">
-              Atendimento Online via Google Meet
+            <p className="text-sm font-semibold text-[#1b3c37]">
+              Atendimento Online na Sala Virtual Doxologos
             </p>
-            <span className="text-[11px] font-semibold bg-[#2d8659]/15 text-[#236b47] px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-semibold bg-[#f4efe6] text-[#1b3c37] border border-[#c9baa3] px-2 py-0.5 rounded-full">
               100% no navegador
             </span>
           </div>
-          <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">
-            Sessão individual, segura e sigilosa. O link exclusivo de acesso será enviado para seu e-mail e fica disponível na Área do Paciente.
+          <p className="text-xs text-[#262624]/80 mt-0.5 leading-relaxed">
+            Sessão individual, segura e sigilosa. O acesso exclusivo será enviado para seu e-mail e fica disponível na Área do Paciente.
           </p>
         </div>
       </div>

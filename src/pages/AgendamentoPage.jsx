@@ -77,13 +77,13 @@ const StepLoader = () => (
 const MEETING_OPTIONS = [
   {
     id: 'google_meet',
-    label: 'Google Meet',
+    label: 'Sala Virtual Segura Doxologos',
     icon: Globe,
-    description: 'Link enviado pelo time da Doxologos ou pelo profissional.',
+    description: 'Ambiente criptografado direto no seu navegador, sem precisar instalar aplicativos.',
     highlights: [
-      'Ideal se você já utiliza o Google Workspace',
-      'Link compartilhado por e-mail e disponível na Área do Paciente',
-      'Funciona direto no navegador e aplicativos Google'
+      'Acesso direto pela sua Área do Paciente',
+      'Link e lembretes enviados automaticamente por e-mail',
+      'Funciona no celular ou computador com total sigilo'
     ]
   }
 ];
@@ -1643,7 +1643,7 @@ const AgendamentoPage = () => {
               <Button
                 onClick={handleProceedToSummary}
                 aria-label="Continuar para a revisão do agendamento e pagamento"
-                className="bg-[#2d8659] hover:bg-[#236b47] text-white active:scale-95 min-h-[44px] px-8 font-semibold shadow-md"
+                className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] active:scale-95 min-h-[44px] px-8 font-semibold shadow-md"
               >
                 Continuar para Pagamento
               </Button>
@@ -1663,7 +1663,7 @@ const AgendamentoPage = () => {
                 <Button
                   onClick={handleProceedToSummary}
                   aria-label="Continuar para o resumo do agendamento"
-                  className="flex-1 bg-[#2d8659] hover:bg-[#236b47] text-white min-h-[48px] font-bold shadow-lg shadow-[#2d8659]/20 transition-all text-base"
+                  className="flex-1 bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] min-h-[48px] font-bold shadow-lg shadow-[#1b3c37]/20 transition-all text-base"
                 >
                   Continuar para Pagamento
                 </Button>
@@ -1857,8 +1857,8 @@ const AgendamentoPage = () => {
           })}
         </script>
       </Helmet>
-      <header className="fixed top-0 w-full bg-white/95 backdrop-blur-sm shadow-sm z-50">
-        <nav className="container mx-auto px-4 py-4" role="navigation" aria-label="Navegação principal">
+      <header className="sticky top-0 w-full bg-[#f8f6f0] border-b border-[#e4ded5] shadow-xs z-50">
+        <nav className="container mx-auto px-4 py-3.5" role="navigation" aria-label="Navegação principal">
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center space-x-2" aria-label="Doxologos - Página inicial">
               <DoxologosLogo className="h-9 md:h-10 w-auto" />
@@ -1867,7 +1867,7 @@ const AgendamentoPage = () => {
               <Link
                 to="/"
                 aria-label="Voltar para a página inicial do site"
-                className="text-gray-700 hover:text-[#2d8659] transition-colors min-h-[44px] inline-flex items-center px-3 py-2 rounded-lg font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d8659]"
+                className="text-[#262624] hover:text-[#1b3c37] transition-colors min-h-[44px] inline-flex items-center px-3 py-2 rounded-lg font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
               >
                 ← Voltar ao Site
               </Link>
@@ -1875,7 +1875,7 @@ const AgendamentoPage = () => {
           </div>
         </nav>
       </header>
-      <div className="min-h-screen bg-gray-50 pt-20 sm:pt-24 pb-36 sm:pb-16">
+      <div className="min-h-screen bg-[#f8f6f0] pt-6 sm:pt-10 pb-36 sm:pb-16">
         <div className="container mx-auto px-4 max-w-4xl">
 
 
@@ -1894,24 +1894,24 @@ const AgendamentoPage = () => {
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-6 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200 rounded-xl p-4 md:p-5 shadow-sm text-gray-800"
+              className="mb-6 bg-[#edf0ed] border border-[#9bab9b]/40 rounded-xl p-4 md:p-5 shadow-xs text-[#262624]"
             >
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0 text-[#2d8659]">
-                  <Sparkles className="w-5 h-5 text-emerald-600" />
+                <div className="w-10 h-10 rounded-full bg-[#1b3c37] flex items-center justify-center flex-shrink-0 text-[#f0ebe1]">
+                  <Sparkles className="w-5 h-5 text-[#c9baa3]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="font-semibold text-emerald-950 text-sm md:text-base">
+                    <span className="font-semibold text-[#1b3c37] text-sm md:text-base">
                       Cuidado recomendado com base na sua autoavaliação
                     </span>
                     {severityParam && severityParam !== 'unknown' && severityParam !== 'undefined' && (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-200/80 text-emerald-900 capitalize">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#f4efe6] text-[#1b3c37] border border-[#c9baa3] capitalize">
                         {severityParam.replace('-', ' ')}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs md:text-sm text-emerald-800 leading-relaxed">
+                  <p className="text-xs md:text-sm text-[#262624]/80 leading-relaxed">
                     Pré-selecionamos a modalidade clínica mais indicada para o seu resultado. Escolha abaixo o psicólogo especialista para seu acolhimento.
                   </p>
                 </div>
@@ -1943,10 +1943,10 @@ const AgendamentoPage = () => {
             <div className="text-sm space-y-1.5 mb-3">
               {selectedServiceDetails && (
                 <div className="flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-[#2d8659] flex-shrink-0" />
+                  <CreditCard className="w-4 h-4 text-[#1b3c37] flex-shrink-0" />
                   <span className="font-semibold text-gray-900 truncate">{selectedServiceDetails.name}</span>
                   {selectedServiceDetails.price && (
-                    <span className="ml-auto font-bold text-[#2d8659] whitespace-nowrap">
+                    <span className="ml-auto font-bold text-[#1b3c37] whitespace-nowrap">
                       R$ {parseFloat(selectedServiceDetails.price).toLocaleString('pt-BR', {
                         minimumFractionDigits: 0,
                         maximumFractionDigits: 0,
@@ -1986,8 +1986,17 @@ const AgendamentoPage = () => {
                     bookingStartTrackedRef.current = true;
                     try { trackBookingStart(); } catch (e) { /* ignore */ }
                   }
-                  trackBookingStep(2, { step_name: 'professional_selected', professionalId: selectedProfessional, serviceId: selectedService });
-                  setStep(2);
+                  const preselectedProf = professionals.find((p) => p.id === selectedProfessional);
+                  const canJumpToSchedule = Boolean(
+                    selectedProfessional && preselectedProf?.services_ids?.includes(selectedService)
+                  );
+                  if (canJumpToSchedule) {
+                    trackBookingStep(3, { step_name: 'datetime_step', professionalId: selectedProfessional, serviceId: selectedService });
+                    setStep(3);
+                  } else {
+                    trackBookingStep(2, { step_name: 'professional_selected', professionalId: selectedProfessional, serviceId: selectedService });
+                    setStep(2);
+                  }
                 } else if (step === 2 && selectedProfessional) {
                   trackBookingStep(3, { step_name: 'datetime_step', professionalId: selectedProfessional, serviceId: selectedService });
                   setStep(3);
@@ -2004,7 +2013,7 @@ const AgendamentoPage = () => {
                 (step === 3 && selectedSlots.length === 0 && (!selectedDate || !selectedTime))
               )}
               aria-label={step === 4 ? 'Avançar para o resumo de pagamento' : 'Continuar para a próxima etapa'}
-              className="w-full bg-[#2d8659] hover:bg-[#236b47] disabled:opacity-50 disabled:cursor-not-allowed h-12 min-h-[48px] text-base font-semibold shadow-md flex items-center justify-center gap-1 active:scale-95"
+              className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] disabled:opacity-50 disabled:cursor-not-allowed h-12 min-h-[48px] text-base font-semibold shadow-md flex items-center justify-center gap-1 active:scale-95"
             >
               {step === 4 ? 'Avançar para Pagamento' : 'Continuar'} <ChevronRight className="w-5 h-5 ml-1" />
             </Button>

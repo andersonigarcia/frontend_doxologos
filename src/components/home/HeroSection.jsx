@@ -97,16 +97,16 @@ const HeroSection = ({
                   } catch (e) {}
                 }}
               >
-                <Button size="lg" variant="outline" className="border-[#1b3c37]/30 bg-white/80 hover:bg-white text-[#1b3c37] text-base px-6 py-3 sm:py-4 w-full sm:w-auto font-semibold flex items-center justify-center gap-2 shadow-xs transition-all">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                <Button size="lg" variant="outline" className="border-[#2d8659]/35 bg-white hover:bg-[#edf0ed] text-[#1b3c37] text-base px-6 py-3 sm:py-4 w-full sm:w-auto font-semibold flex items-center justify-center gap-2 shadow-xs transition-all">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#2d8659] animate-pulse" />
                   <span>Fazer Teste de Ansiedade (2 min)</span>
                 </Button>
               </Link>
             </div>
 
             {/* Texto de Apoio - Reduz ansiedade */}
-            <p className="mt-4 sm:mt-6 text-xs sm:text-sm text-gray-500 text-center sm:text-left">
-              ⏱️ Primeira consulta em até 24h • 🔒 Sigilo garantido • 🧠 Autoavaliação gratuita
+            <p className="mt-4 sm:mt-6 text-xs sm:text-sm text-[#262624]/75 font-medium text-center sm:text-left">
+              Primeira consulta em até 24h • Sigilo garantido • Autoavaliação gratuita
             </p>
 
           </motion.div>

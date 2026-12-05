@@ -66,7 +66,7 @@ const faqs = [
         <p>Basta acessar nossa página de agendamento, escolher o profissional, o serviço e o horário ideal para você. Após o pagamento, você receberá a confirmação por email.</p>
         <Link
           to="/agendamento"
-          className="inline-flex items-center text-[#2d8659] font-bold hover:underline"
+          className="inline-flex items-center text-[#1b3c37] font-bold hover:underline"
           onClick={() => {
             try {
               analytics.trackEvent('cta_click', {
@@ -84,7 +84,7 @@ const faqs = [
   },
   { 
     question: 'Como funciona o atendimento online?', 
-    answer: 'Nosso atendimento é 100% online através do Google Meet, plataforma segura e acessível via navegador. Após a confirmação do agendamento, o link da sala virtual ficará disponível na sua Área do Paciente. Cada sessão dura em média 50 minutos.',
+    answer: 'Nosso atendimento é 100% online através da Sala Virtual Segura da Doxologos, direto no seu navegador (sem precisar instalar aplicativos). Após a confirmação do agendamento, o acesso fica disponível na sua Área do Paciente. Cada sessão dura em média 50 minutos.',
   },
   { 
     question: 'A Doxologos atende apenas pessoas cristãs?', 
@@ -100,7 +100,7 @@ const faqs = [
     content: (
       <div className="space-y-4">
         <p>Nossos psicólogos utilizam diversas abordagens fundamentadas cientificamente, como Terapia Cognitivo-Comportamental (TCC), Fenomenologia, Psicanálise e Humanista. Você pode verificar a abordagem específica no perfil de cada profissional antes de agendar.</p>
-        <a href="#profissionais" className="inline-flex items-center text-[#2d8659] font-bold hover:underline">
+        <a href="#profissionais" className="inline-flex items-center text-[#1b3c37] font-bold hover:underline">
           Conhecer os profissionais <span className="ml-1">→</span>
         </a>
       </div>

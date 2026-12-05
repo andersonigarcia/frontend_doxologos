@@ -84,10 +84,10 @@ const queryClient = new QueryClient({
 
 // Spinner de carregamento de página (exibido pelo Suspense durante lazy load)
 const PageLoadingSpinner = () => (
-  <div className="min-h-screen flex items-center justify-center bg-gray-50">
+  <div className="min-h-screen flex items-center justify-center bg-[#f8f6f0]">
     <div className="flex flex-col items-center gap-4">
-      <div className="w-12 h-12 border-4 border-[#2d8659] border-t-transparent rounded-full animate-spin" />
-      <p className="text-gray-500 text-sm font-medium">Carregando...</p>
+      <div className="w-12 h-12 border-4 border-[#1b3c37] border-t-transparent rounded-full animate-spin" />
+      <p className="text-[#262624]/70 text-sm font-medium">Carregando...</p>
     </div>
   </div>
 );

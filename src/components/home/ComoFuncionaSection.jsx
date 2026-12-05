@@ -16,28 +16,28 @@ const steps = [
         title: '1. Agende',
         description: 'Escolha o profissional, serviço e horário ideal',
         target: '/agendamento',
-        color: 'blue'
+        tone: 'primary'
     },
     {
         icon: MessageCircle,
         title: '2. Pagamento',
-        description: 'Realize o pagamento de forma segura',
-        target: '/area-do-paciente',
-        color: 'green'
+        description: 'Realize o pagamento via PIX ou Cartão com segurança',
+        target: '/agendamento',
+        tone: 'soft'
     },
     {
         icon: Mail,
         title: '3. Confirmação',
-        description: 'Link da sala virtual será disponibilizado na área do cliente',
+        description: 'Acesso à Sala Virtual liberado na Área do Paciente',
         target: '/area-do-paciente',
-        color: 'purple'
+        tone: 'primary'
     },
     {
         icon: Phone,
         title: '4. Atendimento',
-        description: 'Participe da sessão online com total privacidade e segurança',
+        description: 'Participe da sessão online direto no navegador com sigilo',
         target: '/area-do-paciente',
-        color: 'orange'
+        tone: 'soft'
     }
 ];
 
@@ -105,15 +105,13 @@ const ComoFuncionaSection = () => {
         }
     };
 
-    const colorClasses = {
-        blue: 'from-blue-500 to-blue-600',
-        green: 'from-green-500 to-green-600',
-        purple: 'from-purple-500 to-purple-600',
-        orange: 'from-orange-500 to-orange-600',
+    const toneClasses = {
+        primary: 'bg-[#1b3c37] text-[#c9baa3] shadow-sm',
+        soft: 'bg-[#2d8659] text-white shadow-sm',
     };
 
     return (
-        <section id="como-funciona" className="py-12 sm:py-20 bg-gray-50">
+        <section id="como-funciona" className="py-12 sm:py-20 bg-[#f4efe6]/70">
             <div className="container mx-auto px-4">
                 <motion.div
                     initial={{ opacity: 0, y: 30 }}
@@ -121,8 +119,8 @@ const ComoFuncionaSection = () => {
                     viewport={{ once: true }}
                     className="text-center mb-8 sm:mb-16"
                 >
-                    <h2 className="text-3xl sm:text-4xl font-bold mb-3 sm:mb-4">Como Funciona o Atendimento</h2>
-                    <p className="text-lg sm:text-xl text-gray-600">Simples, rápido e seguro</p>
+                    <h2 className="font-serif text-3xl sm:text-4xl font-bold mb-3 sm:mb-4 text-[#1b3c37]">Como Funciona o Atendimento</h2>
+                    <p className="text-lg sm:text-xl text-[#262624]/75">Simples, rápido e seguro</p>
                 </motion.div>
 
                 {/* Mobile: Swipe Cards */}
@@ -143,8 +141,8 @@ const ComoFuncionaSection = () => {
                                 className="bg-white rounded-2xl shadow-lg p-8 min-h-[320px] flex flex-col"
                             >
                                 {/* Ícone */}
-                                <div className={`w-20 h-20 bg-gradient-to-br ${colorClasses[steps[currentStep].color]} rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg`}>
-                                    {React.createElement(steps[currentStep].icon, { className: "w-10 h-10 text-white" })}
+                                <div className={`w-16 h-16 ${toneClasses[steps[currentStep].tone]} rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm`}>
+                                    {React.createElement(steps[currentStep].icon, { className: "w-8 h-8" })}
                                 </div>
 
                                 {/* Título */}
@@ -164,8 +162,8 @@ const ComoFuncionaSection = () => {
                                             key={index}
                                             onClick={() => goToStep(index)}
                                             className={`h-2 rounded-full transition-all touch-manipulation ${index === currentStep
-                                                ? 'w-8 bg-[#2d8659]'
-                                                : 'w-2 bg-gray-300'
+                                                ? 'w-8 bg-[#1b3c37]'
+                                                : 'w-2 bg-[#c9baa3]'
                                                 }`}
                                             aria-label={`Ir para passo ${index + 1}`}
                                         />
@@ -226,14 +224,14 @@ const ComoFuncionaSection = () => {
                             transition={{ delay: index * 0.1 }}
                             type="button"
                             onClick={() => handleStepClick(step.target)}
-                            className="text-center p-6 rounded-2xl hover:shadow-md transition-all bg-white border border-[#e4ded5] w-full 
+                            className="text-center p-6 rounded-2xl hover:shadow-md hover:border-[#2d8659]/40 transition-all bg-white border border-[#e4ded5] w-full 
                 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b3c37]"
                             aria-label={`Ir para ${step.title}`}
                         >
-                            <div className={`w-16 h-16 bg-gradient-to-br ${colorClasses[step.color]} rounded-full flex items-center justify-center mx-auto mb-4 shadow-md`}>
-                                {React.createElement(step.icon, { className: "w-8 h-8 text-white" })}
+                            <div className={`w-14 h-14 ${toneClasses[step.tone]} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
+                                {React.createElement(step.icon, { className: "w-7 h-7" })}
                             </div>
-                            <h3 className="font-serif text-xl font-bold mb-2 text-[#1b3c37]">{step.title}</h3>
+                            <h3 className="text-lg font-bold mb-2 text-[#1b3c37]">{step.title}</h3>
                             <p className="text-[#262624]/80 leading-relaxed text-sm">{step.description}</p>
                         </motion.button>
                     ))}

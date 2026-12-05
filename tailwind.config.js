@@ -17,8 +17,8 @@ module.exports = {
 		},
 		extend: {
 			fontFamily: {
-				serif: ['Trust', 'Cormorant Garamond', 'Playfair Display', 'Georgia', 'serif'],
-				sans: ['Neue Haas Grotesk', 'Plus Jakarta Sans', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+				serif: ['Cormorant Garamond', 'Playfair Display', 'Trust', 'Georgia', 'serif'],
+				sans: ['Plus Jakarta Sans', 'Neue Haas Grotesk', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
 			},
 			colors: {
 				brand: {

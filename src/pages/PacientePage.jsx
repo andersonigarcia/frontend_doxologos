@@ -17,7 +17,6 @@ import { QRCodeSVG } from 'qrcode.react';
 import UserBadge from '@/components/UserBadge';
 // Novos imports - Fase 4
 import { NotificationCenter } from '@/components/NotificationCenter';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import DoxologosLogo from '@/components/brand/DoxologosLogo';
 import { SessionValidator } from '@/components/auth/SessionValidator';
 import { ProtectedAction } from '@/components/auth/ProtectedAction';
@@ -65,9 +64,6 @@ const PacientePage = () => {
     // Estados de paginação
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(5);
-
-    // Estado para controlar visibilidade dos detalhes do Zoom
-    const [expandedZoom, setExpandedZoom] = useState({});
 
     // Estados de ordenação
     const [sortField, setSortField] = useState('default'); // 'default', 'date', 'status'
@@ -224,14 +220,6 @@ const PacientePage = () => {
 
     const goToPage = (page) => {
         setCurrentPage(Math.max(1, Math.min(page, totalPages)));
-    };
-
-    // Função para alternar visibilidade dos detalhes do Zoom
-    const toggleZoomDetails = (bookingId) => {
-        setExpandedZoom(prev => ({
-            ...prev,
-            [bookingId]: !prev[bookingId]
-        }));
     };
 
     useEffect(() => {
@@ -745,7 +733,6 @@ const PacientePage = () => {
                             <DoxologosLogo className="h-9 w-auto" />
                         </Link>
                         <div className="flex items-center gap-4 flex-wrap justify-end">
-                            <ThemeToggle />
                             {/* NotificationCenter desabilitado - requer Supabase Realtime */}
                             {/* <NotificationCenter /> */}
                             <Link to="/agendamento">
@@ -754,7 +741,7 @@ const PacientePage = () => {
                                 </Button>
                             </Link>
                             <Link to="/minhas-inscricoes">
-                                <Button variant="outline" className="border-[#2d8659] text-[#2d8659]">
+                                <Button variant="outline" className="border-[#1b3c37]/40 text-[#1b3c37] hover:bg-[#edf0ed]">
                                     <Calendar className="w-4 h-4 mr-2" /> Meus Eventos
                                 </Button>
                             </Link>
@@ -905,18 +892,18 @@ const PacientePage = () => {
 
                     {/* Banner de Upsell de Pacote */}
                     <div className="mb-8">
-                        <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl p-6 shadow-md text-white flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div className="bg-gradient-to-r from-[#1b3c37] to-[#244c46] rounded-2xl p-6 shadow-md text-[#f0ebe1] flex flex-col md:flex-row items-center justify-between gap-6">
                             <div>
-                                <h3 className="text-xl font-bold mb-2 flex items-center gap-2">
-                                    <Star className="w-5 h-5 text-yellow-300" fill="currentColor" />
+                                <h3 className="text-xl font-bold mb-2 flex items-center gap-2 text-white">
+                                    <Star className="w-5 h-5 text-[#c9baa3]" fill="currentColor" />
                                     Mantenha a constância do seu processo
                                 </h3>
-                                <p className="text-emerald-50">
+                                <p className="text-[#f0ebe1]/90">
                                     A terapia traz resultados mais profundos quando contínua. Com o acompanhamento mensal de 4 sessões, você assegura seu horário regular com mais tranquilidade e praticidade.
                                 </p>
                             </div>
                             <Link to="/agendamento?pacote=4">
-                                <Button className="bg-white text-emerald-600 hover:bg-emerald-50 font-semibold whitespace-nowrap">
+                                <Button className="bg-[#c9baa3] text-[#1b3c37] hover:bg-[#f0ebe1] font-semibold whitespace-nowrap">
                                     Conhecer o Acompanhamento Mensal
                                 </Button>
                             </Link>
@@ -1117,7 +1104,7 @@ const PacientePage = () => {
                                                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
                                                         <Link
                                                             to={`/sala-espera/${booking.id}`}
-                                                            className="inline-flex items-center justify-center w-full md:w-auto px-5 py-2.5 bg-[#2d8659] text-white rounded-full hover:bg-[#236b47] transition-colors font-medium text-sm shadow-sm"
+                                                            className="inline-flex items-center justify-center w-full md:w-auto px-5 py-2.5 bg-[#1b3c37] text-[#f0ebe1] rounded-full hover:bg-[#132d29] transition-colors font-medium text-sm shadow-sm"
                                                         >
                                                             <Video className="w-4 h-4 mr-2" />
                                                             Acessar Sala Virtual
@@ -1269,7 +1256,16 @@ const PacientePage = () => {
                                                                     <label className="font-medium">Sua nota</label>
                                                                     <div className="flex gap-1 mt-2">
                                                                         {[...Array(5)].map((_, i) => (
-                                                                            <Star key={i} onClick={() => setReviewData({ ...reviewData, rating: i + 1 })} className={`w-8 h-8 cursor-pointer ${i < reviewData.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} />
+                                                                            <button
+                                                                                key={i}
+                                                                                type="button"
+                                                                                onClick={() => setReviewData({ ...reviewData, rating: i + 1 })}
+                                                                                aria-label={`Avaliar atendimento com ${i + 1} ${i === 0 ? 'estrela' : 'estrelas'}`}
+                                                                                aria-pressed={reviewData.rating === i + 1}
+                                                                                className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
+                                                                            >
+                                                                                <Star className={`w-8 h-8 ${i < reviewData.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} />
+                                                                            </button>
                                                                         ))}
                                                                     </div>
                                                                 </div>
