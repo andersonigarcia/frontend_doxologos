@@ -893,10 +893,10 @@ const CheckoutPage = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="min-h-screen bg-[#f8f6f0] flex items-center justify-center">
                 <div className="text-center">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1b3c37] mx-auto mb-4"></div>
-                    <p className="text-gray-600">Carregando...</p>
+                    <p className="text-[#262624]/75 font-medium">Carregando seu checkout seguro...</p>
                 </div>
             </div>
         );
@@ -913,15 +913,15 @@ const CheckoutPage = () => {
     const fallbackEmail = booking?.patient_email || packageData?.patient_email || inscricao?.email || '';
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+        <div className="min-h-screen bg-[#f8f6f0]">
             {/* Header com navegação e marca */}
             <CheckoutHeader onBack={() => navigate(-1)} />
 
-            <div className="max-w-4xl mx-auto pt-4 sm:pt-8 pb-36 md:pb-12 px-4">
+            <div className="max-w-4xl mx-auto pt-6 sm:pt-8 pb-36 md:pb-12 px-4">
                 {/* Header da Página */}
                 <div className="text-center mb-6 sm:mb-8">
-                    <h1 className="text-2xl sm:text-4xl font-bold mb-2">Finalizar Pagamento</h1>
-                    <p className="text-gray-600 text-sm sm:text-base">Complete sua reserva com segurança e rapidez</p>
+                    <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1b3c37] mb-2">Finalizar Pagamento</h1>
+                    <p className="text-[#262624]/75 text-sm sm:text-base">Complete sua reserva com sigilo e segurança</p>
                 </div>
 
                 {/* Mini-resumo do Pedido no Mobile (Visível acima do fold) */}
@@ -937,9 +937,9 @@ const CheckoutPage = () => {
 
                 {friendlyCheckoutMessage && (
                     <div className="mb-6">
-                        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                        <div className="rounded-xl border border-[#c9baa3] bg-[#f4efe6] p-4 text-sm text-[#1b3c37]">
                             <p className="font-semibold mb-1">Não conseguimos aprovar o pagamento anterior.</p>
-                            <p>{friendlyCheckoutMessage}</p>
+                            <p className="text-[#262624]/85">{friendlyCheckoutMessage}</p>
                         </div>
                     </div>
                 )}
@@ -1083,11 +1083,11 @@ const CheckoutPage = () => {
                                             disabled={processing || !acceptedTcle}
                                             size="lg"
                                             variant="outline"
-                                            className="w-full"
+                                            className="w-full border-[#1b3c37]/30 text-[#1b3c37] hover:bg-[#edf0ed]"
                                         >
                                             {processing ? (
                                                 <>
-                                                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#2d8659] mr-2"></div>
+                                                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#1b3c37] mr-2"></div>
                                                     Conectando com segurança...
                                                 </>
                                             ) : (
@@ -1121,7 +1121,7 @@ const CheckoutPage = () => {
                                     </Button>
                                 )}
                                 {!acceptedTcle && (
-                                    <p className="mt-2 text-xs text-amber-800 text-center font-medium" role="status">
+                                    <p className="mt-3 text-xs text-[#8a6523] bg-[#f4efe6] border border-[#c9baa3]/70 rounded-xl py-2 px-3 text-center font-medium" role="status">
                                         Marque a caixa de consentimento (TCLE) acima para liberar o pagamento.
                                     </p>
                                 )}

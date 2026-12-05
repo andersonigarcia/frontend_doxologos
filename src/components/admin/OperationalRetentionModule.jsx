@@ -94,7 +94,7 @@ export function OperationalRetentionModule({
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
             Saúde da Operação & Retenção de Pacientes
           </h2>
-          <p className="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
+          <p className="text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
             Acompanhe o retorno para a segunda sessão, a taxa de faltas (no-show) por psicólogo, a ocupação das grades e o mapa de prevenção de abandono clínico.
           </p>
         </div>
@@ -239,10 +239,10 @@ export function OperationalRetentionModule({
           <Card className="lg:col-span-2 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div>
-                <h3 className="font-bold text-base text-slate-900">
+                <h3 className="font-bold text-base sm:text-lg text-slate-900">
                   Distribuição de Pacientes por Ciclo de Sessões
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
                   Frequência de pacientes na plataforma: 1 sessão (inicial), 2 a 4 sessões (acompanhamento), 5+ sessões (tratamento contínuo).
                 </p>
               </div>
@@ -286,22 +286,31 @@ export function OperationalRetentionModule({
           </Card>
 
           {/* Cartão de Boas Práticas Clínicas & Acolhimento */}
-          <Card className="p-6 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4 flex flex-col justify-between">
+          <Card className="p-6 bg-white border border-slate-200/80 rounded-2xl shadow-xs space-y-4 flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 mb-3 pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
                 <ShieldCheck className="w-5 h-5 text-emerald-700" />
-                <h3 className="font-bold text-slate-900 text-sm">Diretrizes de Retenção Ética</h3>
+                <h3 className="font-bold text-slate-900 text-base">Diretrizes de Retenção Ética</h3>
               </div>
-              <div className="space-y-3 text-xs text-slate-600 leading-relaxed">
-                <p>
-                  <strong className="text-slate-800">Adesão Terapêutica:</strong> Em psicoterapia online, 60% a 70% dos pacientes que chegam à 3ª sessão completam ao menos 8 encontros.
-                </p>
-                <p>
-                  <strong className="text-slate-800">Reagendamento Imediato:</strong> O encerramento da sessão com definição da data do próximo encontro é a prática mais eficaz para prevenir o abandono precoce.
-                </p>
-                <p>
-                  <strong className="text-slate-800">Sigilo Absoluto:</strong> Nenhuma informação de evolução clínica é processada nesta tela; apenas frequência e assiduidade agregadas.
-                </p>
+              <div className="space-y-3 text-sm text-slate-700 leading-relaxed">
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <p>
+                    <strong className="text-slate-900 block mb-0.5">Adesão Terapêutica</strong>
+                    Em psicoterapia online, 60% a 70% dos pacientes que chegam à 3ª sessão completam ao menos 8 encontros.
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <p>
+                    <strong className="text-slate-900 block mb-0.5">Reagendamento Imediato</strong>
+                    O encerramento da sessão com definição da data do próximo encontro é a prática mais eficaz para prevenir o abandono precoce.
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <p>
+                    <strong className="text-slate-900 block mb-0.5">Sigilo Absoluto</strong>
+                    Nenhuma informação de evolução clínica é processada nesta tela; apenas frequência e assiduidade agregadas.
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -309,7 +318,7 @@ export function OperationalRetentionModule({
               variant="outline"
               size="sm"
               onClick={() => onNavigateTab?.('bookings')}
-              className="w-full text-xs font-semibold text-slate-700 hover:bg-slate-50 border-slate-200"
+              className="w-full text-xs font-semibold text-slate-700 hover:bg-slate-50 border-slate-200 min-h-[40px]"
             >
               Ver Grade de Agendamentos &rarr;
             </Button>

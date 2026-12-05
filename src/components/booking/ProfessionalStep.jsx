@@ -146,7 +146,7 @@ const ProfessionalStep = ({
       id: 'available-today',
       label: 'Disponível Hoje',
       icon: Zap,
-      iconColor: 'text-amber-500',
+      iconColor: 'text-[#2d8659]',
       predicate: (professional) => {
         const nextSlot = getNextAvailableSlot(professional);
         if (!nextSlot) return false;
@@ -158,7 +158,7 @@ const ProfessionalStep = ({
       id: 'logoterapia',
       label: 'Logoterapia',
       icon: Sprout,
-      iconColor: 'text-emerald-600',
+      iconColor: 'text-[#2d8659]',
       predicate: (professional) => {
         const text = ((professional?.mini_curriculum || '') + ' ' + (professional?.name || '')).toLowerCase();
         return text.includes('logoterapia') || text.includes('logoterapeuta');
@@ -168,7 +168,7 @@ const ProfessionalStep = ({
       id: 'tcc',
       label: 'TCC (Cognitiva)',
       icon: Brain,
-      iconColor: 'text-blue-500',
+      iconColor: 'text-[#1b3c37]',
       predicate: (professional) => {
         const text = ((professional?.mini_curriculum || '') + ' ' + (professional?.name || '')).toLowerCase();
         return text.includes('tcc') || text.includes('cognitivo-comportamental') || text.includes('cognitiva');
@@ -178,7 +178,7 @@ const ProfessionalStep = ({
       id: 'psicanalise',
       label: 'Psicanálise',
       icon: MessageCircle,
-      iconColor: 'text-purple-500',
+      iconColor: 'text-[#1b3c37]',
       predicate: (professional) => {
         const text = ((professional?.mini_curriculum || '') + ' ' + (professional?.name || '')).toLowerCase();
         return text.includes('psicanálise') || text.includes('psicanalítica') || text.includes('psicanalista');
@@ -188,7 +188,7 @@ const ProfessionalStep = ({
       id: 'night-slots',
       label: 'Atendimento Noturno',
       icon: Moon,
-      iconColor: 'text-indigo-500',
+      iconColor: 'text-[#8a6523]',
       predicate: (professional) => {
         const profAvail = availability[professional.id];
         if (!profAvail) return false;
@@ -522,13 +522,13 @@ const ProfessionalStep = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`bg-white rounded-xl shadow-lg p-8 ${reserveMobileCtaSpace ? 'pb-24' : ''}`}
+      className={`bg-white rounded-2xl border border-[#e4ded5] shadow-xs p-5 sm:p-8 ${reserveMobileCtaSpace ? 'pb-24' : ''}`}
     >
       {stageIndicator === 'service' ? <div className="text-center mb-8">
         <h2 className="font-serif text-2xl sm:text-3xl font-bold mb-3 text-[#1b3c37]">Qual atendimento você procura?</h2>
         <p className="text-[#262624]/80 text-base sm:text-lg">Selecione a especialidade desejada para encontrarmos o psicólogo ideal para o seu momento.</p>
         {isServiceOnly && selectedProfObj && (
-          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900">
+          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#edf0ed] border border-[#9bab9b]/40 text-xs sm:text-sm text-[#1b3c37]">
             <span>
               Agendando com <strong>{selectedProfObj.name}</strong>
             </span>
@@ -1073,18 +1073,16 @@ const ProfessionalStep = ({
                                 role="option"
                                 aria-selected={false}
                                 aria-disabled={true}
-                                className="relative p-6 rounded-lg border-2 border-gray-300 bg-gray-50/50 opacity-75 text-left cursor-not-allowed snap-center"
+                                className="relative p-5 sm:p-6 rounded-2xl border border-[#e4ded5] bg-[#f8f6f0]/75 opacity-80 text-left cursor-not-allowed snap-center flex flex-col justify-between"
                               >
-                                {/* Subtle overlay */}
-                                <div className="absolute inset-0 rounded-lg bg-white/40 pointer-events-none"></div>
-
-                                {/* Badge de indisponibilidade */}
-                                <div className="absolute top-4 right-4 bg-gray-100 border-2 border-gray-300 text-gray-600 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 z-10">
-                                  <Clock className="w-3 h-3" />
-                                  Sem Agenda
+                                <div className="flex items-center justify-between gap-2 mb-3 w-full">
+                                  <span className="inline-flex items-center bg-[#f4efe6] text-[#8a6523] border border-[#c9baa3] px-3 py-1 rounded-full text-xs font-semibold gap-1">
+                                    <Clock className="w-3 h-3" aria-hidden="true" />
+                                    Sem Agenda Aberta
+                                  </span>
                                 </div>
 
-                                <div className="flex items-start gap-4 relative z-0">
+                                <div className="flex items-start gap-4 w-full">
                                   <div className="flex-shrink-0">
                                     {professional.image_url ? (
                                       <img
@@ -1092,7 +1090,7 @@ const ProfessionalStep = ({
                                         alt={professional.name}
                                         loading="lazy"
                                         decoding="async"
-                                        className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
+                                        className="w-16 h-16 rounded-full object-cover object-top border-2 border-[#e4ded5] grayscale-[30%]"
                                         onError={(e) => {
                                           e.target.style.display = 'none';
                                           e.target.nextElementSibling.style.display = 'flex';
@@ -1100,28 +1098,24 @@ const ProfessionalStep = ({
                                       />
                                     ) : null}
                                     <div
-                                      className="w-16 h-16 rounded-full bg-gradient-to-br from-gray-400 to-gray-500 flex items-center justify-center text-white font-bold text-xl"
+                                      className="w-16 h-16 rounded-full bg-[#e4ded5] flex items-center justify-center text-[#1b3c37] font-bold text-xl"
                                       style={{ display: professional.image_url ? 'none' : 'flex' }}
+                                      aria-hidden="true"
                                     >
                                       {professional.name.charAt(0)}
                                     </div>
                                   </div>
                                   <div className="flex-1 min-w-0">
-                                    <h4 className="font-bold text-xl mb-2 text-gray-700">
+                                    <h4 className="font-bold text-lg mb-1.5 text-[#1b3c37]/80 leading-snug">
                                       {professional.name}
                                     </h4>
                                     {professional.mini_curriculum && (
-                                      <p className="text-sm text-gray-600 mb-3">
-                                        {professional.mini_curriculum.length > 120
-                                          ? `${professional.mini_curriculum.substring(0, 120)}...`
-                                          : professional.mini_curriculum}
+                                      <p className="text-sm text-[#262624]/70 mb-3 line-clamp-3 leading-relaxed">
+                                        {professional.mini_curriculum}
                                       </p>
                                     )}
-                                    {professional.email && (
-                                      <p className="text-xs text-gray-500 mb-2">📧 {professional.email}</p>
-                                    )}
                                     <div className="flex items-center justify-between">
-                                      <span className="text-xs text-gray-500">✓ Especialista em {selectedServiceData?.name}</span>
+                                      <span className="text-xs text-[#262624]/60 truncate">✓ Especialista em {selectedServiceData?.name}</span>
                                     </div>
                                   </div>
                                 </div>
@@ -1168,14 +1162,14 @@ const ProfessionalStep = ({
       {(!isServiceOnly || onBack) && (
         <div className="mt-8 flex flex-wrap gap-4">
           {onBack && (
-            <Button onClick={onBack} variant="outline">
+            <Button onClick={onBack} variant="outline" className="border-[#e4ded5] text-[#1b3c37] hover:bg-[#f8f6f0] min-h-[44px]">
               <ArrowLeft className="w-4 h-4 mr-2" />Voltar
             </Button>
           )}
           {!isServiceOnly && (
             <Button
               disabled={!canContinue}
-              className="bg-[#2d8659] hover:bg-[#236b47] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={handleContinue}
             >
               Continuar

@@ -230,7 +230,7 @@ const DateTimeStep = ({
   };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-xl shadow-lg p-4 sm:p-8 pb-32 sm:pb-8">
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl border border-[#e4ded5] shadow-xs p-4 sm:p-8 pb-32 sm:pb-8">
       <div className="text-center mb-8">
         <h2 className="font-serif text-2xl sm:text-3xl font-bold mb-3 flex items-center justify-center text-[#1b3c37]">
           <Clock className="w-7 h-7 mr-3 text-[#1b3c37]" />Escolha Data e Horário
@@ -329,7 +329,7 @@ const DateTimeStep = ({
         <div
           role="radiogroup"
           aria-label="Modalidade de agendamento"
-          className="grid grid-cols-2 gap-2 p-1.5 bg-gray-100 rounded-xl border border-gray-200 max-w-lg mx-auto"
+          className="grid grid-cols-2 gap-2 p-1.5 bg-[#f4efe6] rounded-xl border border-[#e4ded5] max-w-lg mx-auto"
         >
           <button
             type="button"
@@ -338,8 +338,8 @@ const DateTimeStep = ({
             onClick={() => handleModeChange('single')}
             className={`px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all min-h-[44px] ${
               bookingMode === 'single'
-                ? 'bg-white text-[#1b3c37] shadow-sm ring-1 ring-[#1b3c37]/15'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-white text-[#1b3c37] shadow-xs ring-1 ring-[#1b3c37]/20'
+                : 'text-[#262624]/70 hover:text-[#1b3c37]'
             }`}
           >
             Consulta Avulsa (1 sessão)
@@ -351,11 +351,11 @@ const DateTimeStep = ({
             onClick={() => handleModeChange('package')}
             className={`px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all min-h-[44px] flex items-center justify-center gap-1.5 ${
               bookingMode === 'package'
-                ? 'bg-white text-[#1b3c37] shadow-sm ring-1 ring-[#1b3c37]/15'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-white text-[#1b3c37] shadow-xs ring-1 ring-[#1b3c37]/20'
+                : 'text-[#262624]/70 hover:text-[#1b3c37]'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+            <Sparkles className="w-3.5 h-3.5 text-[#2d8659] shrink-0" aria-hidden="true" />
             <span>Pacote (2+ sessões)</span>
           </button>
         </div>
@@ -363,27 +363,27 @@ const DateTimeStep = ({
 
       {/* Carrinho de Agendamento Múltiplo / Pacote de Sessões (visível apenas no modo Pacote) */}
       {bookingMode === 'package' && (
-      <div className={`mb-6 p-3 sm:p-4 bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 rounded-xl border-2 border-emerald-300/70 shadow-sm ${selectedSlots.length === 0 ? 'py-3' : ''}`}>
-        <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 ${selectedSlots.length > 0 ? 'mb-3 pb-3 border-b border-emerald-200/60' : ''}`}>
+      <div className={`mb-6 p-3 sm:p-4 bg-[#edf0ed] rounded-2xl border border-[#9bab9b]/50 shadow-xs ${selectedSlots.length === 0 ? 'py-3' : ''}`}>
+        <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 ${selectedSlots.length > 0 ? 'mb-3 pb-3 border-b border-[#9bab9b]/30' : ''}`}>
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 sm:p-2 bg-emerald-600 text-white rounded-lg shrink-0">
-              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+            <div className="p-1.5 sm:p-2 bg-[#1b3c37] text-[#f0ebe1] rounded-lg shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#c9baa3]" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-sm sm:text-base flex flex-wrap items-center gap-2">
+              <h3 className="font-bold text-[#1b3c37] text-sm sm:text-base flex flex-wrap items-center gap-2">
                 Pacote de Sessões
                 {requestedPackageCount > 1 && selectedSlots.length < requestedPackageCount && (
-                  <span className="px-2 py-0.5 text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 rounded-full">
+                  <span className="px-2.5 py-0.5 text-xs font-bold bg-[#f4efe6] text-[#8a6523] border border-[#c9baa3] rounded-full">
                     Meta sugerida: {requestedPackageCount} sessões
                   </span>
                 )}
                 {selectedSlots.length > 0 && (
-                  <span className="px-2 py-0.5 text-xs font-extrabold bg-[#1b5e20] text-white rounded-full">
+                  <span className="px-2.5 py-0.5 text-xs font-extrabold bg-[#2d8659] text-white rounded-full">
                     {selectedSlots.length} {selectedSlots.length === 1 ? 'Sessão' : 'Sessões'}
                   </span>
                 )}
               </h3>
-              <p className="text-xs text-gray-700 mt-0.5">
+              <p className="text-xs text-[#262624]/80 mt-0.5">
                 Selecione datas e horários no calendário para reservar seu acompanhamento com pagamento único.
               </p>
             </div>
@@ -410,7 +410,7 @@ const DateTimeStep = ({
                   key={`${slot.date}-${slot.time}`}
                   className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-emerald-300 shadow-xs text-xs font-semibold text-gray-800 animate-in fade-in"
                 >
-                  <span className="text-[#1b5e20] font-bold">Sessão {index + 1}:</span>
+                  <span className="text-[#1b3c37] font-bold">Sessão {index + 1}:</span>
                   <span>
                     {new Date(`${slot.date}T00:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} às {slot.time}
                   </span>
@@ -438,8 +438,8 @@ const DateTimeStep = ({
             </div>
           </div>
         ) : (
-          <p className="text-xs text-emerald-950 italic flex items-center gap-1.5 font-medium">
-            💡 Clique em uma ou mais datas no calendário e selecione os horários abaixo para formar seu pacote.
+          <p className="text-xs text-[#1b3c37] italic flex items-center gap-1.5 font-medium">
+            Clique em uma ou mais datas no calendário e selecione os horários abaixo para formar seu pacote.
           </p>
         )}
       </div>
@@ -461,12 +461,12 @@ const DateTimeStep = ({
           )}
 
           {availableDatesInMonth.length === 0 && (
-            <div className="mb-3 px-3.5 py-2.5 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between text-xs text-amber-950 shadow-xs">
+            <div className="mb-3 px-3.5 py-2.5 bg-[#f4efe6] border border-[#c9baa3] rounded-xl flex items-center justify-between text-xs text-[#8a6523] shadow-xs">
               <span>Nenhum horário livre em {currentMonth.toLocaleDateString('pt-BR', { month: 'long' })}.</span>
               <button
                 type="button"
                 onClick={onNextMonth}
-                className="font-bold text-[#1e5c3c] underline hover:text-[#132d29] min-h-[44px] inline-flex items-center"
+                className="font-bold text-[#1b3c37] underline hover:text-[#132d29] min-h-[44px] inline-flex items-center"
               >
                 Ver próximo mês →
               </button>
@@ -551,10 +551,10 @@ const DateTimeStep = ({
                   >
                     <span className="text-base leading-none">{date.getDate()}</span>
                     {isToday && !isSelected && (
-                      <span className="text-[9px] text-blue-900 font-bold leading-none mt-0.5">Hoje</span>
+                      <span className="text-[9px] text-[#8a6523] font-bold leading-none mt-0.5">Hoje</span>
                     )}
                     {hasSlots && !isSelected && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1" aria-hidden="true" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#2d8659] mt-1" aria-hidden="true" />
                     )}
                   </motion.button>
                 );
@@ -562,18 +562,18 @@ const DateTimeStep = ({
               })}
             </div>
 
-            <div className="flex items-center justify-center gap-4 px-3 py-2 bg-gray-50 border-t text-xs">
+            <div className="flex items-center justify-center gap-4 px-3 py-2 bg-[#f8f6f0] border-t border-[#e4ded5] text-xs">
               <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden="true" />
-                <span className="text-gray-700 font-medium">Com vagas</span>
+                <div className="w-2 h-2 rounded-full bg-[#2d8659]" aria-hidden="true" />
+                <span className="text-[#262624]/80 font-medium">Com vagas</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="w-4 h-4 bg-[#236b47] rounded flex items-center justify-center text-white text-[10px] font-bold" aria-hidden="true">✓</div>
-                <span className="text-gray-700 font-medium">Selecionado</span>
+                <div className="w-4 h-4 bg-[#1b3c37] rounded flex items-center justify-center text-[#f0ebe1] text-[10px] font-bold" aria-hidden="true">✓</div>
+                <span className="text-[#262624]/80 font-medium">Selecionado</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="w-4 h-4 bg-gray-100 border border-gray-200 rounded" aria-hidden="true" />
-                <span className="text-gray-600">Sem horários</span>
+                <div className="w-4 h-4 bg-gray-100 border border-[#e4ded5] rounded" aria-hidden="true" />
+                <span className="text-[#262624]/60">Sem horários</span>
               </div>
             </div>
           </div>
@@ -583,9 +583,10 @@ const DateTimeStep = ({
           {selectedDate ? (
             <>
               <div className="mb-4">
-                <div className="bg-gradient-to-r from-blue-50 to-green-50 rounded-lg p-4 border border-blue-200">
-                  <p className="text-base font-semibold text-[#2d8659] text-center">
-                    📅 {new Date(`${selectedDate}T00:00:00`).toLocaleDateString('pt-BR', {
+                <div className="bg-[#edf0ed] rounded-xl p-4 border border-[#9bab9b]/40">
+                  <p className="text-base font-semibold text-[#1b3c37] text-center flex items-center justify-center gap-2 capitalize">
+                    <Calendar className="w-4 h-4 text-[#2d8659]" aria-hidden="true" />
+                    {new Date(`${selectedDate}T00:00:00`).toLocaleDateString('pt-BR', {
                       weekday: 'long',
                       day: 'numeric',
                       month: 'long',
@@ -595,9 +596,10 @@ const DateTimeStep = ({
                 </div>
               </div>
 
-              <div className="flex-1 bg-white rounded-xl shadow-md border border-gray-200 p-4">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2" id="available-times-label">
-                  ⏰ Horários Disponíveis
+              <div className="flex-1 bg-white rounded-2xl shadow-xs border border-[#e4ded5] p-4">
+                <h3 className="text-lg font-semibold text-[#1b3c37] mb-3 flex items-center gap-2" id="available-times-label">
+                  <Clock className="w-5 h-5 text-[#2d8659]" aria-hidden="true" />
+                  Horários Disponíveis
                 </h3>
 
 
@@ -618,15 +620,15 @@ const DateTimeStep = ({
                       <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="mb-4 p-3 bg-gradient-to-r from-orange-50 to-red-50 border-2 border-orange-300 rounded-lg shadow-sm"
+                        className="mb-4 p-3 bg-[#f4efe6] border border-[#c9baa3] rounded-xl shadow-xs"
                       >
-                        <div className="flex items-center gap-2">
-                          <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 animate-pulse" />
+                        <div className="flex items-center gap-2.5">
+                          <AlertCircle className="w-5 h-5 text-[#8a6523] flex-shrink-0" aria-hidden="true" />
                           <div>
-                            <p className="text-sm font-bold text-orange-900">
-                              ⚠️ Últimos horários disponíveis!
+                            <p className="text-sm font-bold text-[#1b3c37]">
+                              Últimos horários disponíveis
                             </p>
-                            <p className="text-xs text-orange-700">
+                            <p className="text-xs text-[#8a6523] font-medium">
                               Apenas {availableTimes.length} {availableTimes.length === 1 ? 'vaga restante' : 'vagas restantes'} para esta data.
                             </p>
                           </div>
@@ -660,11 +662,11 @@ const DateTimeStep = ({
                                   aria-checked={isSlotSelected}
                                   aria-disabled={disabled}
                                   aria-label={`Horário ${time} da manhã${disabled ? ', ocupado' : isSlotSelected ? ', selecionado' : ''}`}
-                                  className={`h-14 md:h-12 p-3 rounded-lg border-2 transition-all duration-300 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${disabled
+                                  className={`h-14 md:h-12 p-3 rounded-xl border transition-all duration-200 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37] ${disabled
                                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200 line-through'
                                     : isSlotSelected
-                                      ? 'border-[#1b5e20] bg-[#1b5e20] text-white shadow-lg'
-                                      : 'border-gray-200 hover:border-[#236b47] hover:bg-green-50 hover:shadow-md'
+                                      ? 'border-[#1b3c37] bg-[#1b3c37] text-[#f0ebe1] shadow-md font-semibold'
+                                      : 'border-[#e4ded5] bg-white text-[#262624] hover:border-[#1b3c37] hover:bg-[#edf0ed] hover:shadow-xs'
                                     }`}
                                   whileHover={!disabled ? { scale: 1.02, y: -2 } : {}}
                                   whileTap={!disabled ? { scale: 0.98 } : {}}
@@ -686,7 +688,7 @@ const DateTimeStep = ({
                       {timePeriods.tarde.length > 0 && (
                         <div>
                           <div className="flex items-center gap-2 mb-2 sticky top-0 bg-white py-1 z-10">
-                            <Sunset className="w-4 h-4 text-orange-600" aria-hidden="true" />
+                            <Sunset className="w-4 h-4 text-[#8a6523]" aria-hidden="true" />
                             <h4 className="text-sm font-semibold text-gray-800">Tarde</h4>
                             <span className="text-xs text-gray-600">({timePeriods.tarde.length} {timePeriods.tarde.length === 1 ? 'horário' : 'horários'})</span>
                           </div>
@@ -705,11 +707,11 @@ const DateTimeStep = ({
                                   aria-checked={isSlotSelected}
                                   aria-disabled={disabled}
                                   aria-label={`Horário ${time} da tarde${disabled ? ', ocupado' : isSlotSelected ? ', selecionado' : ''}`}
-                                  className={`h-14 md:h-12 p-3 rounded-lg border-2 transition-all duration-300 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${disabled
+                                  className={`h-14 md:h-12 p-3 rounded-xl border transition-all duration-200 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37] ${disabled
                                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200 line-through'
                                     : isSlotSelected
-                                      ? 'border-[#1b5e20] bg-[#1b5e20] text-white shadow-lg'
-                                      : 'border-gray-200 hover:border-[#236b47] hover:bg-green-50 hover:shadow-md'
+                                      ? 'border-[#1b3c37] bg-[#1b3c37] text-[#f0ebe1] shadow-md font-semibold'
+                                      : 'border-[#e4ded5] bg-white text-[#262624] hover:border-[#1b3c37] hover:bg-[#edf0ed] hover:shadow-xs'
                                     }`}
                                   whileHover={!disabled ? { scale: 1.02, y: -2 } : {}}
                                   whileTap={!disabled ? { scale: 0.98 } : {}}
@@ -731,7 +733,7 @@ const DateTimeStep = ({
                       {timePeriods.noite.length > 0 && (
                         <div>
                           <div className="flex items-center gap-2 mb-2 sticky top-0 bg-white py-1 z-10">
-                            <Moon className="w-4 h-4 text-indigo-600" aria-hidden="true" />
+                            <Moon className="w-4 h-4 text-[#1b3c37]" aria-hidden="true" />
                             <h4 className="text-sm font-semibold text-gray-800">Noite</h4>
                             <span className="text-xs text-gray-600">({timePeriods.noite.length} {timePeriods.noite.length === 1 ? 'horário' : 'horários'})</span>
                           </div>
@@ -750,11 +752,11 @@ const DateTimeStep = ({
                                   aria-checked={isSlotSelected}
                                   aria-disabled={disabled}
                                   aria-label={`Horário ${time} da noite${disabled ? ', ocupado' : isSlotSelected ? ', selecionado' : ''}`}
-                                  className={`h-14 md:h-12 p-3 rounded-lg border-2 transition-all duration-300 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${disabled
+                                  className={`h-14 md:h-12 p-3 rounded-xl border transition-all duration-200 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37] ${disabled
                                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200 line-through'
                                     : isSlotSelected
-                                      ? 'border-[#1b5e20] bg-[#1b5e20] text-white shadow-lg'
-                                      : 'border-gray-200 hover:border-[#236b47] hover:bg-green-50 hover:shadow-md'
+                                      ? 'border-[#1b3c37] bg-[#1b3c37] text-[#f0ebe1] shadow-md font-semibold'
+                                      : 'border-[#e4ded5] bg-white text-[#262624] hover:border-[#1b3c37] hover:bg-[#edf0ed] hover:shadow-xs'
                                     }`}
                                   whileHover={!disabled ? { scale: 1.02, y: -2 } : {}}
                                   whileTap={!disabled ? { scale: 0.98 } : {}}
@@ -795,12 +797,12 @@ const DateTimeStep = ({
                     </p>
 
                     {/* Suggestions */}
-                    <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg max-w-md mx-auto text-left">
-                      <div className="flex items-start gap-2">
-                        <Lightbulb className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                        <div className="text-sm text-blue-900">
+                    <div className="mb-6 p-4 bg-[#f8f6f0] border border-[#e4ded5] rounded-xl max-w-md mx-auto text-left">
+                      <div className="flex items-start gap-2.5">
+                        <Lightbulb className="w-5 h-5 text-[#2d8659] flex-shrink-0 mt-0.5" aria-hidden="true" />
+                        <div className="text-sm text-[#1b3c37]">
                           <p className="font-semibold mb-1">Sugestões:</p>
-                          <ul className="list-disc list-inside space-y-1 text-blue-800">
+                          <ul className="list-disc list-inside space-y-1 text-[#262624]/80">
                             <li>Tente datas nos próximos 7-14 dias</li>
                             <li>Manhãs e tardes têm mais opções</li>
                             <li>Terças e quintas são populares</li>
@@ -814,14 +816,14 @@ const DateTimeStep = ({
                       <Button
                         variant="outline"
                         onClick={() => onSelectDate?.('')}
-                        className="border-[#236b47] text-[#236b47] hover:bg-[#236b47]/10 min-h-[44px]"
+                        className="border-[#1b3c37]/40 text-[#1b3c37] hover:bg-[#edf0ed] min-h-[44px]"
                       >
                         <Calendar className="w-4 h-4 mr-2" aria-hidden="true" />
                         Escolher outra data
                       </Button>
                       <Button
                         onClick={handleContactSupport}
-                        className="bg-[#236b47] hover:bg-[#1b5e20] text-white min-h-[44px]"
+                        className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] min-h-[44px]"
                       >
                         <MessageCircle className="w-4 h-4 mr-2" aria-hidden="true" />
                         Falar com suporte

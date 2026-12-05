@@ -76,30 +76,30 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
         </div>
       )}
       <nav className="container mx-auto px-4 py-3.5" role="navigation" aria-label="Navegação principal">
-        <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center space-x-2" aria-label="Doxologos - Página inicial">
-            <DoxologosLogo className="h-9 md:h-10 w-auto" />
+        <div className="flex items-center justify-between gap-4 lg:gap-6">
+          <Link to="/" className="flex items-center shrink-0" aria-label="Doxologos - Página inicial">
+            <DoxologosLogo className="h-9 md:h-10 w-auto shrink-0" />
           </Link>
 
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden md:flex items-center gap-4 lg:gap-6 xl:gap-7 min-w-0">
             {navigationItems
               .filter((item) => !['Início', 'Depoimentos', 'Contato'].includes(item.label))
               .map((item) => (
-                <a key={item.href} href={item.href} className="text-[#262624] hover:text-[#1b3c37] transition-colors font-medium text-sm">
+                <a key={item.href} href={item.href} className="text-[#262624] hover:text-[#1b3c37] transition-colors font-medium text-sm whitespace-nowrap">
                   {item.label}
                 </a>
             ))}
             <Link
               to={ferramentasNavItem.to}
-              className="text-[#262624] hover:text-[#1b3c37] transition-colors font-medium text-sm inline-flex items-center gap-1.5"
+              className="text-[#262624] hover:text-[#1b3c37] transition-colors font-medium text-sm inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <span>{ferramentasNavItem.label}</span>
-              <span className="text-[10px] bg-[#2d8659]/10 text-[#1e6b44] border border-[#2d8659]/25 px-1.5 py-0.5 rounded-full font-bold">{assessmentsCount} Testes</span>
+              <span className={`${user ? 'hidden xl:inline-flex' : 'inline-flex'} text-[10px] bg-[#2d8659]/10 text-[#1e6b44] border border-[#2d8659]/25 px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap`}>{assessmentsCount} Testes</span>
             </Link>
 
             <Link
               to={blogNavItem.to}
-              className="text-[#262624] hover:text-[#1b3c37] transition-colors font-medium text-sm"
+              className="text-[#262624] hover:text-[#1b3c37] transition-colors font-medium text-sm whitespace-nowrap"
             >
               {blogNavItem.label}
             </Link>
@@ -107,22 +107,26 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
             {ENEM_CAMPAIGN.active && (
               <Link
                 to={ENEM_CAMPAIGN.route}
-                className="text-[#1b3c37] hover:text-[#132d29] transition-colors font-semibold text-sm inline-flex items-center gap-1.5"
+                className="text-[#1b3c37] hover:text-[#132d29] transition-colors font-semibold text-sm inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <span>Guia ENEM</span>
-                <span className="text-[10px] bg-[#f4efe6] text-[#8a6523] border border-[#c9baa3] px-1.5 py-0.5 rounded-full font-bold">Novo</span>
+                <span className={`${user ? 'hidden xl:inline-flex' : 'inline-flex'} text-[10px] bg-[#f4efe6] text-[#8a6523] border border-[#c9baa3] px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap`}>Novo</span>
               </Link>
             )}
 
             {!user && (
-              <Link to="/area-do-paciente" className="text-[#262624] hover:text-[#1b3c37] transition-colors font-medium text-sm">
+              <Link to="/area-do-paciente" className="text-[#262624] hover:text-[#1b3c37] transition-colors font-medium text-sm whitespace-nowrap">
                 Área do Paciente
               </Link>
             )}
+          </div>
+
+          <div className="hidden md:flex items-center gap-3 shrink-0">
             {user ? (
               <>
                 <Link
                   to="/agendamento"
+                  className="shrink-0"
                   onClick={() => {
                     try {
                       analytics.trackEvent('cta_click', {
@@ -133,17 +137,18 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
                     } catch (e) {}
                   }}
                 >
-                  <Button size="sm" className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] flex items-center gap-1.5 shadow-sm font-medium">
-                    <Calendar className="w-4 h-4" />
+                  <Button size="sm" className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] flex items-center gap-1.5 shadow-sm font-medium whitespace-nowrap">
+                    <Calendar className="w-4 h-4 shrink-0" />
                     Agendar Consulta
                   </Button>
                 </Link>
-                <div className="h-6 w-px bg-[#e4ded5]" />
-                <UserBadge user={user} userRole={userRole} onLogout={onLogout} layout="row" showLogoutButton />
+                <div className="h-6 w-px bg-[#e4ded5] shrink-0" />
+                <UserBadge user={user} userRole={userRole} onLogout={onLogout} layout="row" showLogoutButton showEmail={false} />
               </>
             ) : (
               <Link
                 to="/agendamento"
+                className="shrink-0"
                 onClick={() => {
                   try {
                     analytics.trackEvent('cta_click', {
@@ -154,8 +159,8 @@ const HomeHeader = ({ activeEventsCount = 0, user, userRole, onLogout, mobileMen
                   } catch (e) {}
                 }}
               >
-                <Button className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] flex items-center gap-2 shadow-sm font-medium">
-                  <Calendar className="w-4 h-4" />
+                <Button className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] flex items-center gap-2 shadow-sm font-medium whitespace-nowrap">
+                  <Calendar className="w-4 h-4 shrink-0" />
                   Agendar Consulta
                 </Button>
               </Link>

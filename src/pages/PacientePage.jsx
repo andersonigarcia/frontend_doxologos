@@ -684,36 +684,36 @@ const PacientePage = () => {
         return (
             <>
                 <Helmet><title>Área do Paciente - Doxologos</title></Helmet>
-                <header className="bg-white shadow-sm">
-                    <nav className="container mx-auto px-3 md:px-4 py-3 md:py-4">
+                <header className="bg-[#f8f6f0] border-b border-[#e4ded5] shadow-xs">
+                    <nav className="container mx-auto px-3 md:px-4 py-3.5">
                         <div className="flex items-center justify-between gap-3">
                             <Link to="/" className="flex items-center space-x-2">
-                                <DoxologosLogo className="h-7 md:h-9 w-auto" />
+                                <DoxologosLogo className="h-8 md:h-9 w-auto" />
                             </Link>
                             <Link to="/">
-                                <Button variant="outline" className="border-[#2d8659] text-[#2d8659] text-sm md:text-base">
-                                    <ArrowLeft className="w-4 h-4 mr-1 md:mr-2" /> Voltar
+                                <Button variant="outline" className="border-[#1b3c37]/40 text-[#1b3c37] hover:bg-[#1b3c37] hover:text-[#f0ebe1] text-sm">
+                                    <ArrowLeft className="w-4 h-4 mr-1.5" /> Voltar ao Site
                                 </Button>
                             </Link>
                         </div>
                     </nav>
                 </header>
-                <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4">
-                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full">
-                        <h2 className="text-3xl font-bold mb-6 text-center">Área do Paciente</h2>
-                        <p className="text-center text-gray-600 mb-6">Acesse para ver seus agendamentos.</p>
+                <div className="min-h-screen bg-[#f8f6f0] flex items-center justify-center py-12 px-4">
+                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl border border-[#e4ded5] shadow-xs p-6 sm:p-8 max-w-md w-full">
+                        <h2 className="font-serif text-3xl font-bold text-[#1b3c37] mb-2 text-center">Área do Paciente</h2>
+                        <p className="text-center text-[#262624]/75 text-sm mb-6">Acesse com sigilo e segurança para ver seus agendamentos.</p>
                         <form onSubmit={handleLogin} className="space-y-4">
-                            <div><label className="block text-sm font-medium mb-2">Email</label><input type="email" required value={loginData.email} onChange={(e) => setLoginData({ ...loginData, email: e.target.value })} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2d8659] focus:border-transparent" /></div>
+                            <div><label className="block text-sm font-medium text-[#1b3c37] mb-1.5">Email</label><input type="email" required value={loginData.email} onChange={(e) => setLoginData({ ...loginData, email: e.target.value })} className="w-full px-4 py-3 border border-[#e4ded5] rounded-xl bg-[#f8f6f0]/60 focus:bg-white focus:ring-2 focus:ring-[#1b3c37] focus:border-transparent" /></div>
                             <div>
-                                <div className="flex items-center justify-between mb-2">
-                                    <label className="block text-sm font-medium">Senha</label>
-                                    <Link to="/recuperar-senha" className="text-sm text-[#2d8659] hover:underline">
+                                <div className="flex items-center justify-between mb-1.5">
+                                    <label className="block text-sm font-medium text-[#1b3c37]">Senha</label>
+                                    <Link to="/recuperar-senha" className="text-sm text-[#2d8659] font-medium hover:underline">
                                         Esqueci minha senha
                                     </Link>
                                 </div>
-                                <input type="password" required value={loginData.password} onChange={(e) => setLoginData({ ...loginData, password: e.target.value })} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2d8659] focus:border-transparent" />
+                                <input type="password" required value={loginData.password} onChange={(e) => setLoginData({ ...loginData, password: e.target.value })} className="w-full px-4 py-3 border border-[#e4ded5] rounded-xl bg-[#f8f6f0]/60 focus:bg-white focus:ring-2 focus:ring-[#1b3c37] focus:border-transparent" />
                             </div>
-                            <Button type="submit" className="w-full bg-[#2d8659] hover:bg-[#236b47]">Entrar</Button>
+                            <Button type="submit" className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] min-h-[44px] font-semibold">Entrar</Button>
                         </form>
                     </motion.div>
                 </div>
@@ -725,8 +725,8 @@ const PacientePage = () => {
         <>
             <Helmet><title>Meus Agendamentos - Doxologos</title></Helmet>
             <SessionValidator autoRefresh={true} />
-            <header className="fixed top-0 w-full bg-white/95 backdrop-blur-sm shadow-sm z-50">
-                <nav className="container mx-auto px-3 md:px-4 py-3 md:py-4">
+            <header className="fixed top-0 w-full bg-[#f8f6f0] border-b border-[#e4ded5] shadow-xs z-50">
+                <nav className="container mx-auto px-3 md:px-4 py-3">
                     {/* Desktop Header */}
                     <div className="hidden md:flex items-center justify-between gap-4">
                         <Link to="/" className="flex items-center space-x-2">
@@ -757,7 +757,7 @@ const PacientePage = () => {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => setIsChangePasswordOpen(true)}
-                                className="border-slate-300 text-slate-700 hover:text-[#2d8659]"
+                                className="border-[#e4ded5] bg-white text-[#1b3c37] hover:bg-[#edf0ed]"
                             >
                                 <KeyRound className="w-4 h-4 mr-1.5 text-[#2d8659]" />
                                 Alterar Senha
@@ -772,12 +772,13 @@ const PacientePage = () => {
                         </Link>
                         <button
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                            className="p-2 hover:bg-[#edf0ed] rounded-lg transition-colors"
+                            aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
                         >
                             {mobileMenuOpen ? (
-                                <X className="w-6 h-6 text-[#2d8659]" />
+                                <X className="w-6 h-6 text-[#1b3c37]" />
                             ) : (
-                                <Menu className="w-6 h-6 text-[#2d8659]" />
+                                <Menu className="w-6 h-6 text-[#1b3c37]" />
                             )}
                         </button>
                     </div>
@@ -835,26 +836,26 @@ const PacientePage = () => {
                     )}
                 </nav>
             </header>
-            <div className="min-h-screen bg-gray-50 py-8 md:py-12 pt-28 md:pt-24">
+            <div className="min-h-screen bg-[#f8f6f0] py-8 md:py-12 pt-28 md:pt-24">
                 <div className="container mx-auto px-3 md:px-4 max-w-4xl">
                     <SecurityPasswordBanner onOpenChangePassword={() => setIsChangePasswordOpen(true)} />
                     {['professional', 'admin'].includes(userRole) && (
-                        <div className="mb-6 p-4 rounded-xl bg-blue-50/90 border border-blue-200 text-blue-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+                        <div className="mb-6 p-4 rounded-2xl bg-[#edf0ed] border border-[#9bab9b]/50 text-[#1b3c37] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
                             <div className="flex items-center gap-3">
-                                <Stethoscope className="w-5 h-5 text-blue-600 flex-shrink-0" />
+                                <Stethoscope className="w-5 h-5 text-[#2d8659] flex-shrink-0" />
                                 <p className="text-sm">
                                     Você está conectado com sua conta de <strong>{userRole === 'admin' ? 'Administrador' : 'Profissional'}</strong>. Este é o seu espaço pessoal de paciente.
                                 </p>
                             </div>
                             <Link to={userRole === 'admin' ? '/admin' : '/profissional'}>
-                                <Button size="sm" variant="outline" className="border-blue-300 text-blue-800 hover:bg-blue-100 text-xs whitespace-nowrap">
+                                <Button size="sm" variant="outline" className="border-[#1b3c37]/30 bg-white text-[#1b3c37] hover:bg-[#1b3c37] hover:text-[#f0ebe1] text-xs whitespace-nowrap">
                                     Ir para Painel {userRole === 'admin' ? 'Admin' : 'Profissional'} →
                                 </Button>
                             </Link>
                         </div>
                     )}
-                    <h1 className="text-4xl font-bold mb-2">Seu Espaço de Cuidado e Acolhimento</h1>
-                    <p className="text-gray-500 mb-8">Aqui você acompanha seus encontros, acessa sua sala e cuida do seu bem mais precioso: você.</p>
+                    <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1b3c37] mb-2">Seu Espaço de Cuidado e Acolhimento</h1>
+                    <p className="text-[#262624]/75 mb-8">Aqui você acompanha seus encontros, acessa sua sala e cuida do seu bem mais precioso: você.</p>
 
                     {/* Dashboard com Métricas */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
@@ -919,24 +920,24 @@ const PacientePage = () => {
                     )}
                     {hasCreditInfo && (
                         <div className="mb-6">
-                            <div className="bg-white border border-emerald-100 shadow-sm rounded-2xl p-5">
+                            <div className="bg-white border border-[#e4ded5] shadow-xs rounded-2xl p-5">
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                     <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-600 flex-shrink-0">
+                                        <div className="w-12 h-12 bg-[#edf0ed] border border-[#9bab9b]/35 rounded-full flex items-center justify-center text-[#2d8659] flex-shrink-0">
                                             <CreditCard className="w-6 h-6" />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-medium text-gray-500">Saldo em Carteira</p>
+                                            <p className="text-sm font-medium text-[#262624]/70">Saldo em Carteira</p>
                                             <div className="flex items-baseline gap-2">
-                                                <p className="text-2xl font-bold text-gray-900">{formatCurrency(availableCreditAmount)}</p>
-                                                {creditLoading && <span className="text-xs text-gray-400">Atualizando...</span>}
+                                                <p className="text-2xl font-bold text-[#1b3c37]">{formatCurrency(availableCreditAmount)}</p>
+                                                {creditLoading && <span className="text-xs text-[#262624]/60">Atualizando...</span>}
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="text-sm text-gray-500 sm:text-right max-w-xs">
+                                    <div className="text-sm text-[#262624]/75 sm:text-right max-w-xs">
                                         <p>Aplicado automaticamente no próximo agendamento.</p>
                                         {reservedCreditAmount > 0 && (
-                                            <p className="text-emerald-600 font-medium mt-1">
+                                            <p className="text-[#2d8659] font-medium mt-1">
                                                 {formatCurrency(reservedCreditAmount)} reservados.
                                             </p>
                                         )}
@@ -973,9 +974,9 @@ const PacientePage = () => {
                             </div>
                         </div>
                     )}
-                    <div className="bg-white rounded-xl shadow-lg p-6">
+                    <div className="bg-white rounded-2xl border border-[#e4ded5] shadow-xs p-5 sm:p-6">
                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                            <h2 className="text-2xl font-bold flex items-center">
+                            <h2 className="text-2xl font-bold text-[#1b3c37] flex items-center">
                                 <Calendar className="w-6 h-6 mr-2 text-[#2d8659]" />
                                 Meus Agendamentos ({bookings.length})
                             </h2>
@@ -994,7 +995,7 @@ const PacientePage = () => {
                                             onClick={() => handleSort('default')}
                                             variant="outline"
                                             size="sm"
-                                            className={`rounded-full whitespace-nowrap flex-shrink-0 ${sortField === 'default' ? 'bg-[#2d8659] text-white hover:bg-[#236b47] border-[#2d8659]' : ''}`}
+                                            className={`rounded-full whitespace-nowrap flex-shrink-0 ${sortField === 'default' ? 'bg-[#1b3c37] text-[#f0ebe1] hover:bg-[#132d29] border-[#1b3c37]' : 'border-[#e4ded5] text-[#262624]'}`}
                                         >
                                             Padrão
                                         </Button>
@@ -1002,7 +1003,7 @@ const PacientePage = () => {
                                             onClick={() => handleSort('status')}
                                             variant="outline"
                                             size="sm"
-                                            className={`rounded-full whitespace-nowrap flex-shrink-0 ${sortField === 'status' ? 'bg-[#2d8659] text-white hover:bg-[#236b47] border-[#2d8659]' : ''}`}
+                                            className={`rounded-full whitespace-nowrap flex-shrink-0 ${sortField === 'status' ? 'bg-[#1b3c37] text-[#f0ebe1] hover:bg-[#132d29] border-[#1b3c37]' : 'border-[#e4ded5] text-[#262624]'}`}
                                         >
                                             Status {sortField === 'status' && (sortOrder === 'asc' ? '↑' : '↓')}
                                         </Button>
@@ -1010,22 +1011,22 @@ const PacientePage = () => {
                                             onClick={() => handleSort('date')}
                                             variant="outline"
                                             size="sm"
-                                            className={`rounded-full whitespace-nowrap flex-shrink-0 ${sortField === 'date' ? 'bg-[#2d8659] text-white hover:bg-[#236b47] border-[#2d8659]' : ''}`}
+                                            className={`rounded-full whitespace-nowrap flex-shrink-0 ${sortField === 'date' ? 'bg-[#1b3c37] text-[#f0ebe1] hover:bg-[#132d29] border-[#1b3c37]' : 'border-[#e4ded5] text-[#262624]'}`}
                                         >
                                             Data {sortField === 'date' && (sortOrder === 'asc' ? '↑' : '↓')}
                                         </Button>
                                     </div>
 
                                     {/* Seletor de itens por página */}
-                                    <div className="flex items-center gap-2 sm:border-l sm:pl-3 w-full sm:w-auto justify-end sm:justify-start">
-                                        <label className="text-sm text-gray-500 font-medium">Exibir:</label>
+                                    <div className="flex items-center gap-2 sm:border-l sm:border-[#e4ded5] sm:pl-3 w-full sm:w-auto justify-end sm:justify-start">
+                                        <label className="text-sm text-[#262624]/70 font-medium">Exibir:</label>
                                         <select
                                             value={itemsPerPage}
                                             onChange={(e) => {
                                                 setItemsPerPage(Number(e.target.value));
                                                 setCurrentPage(1);
                                             }}
-                                            className="border-gray-200 rounded-lg px-2 py-1 text-sm bg-gray-50 hover:bg-gray-100 transition-colors focus:ring-[#2d8659] focus:border-[#2d8659]"
+                                            className="border-[#e4ded5] rounded-lg px-2 py-1 text-sm bg-[#f8f6f0] hover:bg-[#edf0ed] transition-colors focus:ring-[#1b3c37] focus:border-[#1b3c37]"
                                         >
                                             <option value="5">5 itens</option>
                                             <option value="10">10 itens</option>
@@ -1042,7 +1043,7 @@ const PacientePage = () => {
                                     Dar o primeiro passo pode parecer desafiador, mas você não está sozinho(a). Quando se sentir pronto(a), estamos aqui para caminhar com você.
                                 </p>
                                 <Link to="/agendamento">
-                                    <Button className="bg-[#2d8659] hover:bg-[#236b47] rounded-full px-6 py-2.5 font-medium shadow-sm">
+                                    <Button className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] rounded-full px-6 py-2.5 font-medium shadow-sm">
                                         Encontrar um Profissional
                                     </Button>
                                 </Link>
@@ -1063,17 +1064,17 @@ const PacientePage = () => {
                                     const paymentNeedsRetry = latestPaymentStatus === 'rejected' || latestPaymentStatus === 'cancelled';
 
                                     return (
-                                        <div key={booking.id} className="bg-white border border-gray-200 rounded-2xl p-5 md:p-6 transition-all hover:shadow-lg mb-4">
+                                        <div key={booking.id} className="bg-white border border-[#e4ded5] rounded-2xl p-5 md:p-6 transition-all hover:shadow-md mb-4">
                                             <div className="flex flex-col sm:flex-row justify-between sm:items-start mb-4">
                                                 <div>
-                                                    <h3 className="font-bold text-lg text-gray-900">{booking.service?.name || 'Consulta Psicológica'}</h3>
-                                                    <p className="text-sm text-gray-500 font-medium mt-0.5">com {booking.professional?.name || 'Profissional Doxologos'}</p>
+                                                    <h3 className="font-bold text-lg text-[#1b3c37]">{booking.service?.name || 'Consulta Psicológica'}</h3>
+                                                    <p className="text-sm text-[#262624]/70 font-medium mt-0.5">com {booking.professional?.name || 'Profissional Doxologos'}</p>
                                                 </div>
-                                                <span className={`mt-3 sm:mt-0 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase border ${
-                                                    booking.status === 'confirmed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                                                    booking.status === 'completed' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                                                <span className={`mt-3 sm:mt-0 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase border ${
+                                                    booking.status === 'confirmed' ? 'bg-[#edf0ed] text-[#1e6b44] border-[#2d8659]/30' :
+                                                    booking.status === 'completed' ? 'bg-[#edf0ed] text-[#1b3c37] border-[#9bab9b]/50' :
                                                     booking.status.includes('cancelled') ? 'bg-red-50 text-red-700 border-red-200' :
-                                                    'bg-amber-50 text-amber-700 border-amber-200'
+                                                    'bg-[#f4efe6] text-[#8a6523] border-[#c9baa3]'
                                                 }`}>
                                                     {booking.status === 'confirmed' ? 'Confirmado' :
                                                         booking.status === 'completed' ? 'Concluído' :
@@ -1082,13 +1083,13 @@ const PacientePage = () => {
                                             </div>
 
                                             {/* Detalhes Estilo Ticket */}
-                                            <div className="bg-gray-50 rounded-xl p-4 flex flex-col md:flex-row gap-4 text-sm mb-5 border border-gray-100">
-                                                <div className="flex items-center text-gray-700">
+                                            <div className="bg-[#f8f6f0] rounded-xl p-4 flex flex-col md:flex-row gap-4 text-sm mb-5 border border-[#e4ded5]">
+                                                <div className="flex items-center text-[#1b3c37]">
                                                     <Calendar className="w-4 h-4 mr-2 text-[#2d8659]" />
-                                                    <span className="font-medium">{new Date(booking.booking_date).toLocaleDateString('pt-BR', { timeZone: 'UTC', day: '2-digit', month: 'long', year: 'numeric' })}</span>
+                                                    <span className="font-medium">{formatDateSafe(booking.booking_date, { day: '2-digit', month: 'long', year: 'numeric' })}</span>
                                                 </div>
-                                                <div className="hidden md:block w-px bg-gray-200"></div>
-                                                <div className="flex items-center text-gray-700">
+                                                <div className="hidden md:block w-px bg-[#e4ded5]"></div>
+                                                <div className="flex items-center text-[#1b3c37]">
                                                     <Clock className="w-4 h-4 mr-2 text-[#2d8659]" />
                                                     <span className="font-medium">{booking.booking_time}</span>
                                                 </div>
@@ -1096,10 +1097,10 @@ const PacientePage = () => {
 
                                             {/* Link da Consulta / Sala Virtual Segura */}
                                             {(booking.status === 'confirmed' || booking.status === 'paid') && (
-                                                <div className="mb-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
+                                                <div className="mb-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 bg-[#edf0ed]/70 p-4 rounded-xl border border-[#9bab9b]/40">
                                                     <div>
-                                                        <h4 className="font-semibold text-emerald-900 text-sm">🌱 Sua Consulta está Confirmada</h4>
-                                                        <p className="text-xs text-emerald-700 mt-1">Sua sessão virtual segura está confirmada. Recomendamos acessar a Sala Virtual alguns minutos antes do horário para testar áudio e vídeo.</p>
+                                                        <h4 className="font-semibold text-[#1b3c37] text-sm">Sua Consulta está Confirmada</h4>
+                                                        <p className="text-xs text-[#262624]/80 mt-1">Sua Sala Virtual Segura Doxologos está confirmada. Recomendamos acessar alguns minutos antes para testar áudio e vídeo.</p>
                                                     </div>
                                                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
                                                         <Link
@@ -1114,14 +1115,14 @@ const PacientePage = () => {
                                             )}
 
                                             {booking.status === 'pending_payment' && (
-                                                <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 rounded-r-lg p-4 mb-4">
+                                                <div className="bg-[#f4efe6] border-l-4 border-[#b89352] rounded-r-xl p-4 mb-4">
                                                     <div className="flex items-start gap-3 mb-3">
-                                                        <AlertTriangle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-1" />
+                                                        <AlertTriangle className="w-6 h-6 text-[#8a6523] flex-shrink-0 mt-1" />
                                                         <div className="flex-1">
-                                                            <h4 className="font-semibold text-amber-900 mb-1">
+                                                            <h4 className="font-semibold text-[#1b3c37] mb-1">
                                                                 Quase lá! Seu horário está pré-reservado
                                                             </h4>
-                                                            <p className="text-sm text-amber-800 mb-3">
+                                                            <p className="text-sm text-[#262624]/80 mb-3">
                                                                 {latestPaymentMessage || 'Basta finalizar o pagamento para garantirmos a sua vaga exclusiva com o profissional.'}
                                                             </p>
 
@@ -1205,13 +1206,13 @@ const PacientePage = () => {
 
                                                             <div className="flex items-center gap-2 mt-3">
                                                                 <Link to={`/checkout?booking_id=${booking.id}`}>
-                                                                    <Button size="sm" className="bg-amber-600 hover:bg-amber-700">
+                                                                    <Button size="sm" className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1]">
                                                                         <CreditCard className="w-4 h-4 mr-2" />
                                                                         Realizar Pagamento
                                                                     </Button>
                                                                 </Link>
                                                                 {paymentNeedsRetry && (
-                                                                    <span className="text-xs text-amber-700">
+                                                                    <span className="text-xs text-[#8a6523]">
                                                                         Você pode escolher outro cartão ou alterar o método de pagamento.
                                                                     </span>
                                                                 )}
@@ -1327,9 +1328,9 @@ const PacientePage = () => {
                                                                     </p>
                                                                 </div>
 
-                                                                <div className="bg-blue-50 border-l-4 border-blue-400 p-3 rounded-r-lg">
-                                                                    <p className="text-sm text-blue-800">
-                                                                        <strong>ℹ️ Importante:</strong> Apenas horários com mais de 24h de antecedência estão disponíveis.
+                                                                <div className="bg-[#edf0ed] border-l-4 border-[#1b3c37] p-3 rounded-r-lg">
+                                                                    <p className="text-sm text-[#1b3c37]">
+                                                                        <strong>Importante:</strong> Apenas horários com mais de 24h de antecedência estão disponíveis.
                                                                     </p>
                                                                 </div>
 
@@ -1353,14 +1354,14 @@ const PacientePage = () => {
                                                                                 <button
                                                                                     key={index}
                                                                                     onClick={() => setSelectedNewSlot(slot)}
-                                                                                    className={`p-3 text-left rounded-lg border-2 transition-all ${selectedNewSlot?.date === slot.date && selectedNewSlot?.time === slot.time
-                                                                                        ? 'border-[#2d8659] bg-green-50'
-                                                                                        : 'border-gray-200 hover:border-[#2d8659] hover:bg-gray-50'
+                                                                                    className={`p-3 text-left rounded-xl border transition-all ${selectedNewSlot?.date === slot.date && selectedNewSlot?.time === slot.time
+                                                                                        ? 'border-[#1b3c37] bg-[#edf0ed] ring-1 ring-[#1b3c37]'
+                                                                                        : 'border-[#e4ded5] hover:border-[#1b3c37]/50 hover:bg-[#f8f6f0]'
                                                                                         }`}
                                                                                 >
                                                                                     <div className="flex items-center">
                                                                                         <Calendar className="w-4 h-4 mr-2 text-[#2d8659]" />
-                                                                                        <span className="text-sm font-medium">{slot.display}</span>
+                                                                                        <span className="text-sm font-medium text-[#1b3c37]">{slot.display}</span>
                                                                                     </div>
                                                                                 </button>
                                                                             ))}
@@ -1375,7 +1376,7 @@ const PacientePage = () => {
                                                                 <Button
                                                                     onClick={confirmReschedule}
                                                                     disabled={!selectedNewSlot}
-                                                                    className="bg-[#2d8659] hover:bg-[#236b47]"
+                                                                    className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1]"
                                                                 >
                                                                     Confirmar Reagendamento
                                                                 </Button>
@@ -1432,8 +1433,8 @@ const PacientePage = () => {
                                                                 size="sm"
                                                                 onClick={() => goToPage(page)}
                                                                 className={`h-8 w-8 p-0 ${currentPage === page
-                                                                    ? 'bg-[#2d8659] hover:bg-[#236b47]'
-                                                                    : ''
+                                                                    ? 'bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1]'
+                                                                    : 'border-[#e4ded5]'
                                                                     }`}
                                                             >
                                                                 {page}
@@ -1476,7 +1477,7 @@ const PacientePage = () => {
                     </div>
 
                     {/* Seção Meus Materiais do Livro */}
-                    <div className="mt-8 bg-white rounded-xl shadow-lg p-6">
+                    <div className="mt-8 bg-white rounded-2xl border border-[#e4ded5] shadow-xs p-5 sm:p-6">
                         <BookShelfSection />
                     </div>
                 </div>

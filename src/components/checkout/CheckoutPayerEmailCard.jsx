@@ -11,15 +11,15 @@ const CheckoutPayerEmailCard = ({
     isValidEmail
 }) => {
     return (
-        <Card className="p-6 mb-6">
-            <h2 className="text-xl font-bold mb-3 flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <Card className="p-5 sm:p-6 mb-6 border-[#e4ded5] bg-white shadow-xs rounded-2xl">
+            <h2 className="text-xl font-bold text-[#1b3c37] mb-2 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-[#2d8659]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect width="20" height="16" x="2" y="4" rx="2" />
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
                 E-mail para confirmação
             </h2>
-            <p className="text-xs text-gray-500 mb-3">
+            <p className="text-xs text-[#262624]/70 mb-3">
                 Usado pelo Mercado Pago para confirmar o pagamento. Se o e-mail estiver errado, corrija-o aqui.
             </p>
             <div className="relative">
@@ -34,10 +34,10 @@ const CheckoutPayerEmailCard = ({
                         if (payerEmailError) setPayerEmailError('');
                     }}
                     disabled={processing}
-                    className={`w-full px-4 py-2 border rounded-lg text-sm transition-colors focus:outline-none focus:ring-2 ${
+                    className={`w-full px-4 py-2.5 border rounded-xl text-sm bg-[#f8f6f0]/60 focus:bg-white transition-colors focus:outline-none focus:ring-2 ${
                         payerEmailError
                             ? 'border-red-400 bg-red-50 focus:ring-red-300'
-                            : 'border-gray-300 focus:ring-[#2d8659]/40'
+                            : 'border-[#e4ded5] focus:ring-[#1b3c37]/30'
                     }`}
                 />
                 {payerEmailError && (

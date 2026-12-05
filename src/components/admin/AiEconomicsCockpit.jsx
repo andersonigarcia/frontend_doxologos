@@ -141,14 +141,14 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                                 <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
                                 Gestão & Monetização de IA
                             </span>
-                            <span className="text-[11px] text-slate-500 font-medium">
+                            <span className="text-xs text-slate-600 font-medium">
                                 Modelo Add-on: R$ 2,90/sessão • Resolução CFP 01/2009
                             </span>
                         </div>
                         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                             Cockpit Financeiro da IA & Telemedicina
                         </h1>
-                        <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
+                        <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
                             Monitoramento em tempo real da margem de contribuição do Copiloto IA, custos de transcrição e inferência, consumo de degustações e garantias de contingência.
                         </p>
                     </div>
@@ -166,7 +166,7 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                         <Button
                             size="sm"
                             onClick={() => onNavigateTab?.('settings')}
-                            className="flex-1 sm:flex-initial bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs h-10 sm:h-9 gap-1.5 shadow-xs touch-manipulation"
+                            className="flex-1 sm:flex-initial bg-[#1b3c37] hover:bg-[#132d29] text-white font-semibold text-xs h-10 sm:h-9 gap-1.5 shadow-xs touch-manipulation"
                         >
                             <Sliders className="w-3.5 h-3.5" />
                             Ajustar Taxas & Limites
@@ -176,12 +176,12 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
             </div>
 
             {/* DIRETRIZ FINANCEIRA DE REPASSE E MONETIZAÇÃO */}
-            <div className="bg-emerald-50 border border-emerald-200/80 rounded-xl p-3.5 sm:p-4 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="bg-white border border-slate-200/80 border-l-4 border-l-emerald-600 rounded-xl p-3.5 sm:p-4 text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm shadow-xs">
                 <div className="flex items-center gap-2.5">
                     <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
                     <div>
-                        <p className="font-bold text-emerald-900">Regra de Monetização: 100% da Receita de IA Pertence à Plataforma</p>
-                        <p className="text-emerald-700 mt-0.5">
+                        <p className="font-bold text-slate-900">Regra de Monetização: 100% da Receita de IA Pertence à Plataforma</p>
+                        <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                             O valor do Add-on (R$ 2,90/sessão) é retido integralmente pela Doxologos e descontado do repasse do profissional ao término das 3 consultas de degustação gratuita.
                         </p>
                     </div>
@@ -190,7 +190,7 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                     size="sm"
                     variant="outline"
                     onClick={() => onNavigateTab?.('financial-control')}
-                    className="shrink-0 bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold h-8"
+                    className="shrink-0 bg-white border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold h-9"
                 >
                     Ver DRE Consolidada
                 </Button>
@@ -213,14 +213,14 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                             <h3 className="text-base sm:text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">
                                 {formatBrl(metrics.grossRevenue)}
                             </h3>
-                            <p className="text-[10px] sm:text-[11px] text-slate-500 mt-1 truncate">
+                            <p className="text-xs text-slate-700 mt-1 truncate">
                                 {metrics.paidSessions} consulta(s) cobrada(s) (R$ 2,90)
                             </p>
                         </div>
                     </div>
-                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-[11px] text-emerald-800 font-semibold">
+                    <div className="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs text-emerald-800 font-semibold">
                         <span>100% Plataforma</span>
-                        <span className="text-slate-400">Deduzido no repasse</span>
+                        <span className="text-slate-600">Deduzido no repasse</span>
                     </div>
                 </Card>
 
@@ -239,12 +239,12 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                             <h3 className="text-base sm:text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">
                                 {formatBrl(metrics.totalCost)}
                             </h3>
-                            <p className="text-[10px] sm:text-[11px] text-slate-500 mt-1 truncate">
+                            <p className="text-xs text-slate-700 mt-1 truncate">
                                 {metrics.totalSessions} sessão(ões) × ~R$ 1,20
                             </p>
                         </div>
                     </div>
-                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-500 font-medium">
+                    <div className="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-700 font-medium">
                         <span>STT + Gemini Flash</span>
                         <span className="text-xs font-bold text-slate-900 tabular-nums">~R$ 1,20/un</span>
                     </div>
@@ -265,12 +265,12 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                             <h3 className="text-base sm:text-2xl font-extrabold text-emerald-700 tracking-tight tabular-nums">
                                 {formatBrl(metrics.netProfit)}
                             </h3>
-                            <p className="text-[10px] sm:text-[11px] text-slate-500 mt-1 truncate">
+                            <p className="text-xs text-slate-700 mt-1 truncate">
                                 Margem operacional: <strong className="text-emerald-800 tabular-nums">58.6%</strong>
                             </p>
                         </div>
                     </div>
-                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-[11px] text-emerald-800 font-semibold">
+                    <div className="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs text-emerald-800 font-semibold">
                         <span>Lucro por sessão</span>
                         <span className="font-bold tabular-nums">+ R$ 1,70</span>
                     </div>
@@ -291,12 +291,12 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                             <h3 className="text-base sm:text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">
                                 {metrics.activeProfsUsing} / {professionalsCount}
                             </h3>
-                            <p className="text-[10px] sm:text-[11px] text-slate-500 mt-1 truncate">
+                            <p className="text-xs text-slate-700 mt-1 truncate">
                                 {metrics.trialSessions} degustação(ões) concedida(s)
                             </p>
                         </div>
                     </div>
-                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-700 font-semibold">
+                    <div className="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-700 font-semibold">
                         <span>Taxa de conversão</span>
                         <span className="tabular-nums">{metrics.conversionRate.toFixed(0)}%</span>
                     </div>
@@ -313,7 +313,7 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                                 <Activity className="w-4 h-4 text-slate-900" />
                                 Decomposição Unitária do Add-on (Por Consulta)
                             </h3>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs sm:text-sm text-slate-700">
                                 Estrutura de precificação e margem de contribuição por evolução clínica estruturada.
                             </p>
                         </div>
@@ -362,24 +362,24 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                         {/* Dedução STT */}
                         <div className="flex justify-between items-center p-3 bg-white rounded-xl border border-slate-200/80 hover:bg-slate-50/50 transition-colors">
                             <div>
-                                <span className="font-medium text-slate-800 block">(-) Transcrição de Áudio (STT - Whisper/Deepgram ~50 min)</span>
-                                <span className="text-[11px] text-slate-500">Processamento assíncrono de voz com criptografia em trânsito</span>
+                                <span className="font-semibold text-slate-900 block">(-) Transcrição de Áudio (STT - Whisper/Deepgram ~50 min)</span>
+                                <span className="text-xs text-slate-700">Processamento assíncrono de voz com criptografia em trânsito</span>
                             </div>
                             <div className="text-right">
-                                <span className="font-bold text-rose-600 tabular-nums">- R$ 1,18</span>
-                                <span className="text-[10px] text-slate-400 block tabular-nums">40,7% do add-on</span>
+                                <span className="font-bold text-rose-700 tabular-nums">- R$ 1,18</span>
+                                <span className="text-xs text-slate-600 block tabular-nums">40,7% do add-on</span>
                             </div>
                         </div>
 
                         {/* Dedução LLM */}
                         <div className="flex justify-between items-center p-3 bg-white rounded-xl border border-slate-200/80 hover:bg-slate-50/50 transition-colors">
                             <div>
-                                <span className="font-medium text-slate-800 block">(-) Inferência Gemini 1.5 Flash (~2.5k tokens in/out)</span>
-                                <span className="text-[11px] text-slate-500">Estruturação SOAP/Doxologos e síntese clínica sem retenção de dados</span>
+                                <span className="font-semibold text-slate-900 block">(-) Inferência Gemini 1.5 Flash (~2.5k tokens in/out)</span>
+                                <span className="text-xs text-slate-700">Estruturação SOAP/Doxologos e síntese clínica sem retenção de dados</span>
                             </div>
                             <div className="text-right">
-                                <span className="font-bold text-rose-600 tabular-nums">- R$ 0,02</span>
-                                <span className="text-[10px] text-slate-400 block tabular-nums">0,7% do add-on</span>
+                                <span className="font-bold text-rose-700 tabular-nums">- R$ 0,02</span>
+                                <span className="text-xs text-slate-600 block tabular-nums">0,7% do add-on</span>
                             </div>
                         </div>
 
@@ -421,11 +421,11 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                                         <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                                         <span className="font-bold text-slate-900">Circuit Breaker Telemedicina</span>
                                     </div>
-                                    <span className="bg-slate-900 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                    <span className="bg-[#1b3c37] text-[#f0ebe1] text-xs font-bold px-2.5 py-0.5 rounded-full">
                                         Ativo
                                     </span>
                                 </div>
-                                <p className="text-[11px] text-slate-500 leading-relaxed">
+                                <p className="text-xs text-slate-700 leading-relaxed">
                                     Em caso de oscilação na Daily.co, o tráfego é direcionado instantaneamente para a sala de contingência segura, assegurando zero perda de consultas.
                                 </p>
                             </div>
@@ -433,7 +433,7 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                             {/* Consumo do Teto Orçamentário */}
                             <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <span className="font-semibold text-slate-700">Teto Mensal de IA:</span>
+                                    <span className="font-semibold text-slate-800">Teto Mensal de IA:</span>
                                     <span className="font-bold text-slate-900 tabular-nums">
                                         {formatBrl(monthlyCap)}
                                     </span>
@@ -444,7 +444,7 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                                         className="h-full bg-emerald-600 rounded-full transition-all duration-500"
                                     />
                                 </div>
-                                <div className="flex justify-between text-[10px] text-slate-500 tabular-nums">
+                                <div className="flex justify-between text-xs text-slate-700 tabular-nums">
                                     <span>Consumido: {formatBrl(metrics.totalCost)}</span>
                                     <span>{budgetConsumedPct.toFixed(1)}% utilizado</span>
                                 </div>
@@ -452,8 +452,8 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
 
                             {/* Conformidade Ética CFP */}
                             <div className="p-3 bg-white border border-slate-200/80 rounded-xl flex items-start gap-2">
-                                <Lock className="w-4 h-4 text-slate-700 shrink-0 mt-0.5" />
-                                <div className="text-[11px] text-slate-500 leading-relaxed">
+                                <Lock className="w-4 h-4 text-[#1b3c37] shrink-0 mt-0.5" />
+                                <div className="text-xs text-slate-700 leading-relaxed">
                                     <strong className="text-slate-900">Privacidade & CFP 01/2009:</strong> Áudio de teleconsultas é processado em memória volátil e prontuários exigem validação soberana do psicólogo antes da assinatura digital.
                                 </div>
                             </div>
@@ -481,7 +481,7 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                                 Extrato Contábil de Lançamentos de IA (Ledger)
                             </h3>
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-xs sm:text-sm text-slate-700 mt-0.5">
                             Auditoria contábil imutável, apuração quinzenal e rastreabilidade por consulta realizada.
                         </p>
                     </div>
@@ -492,8 +492,8 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                             onClick={() => setLedgerFilter('all')}
                             className={`text-xs px-3 py-1.5 rounded-lg font-semibold transition-all touch-manipulation whitespace-nowrap ${
                                 ledgerFilter === 'all'
-                                    ? 'bg-slate-900 text-white shadow-2xs'
-                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                    ? 'bg-[#1b3c37] text-[#f0ebe1] shadow-2xs'
+                                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                             }`}
                         >
                             Todos ({ledgerData.length})
@@ -502,8 +502,8 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                             onClick={() => setLedgerFilter('paid')}
                             className={`text-xs px-3 py-1.5 rounded-lg font-semibold transition-all touch-manipulation whitespace-nowrap ${
                                 ledgerFilter === 'paid'
-                                    ? 'bg-slate-900 text-white shadow-2xs'
-                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                    ? 'bg-[#1b3c37] text-[#f0ebe1] shadow-2xs'
+                                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                             }`}
                         >
                             Pagos ({metrics.paidSessions})
@@ -512,8 +512,8 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
                             onClick={() => setLedgerFilter('trial')}
                             className={`text-xs px-3 py-1.5 rounded-lg font-semibold transition-all touch-manipulation whitespace-nowrap ${
                                 ledgerFilter === 'trial'
-                                    ? 'bg-slate-900 text-white shadow-2xs'
-                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                    ? 'bg-[#1b3c37] text-[#f0ebe1] shadow-2xs'
+                                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                             }`}
                         >
                             Degustação ({metrics.trialSessions})
@@ -582,8 +582,8 @@ export function AiEconomicsCockpit({ onNavigateTab }) {
 
                         {/* VISÃO DESKTOP: TABELA COMPLETA COM ESTILIZAÇÃO CLEAN ANALYTICS (>= 640px) */}
                         <div className="hidden sm:block overflow-x-auto">
-                            <table className="w-full text-xs text-left text-slate-700">
-                                <thead className="text-[11px] uppercase bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                            <table className="w-full text-xs sm:text-sm text-left text-slate-800">
+                                <thead className="text-xs uppercase bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
                                     <tr>
                                         <th className="p-3">Data</th>
                                         <th className="p-3">Psicólogo</th>

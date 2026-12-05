@@ -18,8 +18,8 @@ const CheckoutOrderSummary = ({
     const creditApplied = creditCoversTotal ? bookingTotal : Math.min(bookingTotal, availableCreditAmount || 0);
 
     return (
-        <Card className="p-6 sticky top-8">
-            <h3 className="text-lg font-bold mb-4">Resumo do Pedido</h3>
+        <Card className="p-6 sticky top-24 border-[#e4ded5] bg-white shadow-xs rounded-2xl">
+            <h3 className="text-lg font-bold text-[#1b3c37] mb-4">Resumo do Pedido</h3>
 
             <div className="space-y-4">
                 {type === 'evento' ? (
@@ -85,7 +85,7 @@ const CheckoutOrderSummary = ({
                                 </p>
                             </div>
                             {creditCoversTotal && (
-                                <div className="flex justify-between items-center mb-2 text-green-700">
+                                <div className="flex justify-between items-center mb-2 text-[#1e6b44] font-medium">
                                     <p>Crédito aplicado</p>
                                     <p>-{formatCurrency(creditApplied)}</p>
                                 </div>
@@ -129,7 +129,7 @@ const CheckoutOrderSummary = ({
                                 </p>
                             </div>
                             {creditCoversTotal && (
-                                <div className="flex justify-between items-center mb-2 text-green-700">
+                                <div className="flex justify-between items-center mb-2 text-[#1e6b44] font-medium">
                                     <p>Crédito aplicado</p>
                                     <p>-{formatCurrency(creditApplied)}</p>
                                 </div>
@@ -144,12 +144,12 @@ const CheckoutOrderSummary = ({
                     </>
                 )}
 
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                    <div className="flex items-start gap-2">
-                        <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                        <div className="text-sm text-green-900">
+                <div className="bg-[#edf0ed] border border-[#9bab9b]/40 rounded-xl p-3.5">
+                    <div className="flex items-start gap-2.5">
+                        <CheckCircle className="w-5 h-5 text-[#2d8659] flex-shrink-0 mt-0.5" />
+                        <div className="text-sm text-[#1b3c37]">
                             <p className="font-semibold mb-1">Pagamento Seguro</p>
-                            <p className="text-xs">
+                            <p className="text-xs text-[#262624]/80 leading-relaxed">
                                 Seus dados são protegidos pelo Mercado Pago, líder em segurança digital na América Latina.
                             </p>
                         </div>

@@ -57,10 +57,10 @@ const PatientAccountStep = ({
   };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-8">
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl shadow-xs border border-[#e4ded5] p-5 sm:p-8">
       <div className="text-center mb-6 sm:mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-3">Quem nós teremos a alegria de acolher?</h2>
-        <p className="text-gray-600 text-sm sm:text-base">Fique tranquilo(a): seus dados e conversas são protegidos por sigilo ético absoluto.</p>
+        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1b3c37] mb-2 sm:mb-3">Quem nós teremos a alegria de acolher?</h2>
+        <p className="text-[#262624]/80 text-sm sm:text-base">Fique tranquilo(a): seus dados e conversas são protegidos por sigilo ético absoluto.</p>
       </div>
 
       {!authUser && (
@@ -106,11 +106,11 @@ const PatientAccountStep = ({
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2 text-sm text-[#1b5e20] mt-2 bg-green-50 px-3 py-2 rounded-2xl border border-green-200"
+                className="flex items-center gap-2 text-sm text-[#1b3c37] mt-2 bg-[#edf0ed] px-3.5 py-2.5 rounded-2xl border border-[#9bab9b]/50"
                 role="status"
               >
-                <CheckCircle className="w-4 h-4 text-[#1b5e20]" aria-hidden="true" />
-                <span className="font-medium">✓ Que bom ter você de volta! Reconhecemos seu e-mail.</span>
+                <CheckCircle className="w-4 h-4 text-[#2d8659] shrink-0" aria-hidden="true" />
+                <span className="font-medium">Que bom ter você de volta! Reconhecemos seu e-mail.</span>
               </motion.div>
             )}
 
@@ -118,11 +118,11 @@ const PatientAccountStep = ({
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2 text-sm text-blue-800 mt-2 bg-blue-50 px-3 py-2 rounded-2xl border border-blue-200"
+                className="flex items-center gap-2 text-sm text-[#1b3c37] mt-2 bg-[#f4efe6] px-3.5 py-2.5 rounded-2xl border border-[#c9baa3]"
                 role="status"
               >
-                <Sparkles className="w-4 h-4 text-blue-700" aria-hidden="true" />
-                <span className="font-medium">✓ Seja muito bem-vindo(a)! Criaremos seu espaço seguro.</span>
+                <Sparkles className="w-4 h-4 text-[#8a6523] shrink-0" aria-hidden="true" />
+                <span className="font-medium">Seja muito bem-vindo(a)! Criaremos seu espaço seguro.</span>
               </motion.div>
             )}
 
@@ -225,22 +225,22 @@ const PatientAccountStep = ({
           >
               {/* Card Simplificado */}
               <div className={`relative rounded-2xl p-4 md:p-5 border transition-all duration-300 ${isExistingPatient
-                ? 'bg-green-50 border-green-200'
-                : 'bg-blue-50 border-blue-200'
+                ? 'bg-[#edf0ed]/70 border-[#9bab9b]/50'
+                : 'bg-[#f4efe6]/70 border-[#c9baa3]'
                 }`}>
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isExistingPatient
-                      ? 'bg-green-100 text-[#1b5e20]'
-                      : 'bg-blue-100 text-blue-800'
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isExistingPatient
+                      ? 'bg-[#1b3c37] text-[#f0ebe1]'
+                      : 'bg-[#1b3c37] text-[#c9baa3]'
                       }`}>
                       {isExistingPatient ? <UserCheck className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
                     </div>
                     <div>
-                      <h3 className={`font-semibold ${isExistingPatient ? 'text-green-950' : 'text-blue-950'}`}>
+                      <h3 className="font-semibold text-[#1b3c37]">
                         {isExistingPatient ? 'Que bom ter você de volta!' : 'Criando seu cantinho de cuidado'}
                       </h3>
-                      <p className={`text-xs ${isExistingPatient ? 'text-[#1b5e20]' : 'text-blue-800'}`}>
+                      <p className="text-xs text-[#262624]/75">
                         {isExistingPatient ? 'Acessar seu histórico' : 'Crie sua senha de acesso'}
                       </p>
                     </div>
@@ -249,10 +249,7 @@ const PatientAccountStep = ({
                   <button
                     type="button"
                     onClick={onToggleExistingPatient}
-                    className={`text-xs font-semibold px-3 py-2 min-h-[44px] inline-flex items-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${isExistingPatient
-                      ? 'text-[#1b5e20] hover:bg-green-200/50'
-                      : 'text-blue-800 hover:bg-blue-200/50'
-                      }`}
+                    className="text-xs font-semibold px-3 py-2 min-h-[44px] inline-flex items-center rounded-lg transition-colors text-[#1b3c37] hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
                   >
                     {isExistingPatient ? 'Trocar e-mail' : 'Já é nosso(a) paciente? Entrar'}
                   </button>
@@ -278,10 +275,7 @@ const PatientAccountStep = ({
                       aria-required="true"
                       aria-invalid={Boolean(passwordError || errors.password)}
                       {...register('password')}
-                      className={`w-full px-4 py-3 border rounded-2xl bg-gray-50/50 focus:bg-white focus:ring-2 focus:border-transparent pr-12 transition-all ${isExistingPatient
-                        ? 'border-green-200 focus:ring-green-500'
-                        : 'border-blue-200 focus:ring-blue-500'
-                        }`}
+                      className="w-full px-4 py-3 border border-[#e4ded5] rounded-2xl bg-white/80 focus:bg-white focus:ring-2 focus:ring-[#1b3c37] focus:border-transparent pr-12 transition-all"
                       placeholder={isExistingPatient ? 'Sua senha atual' : `Mínimo ${minPasswordLength} caracteres`}
                       autoComplete={isExistingPatient ? 'current-password' : 'new-password'}
                     />
@@ -323,7 +317,7 @@ const PatientAccountStep = ({
                         aria-required="false"
                         aria-invalid={Boolean(errors.confirmPassword)}
                         {...register('confirmPassword')}
-                        className="w-full px-4 py-3 border border-blue-200 rounded-2xl bg-gray-50/50 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-12 transition-all"
+                        className="w-full px-4 py-3 border border-[#e4ded5] rounded-2xl bg-white/80 focus:bg-white focus:ring-2 focus:ring-[#1b3c37] focus:border-transparent pr-12 transition-all"
                         placeholder="Repita ou confira no olho ao lado"
                         autoComplete="new-password"
                       />
@@ -351,20 +345,14 @@ const PatientAccountStep = ({
                       <button
                         type="button"
                         onClick={onPasswordResetRequest}
-                        className={`text-sm font-semibold min-h-[44px] inline-flex items-center px-2 py-1 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${isExistingPatient
-                          ? 'text-[#1b5e20] hover:text-[#132d29]'
-                          : 'text-blue-800 hover:text-blue-900'
-                          } disabled:text-gray-400 disabled:hover:text-gray-400`}
+                        className="text-sm font-semibold min-h-[44px] inline-flex items-center px-2 py-1 rounded-lg transition-colors text-[#1b3c37] hover:text-[#2d8659] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37] disabled:text-gray-400 disabled:hover:text-gray-400"
                         disabled={!patientData.email || !!emailError}
                       >
                         Esqueci minha senha
                       </button>
                       <Link
                         to="/recuperar-senha"
-                        className={`text-sm font-semibold min-h-[44px] inline-flex items-center px-2 py-1 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${isExistingPatient
-                          ? 'text-[#1b5e20] hover:text-[#132d29]'
-                          : 'text-blue-800 hover:text-blue-900'
-                          }`}
+                        className="text-sm font-semibold min-h-[44px] inline-flex items-center px-2 py-1 rounded-lg transition-colors text-[#1b3c37] hover:text-[#2d8659] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
                       >
                         Recuperar agora
                       </Link>
@@ -395,7 +383,7 @@ const PatientAccountStep = ({
             </motion.div>
         </AnimatePresence>
       ) : (
-        <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-2xl text-sm text-green-800">
+        <div className="mt-6 p-4 bg-[#edf0ed] border border-[#9bab9b]/50 rounded-2xl text-sm text-[#1b3c37]">
           Você está acessando como <span className="font-semibold">{authUser?.email}</span>. Usaremos seu cadastro atual para concluir o agendamento.
         </div>
       )}

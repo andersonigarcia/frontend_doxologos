@@ -1650,7 +1650,7 @@ const AgendamentoPage = () => {
             </div>
 
             {/* Sticky Mobile CTA para Etapa 4 - Acima da dobra mobile */}
-            <div className="fixed bottom-0 left-0 right-0 p-3 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-2xl z-40 sm:hidden">
+            <div className="fixed bottom-0 left-0 right-0 p-3 bg-[#f8f6f0]/95 backdrop-blur-md border-t border-[#e4ded5] shadow-2xl z-40 sm:hidden">
               <div className="container max-w-4xl mx-auto flex items-center gap-3">
                 <Button
                   onClick={() => setStep(3)}
@@ -1694,52 +1694,52 @@ const AgendamentoPage = () => {
         );
       case 6:
         return (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-xl shadow-lg p-12 text-center">
-            <div className="w-24 h-24 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Check className="w-12 h-12 text-white" />
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl border border-[#e4ded5] shadow-xs p-8 sm:p-12 text-center">
+            <div className="w-20 h-20 bg-[#1b3c37] rounded-full flex items-center justify-center mx-auto mb-6 shadow-md ring-4 ring-[#edf0ed]">
+              <Check className="w-10 h-10 text-[#c9baa3]" />
             </div>
-            <h2 className="text-4xl font-bold mb-4 text-gray-900">Agendamento Confirmado!</h2>
-            <p className="text-xl text-gray-600 mb-8">Seu agendamento foi registrado com sucesso</p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold mb-3 text-[#1b3c37]">Agendamento Confirmado!</h2>
+            <p className="text-lg sm:text-xl text-[#262624]/80 mb-8">Seu agendamento foi registrado com sucesso</p>
 
-            <div className="bg-gradient-to-r from-blue-50 to-green-50 p-6 rounded-xl border border-blue-200 mb-8">
-              <div className="grid md:grid-cols-3 gap-4 text-sm">
+            <div className="bg-[#edf0ed] p-6 rounded-2xl border border-[#9bab9b]/40 mb-8">
+              <div className="grid md:grid-cols-3 gap-4 text-sm text-[#1b3c37]">
                 <div className="flex items-center gap-2 justify-center">
-                  <Calendar className="w-5 h-5 text-blue-600" />
+                  <Calendar className="w-5 h-5 text-[#2d8659]" />
                   <span className="font-medium">Agendamento salvo</span>
                 </div>
                 <div className="flex items-center gap-2 justify-center">
-                  <CreditCard className="w-5 h-5 text-green-600" />
+                  <CreditCard className="w-5 h-5 text-[#2d8659]" />
                   <span className="font-medium">Pagamento processando</span>
                 </div>
                 <div className="flex items-center gap-2 justify-center">
-                  <CheckCircle className="w-5 h-5 text-purple-600" />
+                  <CheckCircle className="w-5 h-5 text-[#1b3c37]" />
                   <span className="font-medium">Email será enviado</span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-8">
+            <div className="bg-[#f4efe6] border border-[#c9baa3] rounded-2xl p-6 mb-8">
               <div className="flex items-start gap-3">
-                <div className="w-6 h-6 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <div className="w-2 h-2 bg-yellow-600 rounded-full"></div>
+                <div className="w-6 h-6 bg-[#1b3c37] rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div className="w-2 h-2 bg-[#c9baa3] rounded-full"></div>
                 </div>
                 <div className="text-left">
-                  <h4 className="font-semibold text-yellow-900 mb-2">Próximos passos:</h4>
-                  <ul className="text-sm text-yellow-800 space-y-1">
+                  <h4 className="font-semibold text-[#1b3c37] mb-2">Próximos passos:</h4>
+                  <ul className="text-sm text-[#262624]/85 space-y-1">
                     <li>• Você será redirecionado para o pagamento</li>
                     <li>• Após confirmação, receberá email com detalhes</li>
-                    <li>• Link da consulta será enviado por email e fica disponível na Área do Paciente</li>
+                    <li>• Link da consulta fica disponível na Área do Paciente</li>
                     <li>• Lembre-se: a sessão começa pontualmente no horário marcado</li>
                   </ul>
                 </div>
               </div>
             </div>
 
-            <div className="flex gap-4 justify-center">
-              <Button onClick={() => navigate('/')} variant="outline" className="border-[#2d8659] text-[#2d8659]">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+              <Button onClick={() => navigate('/')} variant="outline" className="border-[#1b3c37]/40 text-[#1b3c37] hover:bg-[#f8f6f0] min-h-[44px]">
                 <ArrowLeft className="w-4 h-4 mr-2" />Voltar ao Início
               </Button>
-              <Button onClick={() => navigate('/area-do-paciente')} className="bg-[#2d8659] hover:bg-[#236b47]">
+              <Button onClick={() => navigate('/area-do-paciente')} className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] min-h-[44px]">
                 Acessar Área do Paciente
               </Button>
             </div>
@@ -1936,7 +1936,7 @@ const AgendamentoPage = () => {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-gray-200 shadow-2xl p-4 z-50 md:hidden"
+          className="fixed bottom-0 left-0 right-0 bg-[#f8f6f0]/95 backdrop-blur-md border-t border-[#e4ded5] shadow-2xl p-4 z-50 md:hidden"
         >
           <div className="container mx-auto max-w-md">
             {/* Selection Summary */}
@@ -1944,9 +1944,9 @@ const AgendamentoPage = () => {
               {selectedServiceDetails && (
                 <div className="flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-[#1b3c37] flex-shrink-0" />
-                  <span className="font-semibold text-gray-900 truncate">{selectedServiceDetails.name}</span>
+                  <span className="font-semibold text-[#1b3c37] truncate">{selectedServiceDetails.name}</span>
                   {selectedServiceDetails.price && (
-                    <span className="ml-auto font-bold text-[#1b3c37] whitespace-nowrap">
+                    <span className="ml-auto font-bold text-[#2d8659] whitespace-nowrap">
                       R$ {parseFloat(selectedServiceDetails.price).toLocaleString('pt-BR', {
                         minimumFractionDigits: 0,
                         maximumFractionDigits: 0,
@@ -1957,16 +1957,16 @@ const AgendamentoPage = () => {
               )}
               {selectedProfessional && (
                 <div className="flex items-center gap-2">
-                  <User className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                  <span className="text-gray-700 truncate">
+                  <User className="w-4 h-4 text-[#2d8659] flex-shrink-0" />
+                  <span className="text-[#262624]/85 truncate">
                     {professionals.find((p) => p.id === selectedProfessional)?.name || 'Profissional'}
                   </span>
                 </div>
               )}
               {selectedDate && selectedTime && (
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-purple-600 flex-shrink-0" />
-                  <span className="text-gray-700">
+                  <Calendar className="w-4 h-4 text-[#8a6523] flex-shrink-0" />
+                  <span className="text-[#262624]/85">
                     {new Date(`${selectedDate}T00:00:00`).toLocaleDateString('pt-BR', {
                       day: 'numeric',
                       month: 'short',
