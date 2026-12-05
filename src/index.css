@@ -176,12 +176,12 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
-    font-family: 'Neue Haas Grotesk', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.5;
   }
 
   h1, h2, h3, h4 {
-    font-family: 'Plus Jakarta Sans', 'Neue Haas Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: -0.01em;
+    font-family: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   .font-serif, .font-serif-trust {
@@ -298,4 +298,60 @@
 
 .animate-glow {
   animation: glow 2s ease-in-out infinite;
+}
+
+/* Legibilidade e contraste para telas densas do Painel Admin e Profissional */
+.admin-shell,
+.admin-shell .font-sans {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  letter-spacing: normal;
+}
+
+.admin-shell .text-\[9px\],
+.admin-shell .text-\[10px\] {
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.admin-shell .text-\[11px\] {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.admin-shell .text-xs {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.admin-shell .text-sm {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.admin-shell .text-slate-400,
+.admin-shell .text-gray-400 {
+  color: #475569;
+}
+
+.admin-shell .text-slate-500,
+.admin-shell .text-gray-500 {
+  color: #334155;
+}
+
+.admin-shell .text-slate-600,
+.admin-shell .text-gray-600 {
+  color: #1e293b;
+}
+
+.admin-shell .bg-slate-900 .text-slate-300,
+.admin-shell .bg-slate-900 .text-slate-400,
+.admin-shell .bg-slate-800 .text-slate-300,
+.admin-shell .bg-slate-800 .text-slate-400,
+.admin-shell .bg-\[\#1b3c37\] .text-slate-300,
+.admin-shell .bg-\[\#1b3c37\] .text-slate-400,
+.admin-shell .bg-rose-950 .text-slate-300,
+.admin-shell .bg-rose-950 .text-slate-400 {
+  color: #e2e8f0;
 }

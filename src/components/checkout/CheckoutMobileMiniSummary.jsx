@@ -10,12 +10,12 @@ const CheckoutMobileMiniSummary = ({
     formatCurrency
 }) => {
     return (
-        <div className="md:hidden mb-5 p-4 bg-white rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
+        <div className="md:hidden mb-5 p-4 bg-white rounded-2xl border border-[#e4ded5] shadow-xs flex items-center justify-between">
             <div className="min-w-0 pr-3">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 block">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#262624]/60 block">
                     {type === 'evento' ? 'Evento' : packageData ? 'Pacote' : 'Consulta Online'}
                 </span>
-                <p className="font-bold text-gray-900 text-sm truncate">
+                <p className="font-bold text-[#1b3c37] text-sm truncate">
                     {type === 'evento'
                         ? (inscricao?.evento?.titulo || tituloParam)
                         : packageData

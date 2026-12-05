@@ -15,7 +15,7 @@ import {
 const ROLE_DISPLAY = {
   admin: { 
     label: 'Administrador', 
-    classes: 'bg-purple-100 text-purple-800 border-purple-200', 
+    classes: 'bg-[#edf0ed] text-[#1b3c37] border-[#9bab9b]/50', 
     Icon: ShieldCheck 
   },
   professional: { 
@@ -65,7 +65,8 @@ const UserBadge = ({
   onLogout,
   layout = 'row',
   showLogoutButton = true,
-  compact = false
+  compact = false,
+  showEmail = true
 }) => {
   const navigate = useNavigate();
 
@@ -219,9 +220,11 @@ const UserBadge = ({
 
         {/* Name and Email (hide on very small screens) */}
         {!compact && (
-          <div className="hidden sm:block">
-            <p className="text-sm font-medium text-gray-800 truncate max-w-[150px]">{displayName}</p>
-            <p className="text-xs text-gray-500 truncate max-w-[150px]">{user.email}</p>
+          <div className="hidden lg:block text-left">
+            <p className="text-sm font-medium text-[#1b3c37] truncate max-w-[140px]">{displayName}</p>
+            {showEmail && (
+              <p className="text-xs text-[#262624]/70 truncate max-w-[160px]">{user.email}</p>
+            )}
           </div>
         )}
       </button>

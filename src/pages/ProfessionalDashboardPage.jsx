@@ -2360,7 +2360,7 @@ const ProfessionalDashboardPage = () => {
                 </nav>
             </header>
 
-            <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row pb-24 md:pb-8 font-sans">
+            <div className="admin-shell min-h-screen bg-slate-50 flex flex-col md:flex-row pb-24 md:pb-8 font-sans">
                 {/* Sidebar Lateral Navegável nos 5 Módulos Estruturados */}
                 <div className="hidden md:block flex-shrink-0">
                     <ProfessionalSidebar

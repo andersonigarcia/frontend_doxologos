@@ -48,19 +48,19 @@ export function DashboardCard({
     };
 
     return (
-        <Card className={className}>
+        <Card className={`border-[#e4ded5] bg-white shadow-xs rounded-2xl ${className}`}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-gray-600">
+                <CardTitle className="text-sm font-medium text-[#262624]/75">
                     {title}
                 </CardTitle>
                 {icon && (
-                    <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                    <div className="h-9 w-9 rounded-full bg-[#edf0ed] border border-[#9bab9b]/35 flex items-center justify-center text-[#2d8659]">
                         {icon}
                     </div>
                 )}
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{value}</div>
+                <div className="text-2xl font-bold text-[#1b3c37]">{value}</div>
                 {(trend || description) && (
                     <div className="flex items-center gap-2 mt-2">
                         {trend && (
@@ -70,7 +70,7 @@ export function DashboardCard({
                             </div>
                         )}
                         {description && (
-                            <p className="text-xs text-gray-500">{description}</p>
+                            <p className="text-xs text-[#262624]/65">{description}</p>
                         )}
                     </div>
                 )}

@@ -10,10 +10,10 @@ const CheckoutTcleCard = ({
     return (
         <Card
             id="checkout-tcle-card"
-            className={`p-4 mb-4 transition-all ${
+            className={`p-4 mb-4 rounded-2xl transition-all ${
                 highlightWarning && !acceptedTcle
                     ? 'border-2 border-red-400 bg-red-50/70 ring-2 ring-red-200'
-                    : 'border-amber-200 bg-amber-50/50'
+                    : 'border-[#c9baa3] bg-[#f4efe6]/70'
             }`}
         >
             <label className="flex items-start gap-3 cursor-pointer">
@@ -24,9 +24,9 @@ const CheckoutTcleCard = ({
                     checked={acceptedTcle}
                     onChange={(e) => setAcceptedTcle(e.target.checked)}
                     aria-invalid={highlightWarning && !acceptedTcle}
-                    className="mt-1 h-4 w-4 rounded border-amber-300 text-[#2d8659] focus:ring-[#2d8659]"
+                    className="mt-1 h-4 w-4 rounded border-[#c9baa3] text-[#1b3c37] focus:ring-[#1b3c37]"
                 />
-                <span className="text-xs text-amber-900 leading-relaxed">
+                <span className="text-xs text-[#1b3c37] leading-relaxed">
                     Estou ciente de que meu atendimento é 100% confidencial sob <strong>sigilo ético profissional</strong> e concordo com os <strong>Termos de Cuidado e Política de Reagendamento</strong> (reagende gratuitamente até 24h antes).{' '}
                     <Link to="/termos-e-condicoes" target="_blank" className="underline font-semibold hover:text-[#2d8659]">
                         Ver termos completos

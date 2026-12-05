@@ -12,7 +12,7 @@ const CheckoutStickyCtaMobile = ({
     formatCurrency
 }) => {
     return (
-        <div className="fixed bottom-0 left-0 right-0 p-3 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-2xl z-40 md:hidden">
+        <div className="fixed bottom-0 left-0 right-0 p-3 bg-[#f8f6f0]/95 backdrop-blur-md border-t border-[#e4ded5] shadow-2xl z-40 md:hidden">
             <div className="container max-w-md mx-auto flex items-center justify-between gap-3">
                 <div className="min-w-0">
                     <span className="text-[11px] text-[#262624]/70 font-medium block">Total</span>

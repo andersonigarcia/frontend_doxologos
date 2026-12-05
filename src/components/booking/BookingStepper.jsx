@@ -39,7 +39,7 @@ const BookingStepper = ({
     <>
       {/* Sticky Mobile Progress Indicator */}
       <div
-        className={`fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-sm shadow-md z-40 transition-transform duration-300 md:hidden ${isSticky ? 'translate-y-0' : '-translate-y-full'
+        className={`fixed top-0 left-0 right-0 bg-[#f8f6f0]/95 backdrop-blur-sm border-b border-[#e4ded5] shadow-sm z-40 transition-transform duration-300 md:hidden ${isSticky ? 'translate-y-0' : '-translate-y-full'
           }`}
         style={{ top: '64px' }} // Below the header
       >
@@ -91,9 +91,9 @@ const BookingStepper = ({
           </div>
 
           {/* Progress Bar */}
-          <div className="mt-2 h-1 bg-gray-200 rounded-full overflow-hidden">
+          <div className="mt-2 h-1 bg-[#e4ded5] rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#1b3c37] to-[#406b62] transition-all duration-500 ease-out"
+              className="h-full bg-gradient-to-r from-[#1b3c37] to-[#2d8659] transition-all duration-500 ease-out"
               style={{ width: `${progressWidth}%` }}
             />
           </div>
@@ -159,9 +159,9 @@ const BookingStepper = ({
                 return (
                   <span
                     key={`${badge.label}-${index}`}
-                    className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-medium"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#edf0ed] text-[#1b3c37] border border-[#9bab9b]/35 rounded-full text-xs font-medium"
                   >
-                    <Icon className="w-3 h-3" />
+                    <Icon className="w-3 h-3 text-[#2d8659]" />
                     {badge.label}
                   </span>
                 );

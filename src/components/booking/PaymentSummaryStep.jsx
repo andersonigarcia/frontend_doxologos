@@ -55,26 +55,26 @@ const PaymentSummaryStep = ({
     parseFloat(value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sm:p-8">
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl border border-[#e4ded5] shadow-xs p-5 sm:p-8 pb-28 sm:pb-8">
       <div className="text-center mb-6 sm:mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-3 flex items-center justify-center gap-3">
+        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1b3c37] mb-2 sm:mb-3 flex items-center justify-center gap-3">
           Tudo pronto para o seu encontro de cuidado
         </h2>
-        <p className="text-gray-600 text-sm sm:text-base">Confira os detalhes abaixo antes de reservar o seu horário</p>
+        <p className="text-[#262624]/80 text-sm sm:text-base">Confira os detalhes abaixo antes de reservar o seu horário</p>
       </div>
 
       {/* Container Estilo Ticket */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+      <div className="bg-white rounded-2xl border border-[#e4ded5] shadow-xs overflow-hidden mb-6">
         {/* Top Header */}
-        <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div className="bg-[#f8f6f0] px-6 py-4 border-b border-[#e4ded5] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-[#1b3c37]" />
-            <h3 className="font-bold text-gray-900">
+            <CheckCircle className="w-5 h-5 text-[#2d8659]" />
+            <h3 className="font-bold text-[#1b3c37]">
               {isPackage ? `Resumo do Pacote (${selectedSlots.length} Sessões)` : 'Resumo do Agendamento'}
             </h3>
           </div>
           {isPackage && (
-            <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 font-extrabold text-xs rounded-full">
+            <span className="px-2.5 py-1 bg-[#2d8659]/10 text-[#1e6b44] border border-[#2d8659]/25 font-extrabold text-xs rounded-full">
               Pacote Promocional
             </span>
           )}
@@ -143,18 +143,18 @@ const PaymentSummaryStep = ({
 
         {/* Linha Tracejada Estilo Ticket */}
         <div className="relative flex items-center justify-center h-4">
-           <div className="absolute left-[-10px] w-5 h-5 rounded-full bg-white border-r border-gray-200 z-10"></div>
-           <div className="w-full border-t-2 border-dashed border-gray-200"></div>
-           <div className="absolute right-[-10px] w-5 h-5 rounded-full bg-white border-l border-gray-200 z-10"></div>
+           <div className="absolute left-[-10px] w-5 h-5 rounded-full bg-white border-r border-[#e4ded5] z-10"></div>
+           <div className="w-full border-t-2 border-dashed border-[#e4ded5]"></div>
+           <div className="absolute right-[-10px] w-5 h-5 rounded-full bg-white border-l border-[#e4ded5] z-10"></div>
         </div>
 
         {/* Valor Total */}
-        <div className="p-6 bg-gray-50 flex items-center justify-between">
+        <div className="p-6 bg-[#f8f6f0] flex items-center justify-between">
            <div>
-             <span className="text-gray-700 font-medium block">Valor total a pagar:</span>
-             {isPackage && <span className="text-xs text-gray-600">({selectedSlots.length}x de R$ {formatPrice(unitPrice)})</span>}
+             <span className="text-[#262624]/80 font-medium block">Valor total a pagar:</span>
+             {isPackage && <span className="text-xs text-[#262624]/65">({selectedSlots.length}x de R$ {formatPrice(unitPrice)})</span>}
            </div>
-           <span className="text-3xl font-bold text-[#1b3c37]">R$ {formatPrice(totalPrice)}</span>
+           <span className="text-3xl font-bold text-[#2d8659]">R$ {formatPrice(totalPrice)}</span>
         </div>
       </div>
 
@@ -168,15 +168,15 @@ const PaymentSummaryStep = ({
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 mb-6">
-        <div className="flex items-center gap-2 text-gray-700">
-          <Shield className="w-4 h-4 text-green-700" />
+        <div className="flex items-center gap-2 text-[#1b3c37]">
+          <Shield className="w-4 h-4 text-[#2d8659]" />
           <span className="text-xs font-semibold uppercase tracking-wider">Pagamento Seguro</span>
         </div>
         {paymentSecurityHighlights.slice(0, 2).map((highlight) => {
           const Icon = highlight.icon || Shield;
           return (
-            <div key={highlight.title} className="flex items-center gap-2 text-gray-700">
-              <Icon className="w-4 h-4 text-gray-600" />
+            <div key={highlight.title} className="flex items-center gap-2 text-[#262624]/75">
+              <Icon className="w-4 h-4 text-[#2d8659]" />
               <span className="text-xs font-medium">{highlight.title}</span>
             </div>
           );
@@ -184,23 +184,23 @@ const PaymentSummaryStep = ({
       </div>
 
       {!isImplicitTerms && (
-        <div className="flex flex-col gap-1 mb-6 bg-gray-50/70 p-4 rounded-2xl border border-gray-200">
+        <div className="flex flex-col gap-1 mb-6 bg-[#f4efe6]/70 p-4 rounded-2xl border border-[#c9baa3]">
           <div className="flex items-center gap-3 min-h-[44px]">
             <input
               type="checkbox"
               id="acceptTerms"
               aria-describedby={acceptTermsError ? "acceptTermsError" : undefined}
               aria-invalid={!!acceptTermsError}
-              className="w-5 h-5 text-[#2d8659] border-gray-300 rounded focus:ring-2 focus:ring-[#2d8659] focus:ring-offset-2 cursor-pointer"
+              className="w-5 h-5 text-[#1b3c37] border-[#c9baa3] rounded focus:ring-2 focus:ring-[#1b3c37] focus:ring-offset-2 cursor-pointer"
               {...acceptTermsField}
             />
-            <label htmlFor="acceptTerms" className="text-sm text-gray-800 font-medium cursor-pointer select-none">
+            <label htmlFor="acceptTerms" className="text-sm text-[#1b3c37] font-medium cursor-pointer select-none">
               Estou ciente do sigilo profissional absoluto e concordo com os{' '}
               <a
                 href="/termos-e-condicoes"
                 target="_blank"
                 rel="noreferrer"
-                className="text-blue-700 hover:text-blue-900 underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
+                className="text-[#1b3c37] hover:text-[#2d8659] underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37] rounded"
                 aria-label="Termos de Cuidado e Atendimento (abre em uma nova aba)"
               >
                 Termos de Cuidado e Atendimento
@@ -216,13 +216,13 @@ const PaymentSummaryStep = ({
       )}
 
       {/* Botões de Ação - Sticky no Mobile para garantir CTA sempre visível acima da dobra */}
-      <div className="fixed bottom-0 left-0 right-0 p-3 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-2xl z-40 sm:static sm:bg-transparent sm:p-0 sm:border-0 sm:shadow-none sm:z-auto">
+      <div className="fixed bottom-0 left-0 right-0 p-3 bg-[#f8f6f0]/95 backdrop-blur-md border-t border-[#e4ded5] shadow-2xl z-40 sm:static sm:bg-transparent sm:p-0 sm:border-0 sm:shadow-none sm:z-auto">
         <div className="container max-w-4xl mx-auto flex flex-col sm:flex-row items-center gap-3">
           <Button
             onClick={onBack}
             variant="outline"
             aria-label="Voltar para a etapa anterior"
-            className="hidden sm:inline-flex rounded-full min-h-[44px] px-6 text-gray-700 hover:text-gray-900"
+            className="hidden sm:inline-flex rounded-full min-h-[44px] px-6 border-[#e4ded5] text-[#1b3c37] hover:bg-[#f8f6f0]"
           >
             Voltar
           </Button>
@@ -251,7 +251,7 @@ const PaymentSummaryStep = ({
               onClick={onSupport}
               variant="outline"
               aria-label="Fale conosco no WhatsApp para tirar dúvidas"
-              className="inline-flex w-full sm:w-auto justify-center rounded-full border-green-700 text-[#1b5e20] hover:bg-green-50 min-h-[44px]"
+              className="inline-flex w-full sm:w-auto justify-center rounded-full border-[#2d8659] text-[#1e6b44] hover:bg-[#edf0ed] min-h-[44px]"
             >
               <MessageCircle className="w-4 h-4 mr-2" />
               Dúvidas? Fale no WhatsApp
