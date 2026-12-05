@@ -24,6 +24,7 @@ const ProfessionalStep = ({
   const professionalsViewedRef = useRef(null);
   const [activeFilters, setActiveFilters] = useState([]);
   const [showUnavailable, setShowUnavailable] = useState(false);
+  const [showUnavailableServices, setShowUnavailableServices] = useState(false);
 
   const dayLabelMap = {
     sunday: { label: 'Domingo', index: 0 },
@@ -409,8 +410,17 @@ const ProfessionalStep = ({
     return 'individual';
   };
 
+  const selectedProfObj = useMemo(
+    () => professionals.find((p) => p.id === selectedProfessional) || null,
+    [professionals, selectedProfessional]
+  );
+
   const servicesWithDetails = useMemo(() => {
-    return services.map((service) => {
+    const baseServices = isServiceOnly && selectedProfObj?.services_ids?.length > 0
+      ? services.filter((s) => selectedProfObj.services_ids.includes(s.id))
+      : services;
+
+    return baseServices.map((service) => {
       const professionalCount = professionals.filter(
         (professional) => professional.services_ids && professional.services_ids.includes(service.id)
       ).length;
@@ -420,7 +430,7 @@ const ProfessionalStep = ({
         category: getServiceCategory(service.name)
       };
     });
-  }, [services, professionals]);
+  }, [services, professionals, isServiceOnly, selectedProfObj]);
 
   const maxProfCount = useMemo(() => {
     if (!servicesWithDetails.length) return 0;
@@ -515,25 +525,39 @@ const ProfessionalStep = ({
       className={`bg-white rounded-xl shadow-lg p-8 ${reserveMobileCtaSpace ? 'pb-24' : ''}`}
     >
       {stageIndicator === 'service' ? <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold mb-3">Qual atendimento você procura?</h2>
-        <p className="text-gray-600 text-lg">Selecione a especialidade desejada para encontrarmos o psicólogo ideal para o seu momento.</p>
+        <h2 className="font-serif text-2xl sm:text-3xl font-bold mb-3 text-[#1b3c37]">Qual atendimento você procura?</h2>
+        <p className="text-[#262624]/80 text-base sm:text-lg">Selecione a especialidade desejada para encontrarmos o psicólogo ideal para o seu momento.</p>
+        {isServiceOnly && selectedProfObj && (
+          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900">
+            <span>
+              Agendando com <strong>{selectedProfObj.name}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => onSelectProfessional?.('')}
+              className="font-semibold text-[#1b3c37] underline hover:text-[#132d29] ml-1"
+            >
+              Escolher outro profissional
+            </button>
+          </div>
+        )}
       </div> : ''}
 
 
       {servicePriceRange && stageIndicator === 'service' && (
-        <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 md:p-5 bg-gray-50/80 rounded-xl border border-gray-100 shadow-sm">
+        <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 md:p-5 bg-[#f8f6f0] rounded-xl border border-[#e4ded5] shadow-xs">
           <div className="flex items-start md:items-center gap-3 md:gap-4">
-            <div className="bg-[#2d8659]/10 p-2.5 rounded-full text-[#2d8659] shrink-0">
+            <div className="bg-[#edf0ed] p-2.5 rounded-full text-[#1b3c37] shrink-0 border border-[#9bab9b]/35">
               <ShieldCheck className="w-5 h-5 md:w-6 md:h-6" />
             </div>
             <div>
-              <p className="font-semibold text-gray-900 text-sm md:text-base mb-0.5">Agendamento sem compromisso inicial</p>
-              <p className="text-xs md:text-sm text-gray-600">Você só informa seus dados após escolher o profissional e horário ideal.</p>
+              <p className="font-semibold text-[#1b3c37] text-sm md:text-base mb-0.5">Agendamento sem compromisso inicial</p>
+              <p className="text-xs md:text-sm text-[#262624]/75">Você só informa seus dados após escolher o profissional e horário ideal.</p>
             </div>
           </div>
-          <div className="text-left md:text-right pt-3 md:pt-0 border-t md:border-0 border-gray-200 mt-1 md:mt-0">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Valor das sessões</p>
-            <p className="font-bold text-[#2d8659] text-base md:text-lg">
+          <div className="text-left md:text-right pt-3 md:pt-0 border-t md:border-0 border-[#e4ded5] mt-1 md:mt-0">
+            <p className="text-xs font-semibold text-[#262624]/65 uppercase tracking-wide mb-1">Valor das sessões</p>
+            <p className="font-bold text-[#1b3c37] text-base md:text-lg">
               {servicePriceRange.max !== servicePriceRange.min 
                 ? `R$ ${servicePriceRange.min.toLocaleString('pt-BR')} a R$ ${servicePriceRange.max.toLocaleString('pt-BR')}`
                 : `R$ ${servicePriceRange.min.toLocaleString('pt-BR')}`
@@ -592,10 +616,10 @@ const ProfessionalStep = ({
                     type="button"
                     onClick={() => setSelectedServiceCategory(cat.id)}
                     aria-pressed={isActive}
-                    className={`px-4 py-2 min-h-[44px] inline-flex items-center rounded-full text-xs font-semibold whitespace-nowrap border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${
+                    className={`px-4 py-2 min-h-[44px] inline-flex items-center rounded-full text-xs font-semibold whitespace-nowrap border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37] ${
                       isActive
-                        ? 'bg-[#236b47] text-white border-[#236b47] shadow-sm'
-                        : 'bg-white text-gray-800 border-gray-200 hover:border-[#236b47] hover:bg-gray-50'
+                        ? 'bg-[#1b3c37] text-[#f0ebe1] border-[#1b3c37] shadow-sm'
+                        : 'bg-white text-[#262624] border-[#e4ded5] hover:border-[#1b3c37]/50 hover:bg-[#f8f6f0]'
                     }`}
                   >
                     {cat.label}
@@ -606,7 +630,9 @@ const ProfessionalStep = ({
 
             {/* Service Cards - Vertical Stack (Mobile) / Grid (Desktop) */}
             <div className="space-y-3 md:space-y-0 md:grid md:gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {filteredAndSortedServices.map((service) => {
+              {filteredAndSortedServices
+                .filter((service) => showUnavailableServices || service.professionalCount > 0)
+                .map((service) => {
                 const professionalCount = service.professionalCount;
                 const isSelected = selectedService === service.id;
                 const isDisabled = professionalCount === 0;
@@ -620,93 +646,103 @@ const ProfessionalStep = ({
                     disabled={isDisabled}
                     aria-pressed={isSelected}
                     onClick={() => !isDisabled && handleSelectService(service.id)}
-                    className={`relative w-full p-3.5 md:p-4 rounded-xl border transition-all text-left group min-h-[44px]
-                    ${isDisabled ? 'opacity-50 cursor-not-allowed border-gray-100 bg-gray-50' : 'active:scale-95 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#236b47]'}
+                    className={`relative w-full p-4 rounded-xl border transition-all text-left group min-h-[44px] flex flex-col justify-between
+                    ${isDisabled ? 'cursor-not-allowed border-[#e4ded5] bg-[#f8f6f0]/70' : 'active:scale-95 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1b3c37]'}
                     ${!isDisabled && isSelected
-                        ? 'border-[#236b47] bg-gradient-to-br from-[#2d8659]/5 to-[#2d8659]/10 shadow-sm ring-1 ring-[#236b47]'
-                        : !isDisabled ? 'border-gray-200 hover:border-[#236b47] bg-white hover:shadow-sm' : ''
+                        ? 'border-[#1b3c37] bg-[#edf0ed]/70 shadow-sm ring-1 ring-[#1b3c37]'
+                        : !isDisabled ? 'border-[#e4ded5] hover:border-[#1b3c37]/60 bg-white hover:shadow-sm' : ''
                       }`}
                   >
-                    {/* Badge Social Proof */}
-                    {isTopPopular && (
-                      <span className="absolute -top-2.5 right-3 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs tracking-wide">
-                        ⭐ Mais Procurado
-                      </span>
-                    )}
-                    {isPopular && (
-                      <span className="absolute -top-2.5 right-3 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs tracking-wide">
-                        Popular
-                      </span>
-                    )}
+                    <div className="w-full">
+                      {(isTopPopular || isPopular) && !isDisabled && (
+                        <div className="mb-2 flex justify-start">
+                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full tracking-wide border ${
+                            isTopPopular
+                              ? 'bg-[#f4efe6] text-[#8a6523] border-[#c9baa3]'
+                              : 'bg-[#2d8659]/10 text-[#1e6b44] border-[#2d8659]/25'
+                          }`}>
+                            {isTopPopular ? 'Mais Procurado' : 'Popular'}
+                          </span>
+                        </div>
+                      )}
 
-                    {/* Mobile Compact Layout */}
-                    <div className="md:hidden">
-                      {/* Header: Title + Price */}
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <h3 className="font-bold text-sm text-gray-900 leading-tight flex-1 line-clamp-1">
-                          {service.name}
-                        </h3>
-                        <div className="text-sm font-bold text-[#2d8659] whitespace-nowrap">
-                          R$ {parseFloat(service.price).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                      {/* Mobile Compact Layout */}
+                      <div className="md:hidden">
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <h3 className={`font-semibold text-sm leading-snug flex-1 line-clamp-2 ${isDisabled ? 'text-[#262624]/65' : 'text-[#262624]'}`}>
+                            {service.name}
+                          </h3>
+                          {!isDisabled && (
+                            <div className="text-sm font-bold text-[#2d8659] whitespace-nowrap">
+                              R$ {parseFloat(service.price).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-3 text-xs text-[#262624]/70">
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-3.5 h-3.5" />
+                            {service.duration_minutes >= 60
+                              ? `${Math.floor(service.duration_minutes / 60)}h${service.duration_minutes % 60 > 0 ? ` ${service.duration_minutes % 60}min` : ''}`
+                              : `${service.duration_minutes}min`}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <User className="w-3.5 h-3.5" />
+                            {professionalCount === 0 ? 'Sem agenda aberta' : `${professionalCount} prof.`}
+                          </span>
                         </div>
                       </div>
 
-                      {/* Info Row - Duration + Professionals */}
-                      <div className="flex items-center gap-3 text-[11px] text-gray-500">
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {service.duration_minutes >= 60
-                            ? `${Math.floor(service.duration_minutes / 60)}h${service.duration_minutes % 60 > 0 ? `${service.duration_minutes % 60}m` : ''
-                            }`
-                            : `${service.duration_minutes}min`}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <User className="w-3 h-3" />
-                          {professionalCount === 0 ? (
-                            <span className="text-gray-300">Indisponível</span>
-                          ) : (
-                            `${professionalCount} prof.`
-                          )}
-                        </span>
+                      {/* Desktop Layout */}
+                      <div className="hidden md:block">
+                        <h3 className={`font-semibold text-[15px] mb-2 transition-colors line-clamp-2 leading-snug ${isDisabled ? 'text-[#262624]/65' : 'text-[#262624] group-hover:text-[#1b3c37]'}`}>
+                          {service.name}
+                        </h3>
+                        <div className="flex items-center gap-3 text-xs text-[#262624]/70 mb-3">
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-3.5 h-3.5" />
+                            {service.duration_minutes >= 60
+                              ? `${Math.floor(service.duration_minutes / 60)}h${service.duration_minutes % 60 > 0 ? ` ${service.duration_minutes % 60}min` : ''}`
+                              : `${service.duration_minutes}min`}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <User className="w-3.5 h-3.5" />
+                            {professionalCount === 0 ? 'Sem agenda aberta' : `${professionalCount} prof.`}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Desktop Layout - Compact */}
-                    <div className="hidden md:block">
-                      <div className="flex flex-col h-full justify-between gap-2">
-                        <div>
-                          <h3 className="font-bold text-sm mb-1 text-gray-900 group-hover:text-[#2d8659] transition-colors line-clamp-2 leading-tight">
-                            {service.name}
-                          </h3>
-                          <div className="flex items-center gap-3 text-xs text-gray-500">
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3.5 h-3.5" />
-                              {service.duration_minutes >= 60
-                                ? `${Math.floor(service.duration_minutes / 60)}h${service.duration_minutes % 60 > 0 ? ` ${service.duration_minutes % 60}min` : ''
-                                }`
-                                : `${service.duration_minutes}m`}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <User className="w-3.5 h-3.5" />
-                              {professionalCount === 0 ? (
-                                <span className="text-gray-400">Indisponível</span>
-                              ) : (
-                                `${professionalCount} prof.`
-                              )}
-                            </span>
-                          </div>
+                    <div className="hidden md:flex justify-between items-center w-full border-t border-[#e4ded5]/80 pt-2.5 mt-auto">
+                      {isDisabled ? (
+                        <span className="text-xs font-medium text-[#262624]/60">Indisponível no momento</span>
+                      ) : (
+                        <div className="text-base font-bold text-[#2d8659]">
+                          R$ {parseFloat(service.price).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                         </div>
-                        <div className="flex justify-between items-center mt-1 border-t border-gray-100 pt-2">
-                          <div className="text-base font-bold text-[#2d8659]">
-                            R$ {parseFloat(service.price).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-                          </div>
-                        </div>
-                      </div>
+                      )}
                     </div>
                   </button>
                 );
               })}
             </div>
+
+            {filteredAndSortedServices.some((s) => s.professionalCount === 0) && (
+              <div className="mt-5 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowUnavailableServices((prev) => !prev)}
+                  className="text-xs font-semibold text-[#1b3c37] hover:underline inline-flex items-center gap-1.5 min-h-[44px] px-3"
+                >
+                  <span>
+                    {showUnavailableServices
+                      ? 'Ocultar especialidades sem agenda aberta'
+                      : `Ver ${filteredAndSortedServices.filter((s) => s.professionalCount === 0).length} especialidades sem agenda no momento`}
+                  </span>
+                  {showUnavailableServices ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -723,12 +759,12 @@ const ProfessionalStep = ({
             ref={professionalsSectionRef}
           >
             <div className="text-center mb-6">
-              <h3 className="text-2xl font-bold text-gray-900">Escolha o profissional</h3>
-              <p className="text-gray-600">
+              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#1b3c37]">Escolha o profissional</h3>
+              <p className="text-[#262624]/80 mt-1">
                 Serviço selecionado:
-                <span className="font-semibold text-[#2d8659] ml-1">{selectedServiceData?.name}</span>
+                <span className="font-semibold text-[#1b3c37] ml-1">{selectedServiceData?.name}</span>
               </p>
-              <p className="text-sm text-gray-600 mt-2">
+              <p className="text-sm text-[#262624]/70 mt-2">
                 {(() => {
                   const availableCount = sortedAvailable.length;
                   const unavailableCount = unavailableProfessionals.length;
@@ -745,7 +781,7 @@ const ProfessionalStep = ({
                 <button
                   type="button"
                   onClick={() => setMobileStage('service')}
-                  className="mt-3 text-sm font-semibold text-[#1e5c3c] underline min-h-[44px] inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47]"
+                  className="mt-3 text-sm font-semibold text-[#1b3c37] underline min-h-[44px] inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
                 >
                   Trocar serviço
                 </button>
@@ -753,16 +789,16 @@ const ProfessionalStep = ({
             </div>
 
             <div className="mb-6 flex flex-col gap-3">
-              <div className="flex items-center gap-2 px-4 py-3 rounded-full bg-[#2d8659]/10 text-[#1e5c3c] text-sm font-semibold w-full justify-center">
-                <Quote className="w-4 h-4" aria-hidden="true" />
-                97% dos pacientes recomendam a experiência de agendamento da Doxologos.
+              <div className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#edf0ed] border border-[#9bab9b]/35 text-[#1b3c37] text-xs sm:text-sm font-semibold w-full justify-center">
+                <ShieldCheck className="w-4 h-4 shrink-0 text-[#2d8659]" aria-hidden="true" />
+                <span>Psicólogos habilitados pelo CRP · Atendimento 100% sigiloso</span>
               </div>
               <div className="flex flex-wrap gap-2 justify-center text-sm">
-                <div className="px-4 py-2 bg-white border border-[#2d8659]/30 rounded-full shadow-sm flex items-center gap-2">
-                  <span className="font-semibold text-[#1e5c3c]">{selectedServiceData?.name}</span>
+                <div className="px-4 py-2 bg-[#f8f6f0] border border-[#e4ded5] rounded-full shadow-xs flex items-center gap-2">
+                  <span className="font-semibold text-[#1b3c37]">{selectedServiceData?.name}</span>
                   {selectedServiceData?.price && (
-                    <span className="text-gray-700">
-                      · R$
+                    <span className="text-[#262624]/80">
+                      · R${' '}
                       {parseFloat(selectedServiceData.price).toLocaleString('pt-BR', {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
@@ -770,8 +806,8 @@ const ProfessionalStep = ({
                     </span>
                   )}
                   {selectedServiceData?.duration_minutes && (
-                    <span className="text-gray-700">
-                      · {selectedServiceData.duration_minutes}min
+                    <span className="text-[#262624]/80">
+                      · {selectedServiceData.duration_minutes} min
                     </span>
                   )}
                 </div>
@@ -883,44 +919,51 @@ const ProfessionalStep = ({
                         role="option"
                         aria-selected={selectedProfessional === professional.id}
                         aria-disabled={!isSelectable}
-                        className={`relative p-6 rounded-lg border-2 transition-all text-left group snap-center min-h-[44px] ${selectedProfessional === professional.id && isSelectable
-                          ? 'border-[#236b47] bg-gradient-to-br from-[#2d8659]/5 to-[#2d8659]/10 shadow-md ring-2 ring-[#236b47]/20'
-                          : 'border-gray-200 bg-white'
+                        className={`relative p-5 sm:p-6 rounded-2xl border transition-all text-left group snap-center min-h-[44px] flex flex-col justify-between ${selectedProfessional === professional.id && isSelectable
+                          ? 'border-[#1b3c37] bg-[#edf0ed]/60 shadow-md ring-2 ring-[#1b3c37]/20'
+                          : 'border-[#e4ded5] bg-white'
                           } ${isSelectable
-                            ? 'hover:shadow-lg hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#236b47]'
+                            ? 'hover:shadow-md hover:border-[#1b3c37]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1b3c37]'
                             : 'opacity-60 cursor-not-allowed'
                           }`}
                       >
-                        {/* Badge for immediate availability */}
-                        {(() => {
-                          const nextSlot = getNextAvailableSlot(professional);
-                          if (!nextSlot) return null;
+                        {/* Linha superior em fluxo flex: Abordagem + Badge de Disponibilidade (nunca sobrepõe o nome) */}
+                        <div className="flex items-center justify-between gap-2 mb-3 w-full min-h-[26px]">
+                          {approachTag ? (
+                            <span className="inline-flex items-center bg-[#edf0ed] text-[#1b3c37] text-xs font-semibold px-2.5 py-1 rounded-full border border-[#9bab9b]/35 truncate">
+                              {approachTag}
+                            </span>
+                          ) : <span />}
+                          {(() => {
+                            if (!nextSlot) return null;
 
-                          const todayIndex = new Date().getDay();
-                          const tomorrowIndex = (todayIndex + 1) % 7;
-                          const dayInfo = dayLabelMap[nextSlot.day?.toLowerCase?.()] || {};
+                            const todayIndex = new Date().getDay();
+                            const tomorrowIndex = (todayIndex + 1) % 7;
+                            const dayInfo = dayLabelMap[nextSlot.day?.toLowerCase?.()] || {};
 
-                          if (dayInfo.index === todayIndex) {
-                            return (
-                              <div className="absolute top-4 right-4 bg-[#1b5e20] text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg flex items-center gap-1">
-                                <Clock className="w-3 h-3" aria-hidden="true" />
-                                Disponível Hoje
-                              </div>
-                            );
-                          }
+                            if (dayInfo.index === todayIndex) {
+                              return (
+                                <span className="shrink-0 bg-[#2d8659] text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-xs">
+                                  <Clock className="w-3 h-3" aria-hidden="true" />
+                                  Disponível Hoje
+                                </span>
+                              );
+                            }
 
-                          if (dayInfo.index === tomorrowIndex) {
-                            return (
-                              <div className="absolute top-4 right-4 bg-blue-700 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg flex items-center gap-1">
-                                <Clock className="w-3 h-3" aria-hidden="true" />
-                                Disponível Amanhã
-                              </div>
-                            );
-                          }
+                            if (dayInfo.index === tomorrowIndex) {
+                              return (
+                                <span className="shrink-0 bg-[#f4efe6] text-[#8a6523] border border-[#c9baa3] px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                                  <Clock className="w-3 h-3" aria-hidden="true" />
+                                  Disponível Amanhã
+                                </span>
+                              );
+                            }
 
-                          return null;
-                        })()}
-                        <div className="flex items-start gap-4">
+                            return null;
+                          })()}
+                        </div>
+
+                        <div className="flex items-start gap-4 w-full">
                           <div className="flex-shrink-0">
                             {professional.image_url ? (
                               <img
@@ -928,16 +971,15 @@ const ProfessionalStep = ({
                                 alt={professional.name}
                                 loading="lazy"
                                 decoding="async"
-                                className="w-16 h-16 rounded-full object-cover border-2 border-gray-200 group-hover:border-[#236b47] transition-colors"
+                                className="w-16 h-16 rounded-full object-cover object-top border-2 border-[#e4ded5] group-hover:border-[#1b3c37] transition-colors"
                                 onError={(e) => {
-                                  // Fallback to initials if image fails to load
                                   e.target.style.display = 'none';
                                   e.target.nextElementSibling.style.display = 'flex';
                                 }}
                               />
                             ) : null}
                             <div
-                              className="w-16 h-16 rounded-full bg-gradient-to-br from-[#2d8659] to-[#236b47] flex items-center justify-center text-white font-bold text-xl"
+                              className="w-16 h-16 rounded-full bg-[#1b3c37] flex items-center justify-center text-[#f0ebe1] font-bold text-xl"
                               style={{ display: professional.image_url ? 'none' : 'flex' }}
                               aria-hidden="true"
                             >
@@ -945,38 +987,26 @@ const ProfessionalStep = ({
                             </div>
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-1 flex-wrap">
-                              <h4 className="font-bold text-xl text-gray-900 group-hover:text-[#236b47] transition-colors">
-                                {professional.name}
-                              </h4>
-                              {approachTag && (
-                                <span className="inline-block bg-[#2d8659]/10 text-[#1e5c3c] text-xs font-semibold px-2.5 py-0.5 rounded-full border border-[#2d8659]/20">
-                                  {approachTag}
-                                </span>
-                              )}
-                            </div>
+                            <h4 className="font-bold text-lg text-[#1b3c37] group-hover:text-[#132d29] transition-colors leading-snug mb-1.5">
+                              {professional.name}
+                            </h4>
                             {professional.mini_curriculum && (
-                              <p className="text-sm text-gray-700 mb-3">
-                                {professional.mini_curriculum.length > 120
-                                  ? `${professional.mini_curriculum.substring(0, 120)}...`
-                                  : professional.mini_curriculum}
+                              <p className="text-sm text-[#262624]/80 mb-3 leading-relaxed line-clamp-3">
+                                {professional.mini_curriculum}
                               </p>
                             )}
-                            {professional.email && (
-                              <p className="text-xs text-gray-600 mb-2">📧 {professional.email}</p>
-                            )}
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs text-gray-700">✓ Especialista em {selectedServiceData?.name}</span>
-                              <div className="bg-[#236b47] text-white px-3 py-1 rounded-full text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs text-[#262624]/70 truncate">✓ {selectedServiceData?.name}</span>
+                              <span className="bg-[#1b3c37] text-[#f0ebe1] px-3 py-1 rounded-full text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                                 Selecionar
-                              </div>
+                              </span>
                             </div>
                             {nextSlot && (
-                              <div className="mt-4 flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200 rounded-lg">
-                                <Clock className="w-4 h-4 text-green-700" aria-hidden="true" />
-                                <div className="flex-1">
-                                  <p className="text-xs text-gray-700">Próximo horário</p>
-                                  <p className="text-sm font-bold text-[#1b5e20]">
+                              <div className="mt-4 flex items-center gap-2.5 px-3 py-2 bg-emerald-50/70 border border-emerald-200/80 rounded-xl">
+                                <Clock className="w-4 h-4 text-[#2d8659] shrink-0" aria-hidden="true" />
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-[11px] text-[#262624]/70">Próximo horário</p>
+                                  <p className="text-sm font-bold text-[#1e6b44]">
                                     {formatNextSlotLabel(nextSlot.day, nextSlot.time)}
                                   </p>
                                 </div>
@@ -1126,7 +1156,7 @@ const ProfessionalStep = ({
           <button
             type="button"
             onClick={handleMoveToProfessionals}
-            className="w-full bg-[#2d8659] text-white py-4 rounded-full font-semibold shadow-2xl flex items-center justify-center gap-2"
+            className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] py-4 rounded-full font-semibold shadow-2xl flex items-center justify-center gap-2"
             aria-label="Avançar para escolha de profissional"
           >
             Escolher profissional

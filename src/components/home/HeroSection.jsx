@@ -24,7 +24,7 @@ const HeroSection = ({
   }
 
   return (
-    <section id="inicio" className="pt-24 sm:pt-32 pb-12 sm:pb-20 hero-gradient">
+    <section id="inicio" className="pt-28 sm:pt-36 pb-12 sm:pb-20 hero-gradient">
       <div className="container mx-auto px-4">
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
           {/* Conteúdo Principal - Otimizado para Mobile */}
@@ -32,7 +32,7 @@ const HeroSection = ({
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
-            className="order-2 md:order-1"
+            className="order-1"
           >
             {/* Título Mobile-Optimized - Editorial Serif */}
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 leading-tight text-[#1b3c37]" id="hero-title">
@@ -97,16 +97,16 @@ const HeroSection = ({
                   } catch (e) {}
                 }}
               >
-                <Button size="lg" variant="outline" className="border-[#1b3c37]/30 bg-white/80 hover:bg-white text-[#1b3c37] text-base px-6 py-3 sm:py-4 w-full sm:w-auto font-semibold flex items-center justify-center gap-2 shadow-xs transition-all">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                <Button size="lg" variant="outline" className="border-[#2d8659]/35 bg-white hover:bg-[#edf0ed] text-[#1b3c37] text-base px-6 py-3 sm:py-4 w-full sm:w-auto font-semibold flex items-center justify-center gap-2 shadow-xs transition-all">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#2d8659] animate-pulse" />
                   <span>Fazer Teste de Ansiedade (2 min)</span>
                 </Button>
               </Link>
             </div>
 
             {/* Texto de Apoio - Reduz ansiedade */}
-            <p className="mt-4 sm:mt-6 text-xs sm:text-sm text-gray-500 text-center sm:text-left">
-              ⏱️ Primeira consulta em até 24h • 🔒 Sigilo garantido • 🧠 Autoavaliação gratuita
+            <p className="mt-4 sm:mt-6 text-xs sm:text-sm text-[#262624]/75 font-medium text-center sm:text-left">
+              Primeira consulta em até 24h • Sigilo garantido • Autoavaliação gratuita
             </p>
 
           </motion.div>
@@ -116,7 +116,7 @@ const HeroSection = ({
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
-            className="order-1 md:order-2"
+            className="order-2"
           >
             <VideoShowcase
               videos={videos}

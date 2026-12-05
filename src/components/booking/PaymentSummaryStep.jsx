@@ -68,7 +68,7 @@ const PaymentSummaryStep = ({
         {/* Top Header */}
         <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-[#2d8659]" />
+            <CheckCircle className="w-5 h-5 text-[#1b3c37]" />
             <h3 className="font-bold text-gray-900">
               {isPackage ? `Resumo do Pacote (${selectedSlots.length} Sessões)` : 'Resumo do Agendamento'}
             </h3>
@@ -105,7 +105,7 @@ const PaymentSummaryStep = ({
           <div className="space-y-4">
             {isPackage ? (
               <div className="flex items-start gap-3">
-                <Calendar className="w-5 h-5 text-[#2d8659] shrink-0 mt-0.5" />
+                <Calendar className="w-5 h-5 text-[#1b3c37] shrink-0 mt-0.5" />
                 <div>
                   <p className="text-xs text-gray-600 font-semibold uppercase tracking-wider mb-1">Sessões Agendadas ({selectedSlots.length})</p>
                   <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
@@ -154,16 +154,16 @@ const PaymentSummaryStep = ({
              <span className="text-gray-700 font-medium block">Valor total a pagar:</span>
              {isPackage && <span className="text-xs text-gray-600">({selectedSlots.length}x de R$ {formatPrice(unitPrice)})</span>}
            </div>
-           <span className="text-3xl font-bold text-[#1b5e20]">R$ {formatPrice(totalPrice)}</span>
+           <span className="text-3xl font-bold text-[#1b3c37]">R$ {formatPrice(totalPrice)}</span>
         </div>
       </div>
 
-      <div className="mb-6 p-4 bg-blue-50/70 rounded-2xl border border-blue-200 flex items-start gap-3" role="note">
-        <Zap className="w-5 h-5 text-blue-700 mt-0.5 shrink-0" />
-        <p className="text-sm text-blue-900 leading-relaxed font-medium">
+      <div className="mb-6 p-4 bg-[#edf0ed]/70 rounded-2xl border border-[#9bab9b]/40 flex items-start gap-3" role="note">
+        <Zap className="w-5 h-5 text-[#1b3c37] mt-0.5 shrink-0" />
+        <p className="text-sm text-[#1b3c37] leading-relaxed font-medium">
           {isPackage
-            ? 'Após a confirmação, suas salas no Google Meet estarão prontas. O atendimento é 100% individual, confidencial e seguro.'
-            : 'Após a confirmação, sua sala no Google Meet estará pronta. O atendimento é 100% individual, confidencial e seguro.'}
+            ? 'Após a confirmação, suas Salas Virtuais Seguras Doxologos estarão disponíveis direto na sua Área do Paciente (sem precisar instalar aplicativos). O atendimento é 100% individual, confidencial e seguro.'
+            : 'Após a confirmação, sua Sala Virtual Segura Doxologos estará disponível direto na sua Área do Paciente (sem precisar instalar aplicativos). O atendimento é 100% individual, confidencial e seguro.'}
         </p>
       </div>
 
@@ -239,7 +239,7 @@ const PaymentSummaryStep = ({
                   ? 'Preparando seu horário com carinho...'
                   : submitButtonTitle || (isPackage ? `Garantir Meu Horário de Cuidado por R$ ${formatPrice(totalPrice)}` : 'Garantir Meu Horário de Cuidado')
               }
-              className="w-full bg-[#2d8659] hover:bg-[#236b47] text-white py-3.5 sm:py-6 rounded-full font-bold shadow-lg shadow-[#2d8659]/20 hover:shadow-xl hover:shadow-[#2d8659]/30 transition-all text-base disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px]"
+              className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] py-3.5 sm:py-6 rounded-full font-bold shadow-lg shadow-[#1b3c37]/20 hover:shadow-xl hover:shadow-[#1b3c37]/30 transition-all text-base disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px]"
             >
               {isSubmitting
                 ? 'Preparando seu horário...'

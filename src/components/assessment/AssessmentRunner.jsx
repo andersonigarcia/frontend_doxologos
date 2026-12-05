@@ -121,7 +121,7 @@ const AssessmentRunner = ({ assessment }) => {
         animate={{ opacity: 1, y: 0 }}
         className="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 p-6 sm:p-10 md:p-12 text-center max-w-3xl mx-auto"
       >
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-4 bg-emerald-50 text-[#2d8659] border border-emerald-200">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-4 bg-[#edf0ed] text-[#1b3c37] border border-[#9bab9b]/40">
           <Sparkles className="w-3.5 h-3.5" />
           Autoavaliação Gratuita & Confidencial
         </div>
@@ -137,7 +137,7 @@ const AssessmentRunner = ({ assessment }) => {
         {/* Badges de confiança */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 text-left">
           <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 flex items-start gap-3">
-            <Clock className="w-5 h-5 text-[#2d8659] shrink-0 mt-0.5" />
+            <Clock className="w-5 h-5 text-[#1b3c37] shrink-0 mt-0.5" />
             <div>
               <div className="text-xs font-bold text-gray-900">Rápido e Simples</div>
               <div className="text-xs text-gray-500">Leva apenas ~{assessment.timeEstimate}</div>
@@ -145,7 +145,7 @@ const AssessmentRunner = ({ assessment }) => {
           </div>
 
           <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-[#2d8659] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-[#1b3c37] shrink-0 mt-0.5" />
             <div>
               <div className="text-xs font-bold text-gray-900">Validação Científica</div>
               <div className="text-xs text-gray-500">Padrão clínico GAD-7</div>
@@ -153,7 +153,7 @@ const AssessmentRunner = ({ assessment }) => {
           </div>
 
           <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 flex items-start gap-3">
-            <Shield className="w-5 h-5 text-[#2d8659] shrink-0 mt-0.5" />
+            <Shield className="w-5 h-5 text-[#1b3c37] shrink-0 mt-0.5" />
             <div>
               <div className="text-xs font-bold text-gray-900">100% Confidencial</div>
               <div className="text-xs text-gray-500">Total sigilo e respeito</div>
@@ -163,7 +163,7 @@ const AssessmentRunner = ({ assessment }) => {
 
         <Button
           onClick={handleStart}
-          className="w-full sm:w-auto bg-[#2d8659] hover:bg-[#236b46] text-white px-10 py-6 rounded-2xl font-bold text-base shadow-lg shadow-emerald-900/15 flex items-center justify-center gap-3 mx-auto transition-all group"
+          className="w-full sm:w-auto bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] px-10 py-6 rounded-2xl font-bold text-base shadow-lg shadow-[#1b3c37]/15 flex items-center justify-center gap-3 mx-auto transition-all group"
         >
           <span>Iniciar Autoavaliação</span>
           <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

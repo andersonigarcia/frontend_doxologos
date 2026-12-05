@@ -68,7 +68,7 @@ const AssessmentHubPage = () => {
 
           <Link
             to="/agendamento"
-            className="bg-[#2d8659] hover:bg-[#236b46] text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-colors"
+            className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-colors"
           >
             Agendar Consulta
           </Link>
@@ -78,7 +78,7 @@ const AssessmentHubPage = () => {
       {/* Hero do Hub */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-4 bg-emerald-100/80 text-[#2d8659] border border-emerald-200">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-4 bg-[#edf0ed] text-[#1b3c37] border border-[#9bab9b]/40">
             <Sparkles className="w-3.5 h-3.5" />
             Central de Autoavaliação & Autocuidado
           </div>
@@ -120,10 +120,10 @@ const AssessmentHubPage = () => {
                   {item.subtitle || item.description}
                 </p>
 
-                <div className="flex items-center gap-4 text-xs font-medium text-gray-500 mb-6">
+                <div className="flex items-center gap-4 text-xs font-medium text-[#262624]/70 mb-6">
                   <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-[#2d8659]" />
-                    {item.estimatedTime || item.timeEstimate || '~3 min'}
+                    <Clock className="w-3.5 h-3.5 text-[#1b3c37]" />
+                    {String(item.estimatedTime || item.timeEstimate || '3 min').replace(/^~/, '')}
                   </span>
                   <span>•</span>
                   <span>{item.questions?.length || item.questionsCount || 10} perguntas rápidas</span>
@@ -134,7 +134,7 @@ const AssessmentHubPage = () => {
               </div>
 
               <Link to={`/ferramentas/${item.slug}`}>
-                <Button className="w-full bg-[#2d8659] hover:bg-[#236b46] text-white py-5 rounded-2xl font-bold text-sm shadow-md shadow-emerald-900/10 flex items-center justify-center gap-2 group">
+                <Button className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] py-5 rounded-2xl font-bold text-sm shadow-md shadow-[#1b3c37]/10 flex items-center justify-center gap-2 group">
                   <span>Iniciar Avaliação Gratuita</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Button>
@@ -142,53 +142,11 @@ const AssessmentHubPage = () => {
             </motion.div>
           ))}
 
-          {/* Card Próximo Instrumento: Estresse & Sobrecarga Diária (Em Breve) */}
-          <div className="bg-white/70 rounded-3xl p-6 sm:p-8 border border-gray-200 border-dashed flex flex-col justify-between relative opacity-85">
-            <div className="absolute top-0 right-0 bg-amber-500 text-white text-[11px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
-              Próximo Lançamento
-            </div>
-
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 mb-4">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                <span>Estresse & Regulação</span>
-              </div>
-
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
-                Escala de Estresse Percebido (PSS-10)
-              </h2>
-
-              <p className="text-sm text-gray-600 leading-relaxed mb-6">
-                Avalie o grau em que as situações da sua rotina têm sido imprevisíveis, incontroláveis e sobrecarregadas.
-              </p>
-
-              <div className="flex items-center gap-4 text-xs font-medium text-gray-400 mb-6">
-                <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  ~3 minutos
-                </span>
-                <span>•</span>
-                <span>Em validação clínica</span>
-              </div>
-            </div>
-
-            <Button
-              disabled
-              variant="outline"
-              className="w-full py-5 rounded-2xl font-semibold text-sm border-gray-200 text-gray-400 cursor-not-allowed"
-            >
-              Em Breve
-            </Button>
-          </div>
         </div>
 
-
-
-
-
         {/* Faixa de Segurança e Ética */}
-        <div className="mt-16 max-w-3xl mx-auto bg-emerald-50/60 rounded-3xl p-6 sm:p-8 border border-emerald-100 text-center space-y-3">
-          <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-[#2d8659]">
+        <div className="mt-16 max-w-3xl mx-auto bg-[#edf0ed] rounded-3xl p-6 sm:p-8 border border-[#9bab9b]/35 text-center space-y-3">
+          <div className="w-10 h-10 bg-[#1b3c37] rounded-full flex items-center justify-center mx-auto text-[#f0ebe1]">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <h3 className="text-base font-bold text-gray-900">

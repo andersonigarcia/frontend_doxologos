@@ -21,8 +21,11 @@ const ProfessionalsCarousel = ({ professionals = [] }) => {
   const handleScheduleClick = (professional) => {
     if (!professional) return;
     handleCloseProfile();
-    // Usa a navegação padrão que eles já utilizavam
-    navigate('/agendamento'); 
+    navigate(
+      professional.id
+        ? `/agendamento?professional=${encodeURIComponent(professional.id)}`
+        : '/agendamento'
+    );
   };
 
   if (!professionals.length) {

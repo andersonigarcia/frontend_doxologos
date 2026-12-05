@@ -35,8 +35,10 @@ const DateTimeStep = ({
   onSelectTime,
   selectedSlots = [],
   onToggleSlot,
+  onSelectSingleSlot,
   onRemoveSlot,
   onClearSlots,
+  requestedPackageCount = 0,
   currentMonth,
   onPrevMonth,
   onNextMonth,
@@ -54,6 +56,25 @@ const DateTimeStep = ({
 }) => {
 
   const professional = professionals.find((prof) => prof.id === selectedProfessional);
+  const [bookingMode, setBookingMode] = useState(() =>
+    requestedPackageCount > 1 || selectedSlots.length > 1 ? 'package' : 'single'
+  );
+
+  React.useEffect(() => {
+    if (requestedPackageCount > 1 || selectedSlots.length > 1) {
+      setBookingMode('package');
+    }
+  }, [requestedPackageCount, selectedSlots.length]);
+
+  const handleModeChange = (mode) => {
+    setBookingMode(mode);
+    if (mode === 'single' && selectedSlots.length > 1) {
+      const latestSlot = selectedSlots[selectedSlots.length - 1];
+      if (onSelectSingleSlot) {
+        onSelectSingleSlot(latestSlot);
+      }
+    }
+  };
 
   // Datas disponíveis no mês exibido
   const availableDatesInMonth = useMemo(() => {
@@ -176,14 +197,24 @@ const DateTimeStep = ({
 
   const timePeriods = groupTimesByPeriod(availableTimes);
 
-  // Handler com suporte a marcar e desmarcar horário
+  // Handler com suporte a modo avulso (1 horário) e pacote (múltiplos horários)
   const handleSlotToggle = (time) => {
     const isSlotSelected = selectedSlots.some((s) => s.date === selectedDate && s.time === time);
+    if (bookingMode === 'single') {
+      if (isSlotSelected) {
+        onSelectSingleSlot ? onSelectSingleSlot(null) : onToggleSlot?.({ date: selectedDate, time });
+      } else {
+        onSelectTime?.(time);
+        onSelectSingleSlot
+          ? onSelectSingleSlot({ date: selectedDate, time })
+          : onToggleSlot?.({ date: selectedDate, time });
+      }
+      return;
+    }
+
     if (isSlotSelected) {
-      // Ao desmarcar horário, remove do pacote e não reaplica como selectedTime
       onToggleSlot?.({ date: selectedDate, time });
     } else {
-      // Ao marcar novo horário
       onSelectTime?.(time);
       onToggleSlot?.({ date: selectedDate, time });
     }
@@ -201,36 +232,36 @@ const DateTimeStep = ({
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-xl shadow-lg p-4 sm:p-8 pb-32 sm:pb-8">
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold mb-3 flex items-center justify-center">
-          <Clock className="w-8 h-8 mr-3 text-[#2d8659]" />Escolha Data e Horário
+        <h2 className="font-serif text-2xl sm:text-3xl font-bold mb-3 flex items-center justify-center text-[#1b3c37]">
+          <Clock className="w-7 h-7 mr-3 text-[#1b3c37]" />Escolha Data e Horário
         </h2>
-        <p className="text-gray-600 text-lg">Selecione o melhor dia e horário para sua consulta</p>
+        <p className="text-[#262624]/80 text-base sm:text-lg">Selecione o melhor dia e horário para sua consulta</p>
       </div>
 
-      <div className="mb-8 p-6 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg border border-blue-200">
+      <div className="mb-8 p-5 sm:p-6 bg-[#f8f6f0] rounded-xl border border-[#e4ded5]">
         <div className="grid md:grid-cols-2 gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-[#2d8659] rounded-full flex items-center justify-center flex-shrink-0">
+            <div className="w-12 h-12 bg-[#1b3c37] rounded-full flex items-center justify-center flex-shrink-0">
               {professional?.image_url ? (
                 <img src={professional.image_url} alt={professional.name} className="w-12 h-12 rounded-full object-cover" width={48} height={48} loading="lazy" />
               ) : (
-                <User className="w-6 h-6 text-white" />
+                <User className="w-6 h-6 text-[#f0ebe1]" />
               )}
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-700">Profissional:</p>
-              <p className="font-bold text-[#2d8659]">{professional?.name}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#262624]/65">Profissional</p>
+              <p className="font-bold text-[#1b3c37]">{professional?.name}</p>
             </div>
           </div>
           {selectedServiceDetails && (
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
-                <CreditCard className="w-6 h-6 text-white" />
+              <div className="w-12 h-12 bg-[#edf0ed] border border-[#9bab9b]/40 rounded-full flex items-center justify-center flex-shrink-0">
+                <CreditCard className="w-6 h-6 text-[#1b3c37]" />
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-800">Serviço:</p>
-                <p className="font-bold text-blue-800">{selectedServiceDetails.name}</p>
-                <p className="text-sm text-gray-700">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#262624]/65">Serviço</p>
+                <p className="font-bold text-[#1b3c37]">{selectedServiceDetails.name}</p>
+                <p className="text-sm text-[#262624]/80">
                   {selectedServiceDetails.duration_minutes >= 60
                     ? `${Math.floor(selectedServiceDetails.duration_minutes / 60)}h${selectedServiceDetails.duration_minutes % 60 > 0
                       ? ` ${selectedServiceDetails.duration_minutes % 60}min`
@@ -253,47 +284,85 @@ const DateTimeStep = ({
       {/* Quick Pick Buttons */}
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-3">
-          <Zap className="w-5 h-5 text-[#236b47]" aria-hidden="true" />
-          <p className="text-sm font-semibold text-gray-800">Atalhos Rápidos</p>
+          <Zap className="w-5 h-5 text-[#1b3c37]" aria-hidden="true" />
+          <p className="text-sm font-semibold text-[#1b3c37]">Atalhos Rápidos</p>
         </div>
         <div className="grid grid-cols-3 gap-2 md:gap-3">
           <motion.button
             type="button"
             onClick={() => handleQuickPick(0)}
             aria-label="Buscar horários disponíveis hoje"
-            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-lg border-2 border-[#2d8659]/30 bg-gradient-to-br from-[#2d8659]/5 to-[#2d8659]/10 hover:border-[#236b47] hover:shadow-md transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47]"
+            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-xl border border-[#e4ded5] bg-[#f8f6f0] hover:border-[#1b3c37] hover:bg-[#edf0ed] hover:shadow-sm transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
             whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
           >
-            <Sun className="w-5 h-5 md:w-6 md:h-6 text-[#236b47] mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
-            <span className="text-xs md:text-sm font-semibold text-gray-800">Hoje</span>
+            <Sun className="w-5 h-5 md:w-6 md:h-6 text-[#1b3c37] mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
+            <span className="text-xs md:text-sm font-semibold text-[#1b3c37]">Hoje</span>
           </motion.button>
           <motion.button
             type="button"
             onClick={() => handleQuickPick(1)}
             aria-label="Buscar horários disponíveis a partir de amanhã"
-            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-lg border-2 border-blue-500/30 bg-gradient-to-br from-blue-50 to-blue-100 hover:border-blue-700 hover:shadow-md transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-xl border border-[#e4ded5] bg-[#f8f6f0] hover:border-[#1b3c37] hover:bg-[#edf0ed] hover:shadow-sm transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
             whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
           >
-            <Sunset className="w-5 h-5 md:w-6 md:h-6 text-blue-700 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
-            <span className="text-xs md:text-sm font-semibold text-gray-800">Amanhã</span>
+            <Sunset className="w-5 h-5 md:w-6 md:h-6 text-[#1b3c37] mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
+            <span className="text-xs md:text-sm font-semibold text-[#1b3c37]">Amanhã</span>
           </motion.button>
           <motion.button
             type="button"
             onClick={() => handleQuickPick(7)}
             aria-label="Buscar horários disponíveis nesta semana"
-            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-lg border-2 border-purple-500/30 bg-gradient-to-br from-purple-50 to-purple-100 hover:border-purple-700 hover:shadow-md transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-700"
+            className="flex flex-col items-center justify-center p-3 md:p-4 rounded-xl border border-[#e4ded5] bg-[#f8f6f0] hover:border-[#1b3c37] hover:bg-[#edf0ed] hover:shadow-sm transition-all group min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
             whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
           >
-            <Calendar className="w-5 h-5 md:w-6 md:h-6 text-purple-700 mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
-            <span className="text-xs md:text-sm font-semibold text-gray-800">Esta Semana</span>
+            <Calendar className="w-5 h-5 md:w-6 md:h-6 text-[#1b3c37] mb-1 group-hover:scale-110 transition-transform" aria-hidden="true" />
+            <span className="text-xs md:text-sm font-semibold text-[#1b3c37]">Esta Semana</span>
           </motion.button>
         </div>
       </div>
 
-      {/* Carrinho de Agendamento Múltiplo / Pacote de Sessões */}
+      {/* Seletor Explícito de Modalidade: Consulta Avulsa vs Pacote */}
+      <div className="mb-6">
+        <div
+          role="radiogroup"
+          aria-label="Modalidade de agendamento"
+          className="grid grid-cols-2 gap-2 p-1.5 bg-gray-100 rounded-xl border border-gray-200 max-w-lg mx-auto"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked={bookingMode === 'single'}
+            onClick={() => handleModeChange('single')}
+            className={`px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all min-h-[44px] ${
+              bookingMode === 'single'
+                ? 'bg-white text-[#1b3c37] shadow-sm ring-1 ring-[#1b3c37]/15'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            Consulta Avulsa (1 sessão)
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={bookingMode === 'package'}
+            onClick={() => handleModeChange('package')}
+            className={`px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all min-h-[44px] flex items-center justify-center gap-1.5 ${
+              bookingMode === 'package'
+                ? 'bg-white text-[#1b3c37] shadow-sm ring-1 ring-[#1b3c37]/15'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+            <span>Pacote (2+ sessões)</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Carrinho de Agendamento Múltiplo / Pacote de Sessões (visível apenas no modo Pacote) */}
+      {bookingMode === 'package' && (
       <div className={`mb-6 p-3 sm:p-4 bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 rounded-xl border-2 border-emerald-300/70 shadow-sm ${selectedSlots.length === 0 ? 'py-3' : ''}`}>
         <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 ${selectedSlots.length > 0 ? 'mb-3 pb-3 border-b border-emerald-200/60' : ''}`}>
           <div className="flex items-center gap-2.5">
@@ -301,23 +370,22 @@ const DateTimeStep = ({
               <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-sm sm:text-base flex items-center gap-2">
-                Agendamento Múltiplo (Pacote de Sessões)
+              <h3 className="font-bold text-gray-900 text-sm sm:text-base flex flex-wrap items-center gap-2">
+                Pacote de Sessões
+                {requestedPackageCount > 1 && selectedSlots.length < requestedPackageCount && (
+                  <span className="px-2 py-0.5 text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 rounded-full">
+                    Meta sugerida: {requestedPackageCount} sessões
+                  </span>
+                )}
                 {selectedSlots.length > 0 && (
                   <span className="px-2 py-0.5 text-xs font-extrabold bg-[#1b5e20] text-white rounded-full">
                     {selectedSlots.length} {selectedSlots.length === 1 ? 'Sessão' : 'Sessões'}
                   </span>
                 )}
               </h3>
-              {selectedSlots.length > 0 ? (
-                <p className="text-xs text-gray-700 mt-0.5">
-                  Selecione uma ou mais datas/horários para garantir sua agenda inteira com pagamento único.
-                </p>
-              ) : (
-                <p className="text-xs text-gray-700 hidden sm:block mt-0.5">
-                  Selecione uma ou mais datas/horários para garantir sua agenda inteira com pagamento único.
-                </p>
-              )}
+              <p className="text-xs text-gray-700 mt-0.5">
+                Selecione datas e horários no calendário para reservar seu acompanhamento com pagamento único.
+              </p>
             </div>
           </div>
           {selectedSlots.length > 0 && (
@@ -375,6 +443,7 @@ const DateTimeStep = ({
           </p>
         )}
       </div>
+      )}
 
       <div className="grid lg:grid-cols-2 gap-6 mb-6">
 
@@ -411,7 +480,7 @@ const DateTimeStep = ({
             onTouchEnd={onTouchEnd}
             className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200"
           >
-            <div className="bg-gradient-to-r from-[#2d8659] to-[#236b47] text-white px-4 py-3">
+            <div className="bg-[#1b3c37] text-[#f0ebe1] px-4 py-3">
               <div className="flex items-center justify-between">
                 <button
                   type="button"
@@ -469,13 +538,13 @@ const DateTimeStep = ({
                     aria-selected={isSelected}
                     aria-disabled={disabled}
                     role="gridcell"
-                    className={`aspect-square rounded-lg flex flex-col items-center justify-center text-sm font-medium transition-all relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${disabled
+                    className={`aspect-square rounded-lg flex flex-col items-center justify-center text-sm font-medium transition-all relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37] ${disabled
                       ? 'text-gray-400 cursor-not-allowed bg-gray-50/60 border border-transparent'
                       : isSelected
-                        ? 'bg-[#236b47] text-white shadow-lg scale-105 font-bold ring-2 ring-[#236b47] ring-offset-1'
+                        ? 'bg-[#1b3c37] text-[#f0ebe1] shadow-lg scale-105 font-bold ring-2 ring-[#1b3c37] ring-offset-1'
                         : isToday
-                          ? 'bg-blue-100 text-blue-900 border-2 border-blue-500 hover:bg-blue-200 font-bold'
-                          : 'text-gray-800 hover:bg-[#236b47]/10 hover:border-[#236b47] border border-gray-200 bg-white shadow-xs'
+                          ? 'bg-[#f4efe6] text-[#1b3c37] border-2 border-[#c9baa3] hover:bg-[#edf0ed] font-bold'
+                          : 'text-[#262624] hover:bg-[#edf0ed] hover:border-[#1b3c37]/50 border border-[#e4ded5] bg-white shadow-xs'
                       }`}
                     whileHover={!disabled ? { scale: 1.05 } : {}}
                     whileTap={!disabled ? { scale: 0.95 } : {}}
@@ -587,10 +656,10 @@ const DateTimeStep = ({
                                   onClick={() => !disabled && handleSlotToggle(time)}
                                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !disabled && handleSlotToggle(time)}
                                   disabled={disabled}
-                                  role="checkbox"
+                                  role={bookingMode === 'package' ? 'checkbox' : 'radio'}
                                   aria-checked={isSlotSelected}
                                   aria-disabled={disabled}
-                                  aria-label={`Horário ${time} da manhã${disabled ? ', ocupado' : isSlotSelected ? ', selecionado no pacote' : ''}`}
+                                  aria-label={`Horário ${time} da manhã${disabled ? ', ocupado' : isSlotSelected ? ', selecionado' : ''}`}
                                   className={`h-14 md:h-12 p-3 rounded-lg border-2 transition-all duration-300 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${disabled
                                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200 line-through'
                                     : isSlotSelected
@@ -599,7 +668,7 @@ const DateTimeStep = ({
                                     }`}
                                   whileHover={!disabled ? { scale: 1.02, y: -2 } : {}}
                                   whileTap={!disabled ? { scale: 0.98 } : {}}
-                                  title={disabled ? 'Horário não disponível' : `Adicionar/remover ${time} no pacote`}
+                                  title={disabled ? 'Horário não disponível' : bookingMode === 'package' ? `Adicionar/remover ${time} no pacote` : `Selecionar ${time}`}
                                 >
                                   <div className="text-base flex items-center justify-center gap-1.5">
                                     {isSlotSelected && <Check className="w-4 h-4" aria-hidden="true" />}
@@ -632,10 +701,10 @@ const DateTimeStep = ({
                                   onClick={() => !disabled && handleSlotToggle(time)}
                                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !disabled && handleSlotToggle(time)}
                                   disabled={disabled}
-                                  role="checkbox"
+                                  role={bookingMode === 'package' ? 'checkbox' : 'radio'}
                                   aria-checked={isSlotSelected}
                                   aria-disabled={disabled}
-                                  aria-label={`Horário ${time} da tarde${disabled ? ', ocupado' : isSlotSelected ? ', selecionado no pacote' : ''}`}
+                                  aria-label={`Horário ${time} da tarde${disabled ? ', ocupado' : isSlotSelected ? ', selecionado' : ''}`}
                                   className={`h-14 md:h-12 p-3 rounded-lg border-2 transition-all duration-300 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${disabled
                                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200 line-through'
                                     : isSlotSelected
@@ -644,7 +713,7 @@ const DateTimeStep = ({
                                     }`}
                                   whileHover={!disabled ? { scale: 1.02, y: -2 } : {}}
                                   whileTap={!disabled ? { scale: 0.98 } : {}}
-                                  title={disabled ? 'Horário não disponível' : `Adicionar/remover ${time} no pacote`}
+                                  title={disabled ? 'Horário não disponível' : bookingMode === 'package' ? `Adicionar/remover ${time} no pacote` : `Selecionar ${time}`}
                                 >
                                   <div className="text-base flex items-center justify-center gap-1.5">
                                     {isSlotSelected && <Check className="w-4 h-4" aria-hidden="true" />}
@@ -677,10 +746,10 @@ const DateTimeStep = ({
                                   onClick={() => !disabled && handleSlotToggle(time)}
                                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !disabled && handleSlotToggle(time)}
                                   disabled={disabled}
-                                  role="checkbox"
+                                  role={bookingMode === 'package' ? 'checkbox' : 'radio'}
                                   aria-checked={isSlotSelected}
                                   aria-disabled={disabled}
-                                  aria-label={`Horário ${time} da noite${disabled ? ', ocupado' : isSlotSelected ? ', selecionado no pacote' : ''}`}
+                                  aria-label={`Horário ${time} da noite${disabled ? ', ocupado' : isSlotSelected ? ', selecionado' : ''}`}
                                   className={`h-14 md:h-12 p-3 rounded-lg border-2 transition-all duration-300 font-medium relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#236b47] ${disabled
                                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200 line-through'
                                     : isSlotSelected
@@ -689,7 +758,7 @@ const DateTimeStep = ({
                                     }`}
                                   whileHover={!disabled ? { scale: 1.02, y: -2 } : {}}
                                   whileTap={!disabled ? { scale: 0.98 } : {}}
-                                  title={disabled ? 'Horário não disponível' : `Adicionar/remover ${time} no pacote`}
+                                  title={disabled ? 'Horário não disponível' : bookingMode === 'package' ? `Adicionar/remover ${time} no pacote` : `Selecionar ${time}`}
                                 >
                                   <div className="text-base flex items-center justify-center gap-1.5">
                                     {isSlotSelected && <Check className="w-4 h-4" aria-hidden="true" />}
@@ -801,7 +870,7 @@ const DateTimeStep = ({
           <Button
             onClick={onNext}
             disabled={selectedSlots.length === 0 && (!selectedDate || !selectedTime)}
-            className="w-full md:w-auto bg-[#236b47] hover:bg-[#1b5e20] text-white min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full md:w-auto bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Continuar {selectedSlots.length > 1 ? `(${selectedSlots.length} Sessões)` : ''}
           </Button>

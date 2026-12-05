@@ -66,6 +66,7 @@ const TerapiaVicioApostasPage = lazy(() => import('@/pages/TerapiaVicioApostasPa
 const TerapiaAbusoEspiritualPage = lazy(() => import('@/pages/TerapiaAbusoEspiritualPage'));
 const FaturamentoMensalPage = lazy(() => import('@/pages/FaturamentoMensalPage'));
 const GuiaEnemPage = lazy(() => import('@/pages/GuiaEnemPage'));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 
 
@@ -83,10 +84,10 @@ const queryClient = new QueryClient({
 
 // Spinner de carregamento de página (exibido pelo Suspense durante lazy load)
 const PageLoadingSpinner = () => (
-  <div className="min-h-screen flex items-center justify-center bg-gray-50">
+  <div className="min-h-screen flex items-center justify-center bg-[#f8f6f0]">
     <div className="flex flex-col items-center gap-4">
-      <div className="w-12 h-12 border-4 border-[#2d8659] border-t-transparent rounded-full animate-spin" />
-      <p className="text-gray-500 text-sm font-medium">Carregando...</p>
+      <div className="w-12 h-12 border-4 border-[#1b3c37] border-t-transparent rounded-full animate-spin" />
+      <p className="text-[#262624]/70 text-sm font-medium">Carregando...</p>
     </div>
   </div>
 );
@@ -118,8 +119,9 @@ function AppContent() {
     }
   }, [location, navigate]);
 
-  // Keep WhatsApp support accessible across the booking funnel (button sits above mobile sticky CTAs)
-  const shouldHideWhatsApp = false;
+  // Oculta botão flutuante de WhatsApp em rotas clínicas/internas onde há navegação inferior ou teleconsulta
+  const shouldHideWhatsApp = ['/sala-espera', '/profissional', '/admin', '/checkout-direct']
+    .some((prefix) => location.pathname.startsWith(prefix));
 
   return (
     <div className="min-h-screen">
@@ -177,6 +179,8 @@ function AppContent() {
               <PacientePage />
             </PageErrorBoundary>
           } />
+          <Route path="/paciente" element={<Navigate to="/area-do-paciente" replace />} />
+          <Route path="/privacidade" element={<Navigate to="/termos-e-condicoes" replace />} />
           <Route path="/sala-espera/:id" element={
             <PageErrorBoundary pageName="Sala de Espera">
               <SalaEsperaPage />
@@ -542,6 +546,11 @@ function AppContent() {
           <Route path="/teste-abuso-espiritual-violencia-eclesiastica" element={
             <PageErrorBoundary pageName="Inventário de Violência Eclesiástica e Abuso Espiritual">
               <AssessmentPage />
+            </PageErrorBoundary>
+          } />
+          <Route path="*" element={
+            <PageErrorBoundary pageName="Página não encontrada">
+              <NotFoundPage />
             </PageErrorBoundary>
           } />
 

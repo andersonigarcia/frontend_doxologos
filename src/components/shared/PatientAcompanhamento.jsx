@@ -4,7 +4,7 @@ import { BookOpen, Calendar, Clock, AlertCircle } from 'lucide-react';
 import { getPatientHomeworkTasks } from '@/services/patientService';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 
-export const PatientAcompanhamento = () => {
+export const PatientAcompanhamento = ({ compactEmpty = false }) => {
     const { user } = useAuth();
     const [tasks, setTasks] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -51,6 +51,19 @@ export const PatientAcompanhamento = () => {
     }
 
     if (tasks.length === 0) {
+        if (compactEmpty) {
+            return (
+                <div className="bg-white rounded-xl border border-emerald-100 px-5 py-3.5 shadow-xs flex items-center gap-3">
+                    <div className="w-9 h-9 bg-emerald-50 rounded-full flex items-center justify-center shrink-0">
+                        <BookOpen className="w-4 h-4 text-emerald-700" />
+                    </div>
+                    <div className="text-xs sm:text-sm text-gray-600">
+                        <strong className="text-gray-900">Meu Acompanhamento:</strong>{' '}
+                        tarefas e orientações liberadas pelo seu psicólogo entre sessões aparecerão aqui.
+                    </div>
+                </div>
+            );
+        }
         return (
             <div className="text-center py-12 bg-white rounded-xl border border-gray-100 shadow-sm">
                 <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4">

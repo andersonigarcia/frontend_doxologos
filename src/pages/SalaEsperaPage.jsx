@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { getBookingById } from '@/services/bookingService';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/use-toast';
 import { Loader2, Video, AlertCircle, CheckCircle, Clock, Shield, Calendar, ArrowLeft, Star, Heart, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { EmbeddedConsultationRoom } from '@/components/telemedicina/EmbeddedConsultationRoom';
@@ -13,6 +14,7 @@ const SalaEsperaPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { user, userRole } = useAuth();
+    const { toast } = useToast();
     
     const [booking, setBooking] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -131,7 +133,11 @@ const SalaEsperaPage = () => {
                 if (fallbackLink) {
                     window.open(fallbackLink, '_blank');
                 } else {
-                    alert("Link da reunião não encontrado. Por favor, contate o suporte.");
+                    toast({
+                        variant: 'destructive',
+                        title: 'Sala não encontrada',
+                        description: 'Link da reunião não encontrado. Por favor, contate o suporte pelo WhatsApp.'
+                    });
                 }
             }
         } catch (joinErr) {
@@ -140,7 +146,11 @@ const SalaEsperaPage = () => {
             if (fallbackLink) {
                 window.open(fallbackLink, '_blank');
             } else {
-                alert("Não foi possível acessar a sala de vídeo. Tente novamente em instantes.");
+                toast({
+                    variant: 'destructive',
+                    title: 'Não foi possível acessar a sala',
+                    description: 'Tente novamente em instantes ou fale com nossa equipe de apoio.'
+                });
             }
         } finally {
             setJoining(false);
@@ -176,7 +186,7 @@ const SalaEsperaPage = () => {
     }
     
     if (error || !booking) {
-        const backPath = userRole === 'professional' ? '/profissional' : '/paciente';
+        const backPath = userRole === 'professional' ? '/profissional' : '/area-do-paciente';
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
                 <div className="bg-white p-8 rounded-xl shadow-lg max-w-md w-full text-center">
@@ -280,12 +290,12 @@ const SalaEsperaPage = () => {
     return (
         <>
             <Helmet><title>Sala de Espera - Doxologos</title></Helmet>
-            <div className="min-h-screen bg-slate-50 py-12 px-4 flex flex-col items-center justify-center">
-                <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
-                    <div className="bg-[#2d8659] p-8 text-center text-white">
-                        <Video className="w-12 h-12 mx-auto mb-4 opacity-80" />
+            <div className="min-h-screen bg-[#f8f6f0] py-12 px-4 flex flex-col items-center justify-center">
+                <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden border border-[#e4ded5]">
+                    <div className="bg-[#1b3c37] p-8 text-center text-[#f0ebe1]">
+                        <Video className="w-12 h-12 mx-auto mb-4 opacity-85" />
                         <h1 className="text-3xl font-bold mb-2">Sala de Espera Virtual</h1>
-                        <p className="text-emerald-100">Ambiente seguro e protegido de teleconsulta Doxologos</p>
+                        <p className="text-[#c9baa3]">Ambiente seguro e protegido de teleconsulta Doxologos</p>
                     </div>
                     
                     <div className="p-8 text-center">
@@ -311,7 +321,7 @@ const SalaEsperaPage = () => {
                                     </Button>
                                 )}
                                 <Button
-                                    onClick={() => navigate(isStaffViewer ? '/profissional' : '/paciente')}
+                                    onClick={() => navigate(isStaffViewer ? '/profissional' : '/area-do-paciente')}
                                     variant="outline"
                                     className="border-gray-300"
                                 >
@@ -336,7 +346,7 @@ const SalaEsperaPage = () => {
                                 </p>
                                 <Button
                                     disabled={joining}
-                                    className="w-full h-14 text-lg bg-[#2d8659] hover:bg-[#236b47] shadow-lg hover:shadow-xl transition-all"
+                                    className="w-full h-14 text-lg bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] shadow-lg hover:shadow-xl transition-all"
                                     onClick={handleJoinConsultation}
                                 >
                                     {joining ? (
@@ -367,7 +377,7 @@ const SalaEsperaPage = () => {
                                         <li>Retorne a esta página 5 minutos antes do início</li>
                                     </ul>
                                 </div>
-                                <Button onClick={() => navigate('/paciente')} variant="outline" className="border-gray-300 text-gray-700">
+                                <Button onClick={() => navigate('/area-do-paciente')} variant="outline" className="border-gray-300 text-gray-700">
                                     <ArrowLeft className="w-4 h-4 mr-2" /> Voltar à Área do Paciente
                                 </Button>
                             </motion.div>
@@ -387,7 +397,7 @@ const SalaEsperaPage = () => {
                                 
                                 <Button 
                                     disabled={joining}
-                                    className="w-full h-14 text-lg bg-[#2d8659] hover:bg-[#236b47] shadow-lg hover:shadow-xl transition-all"
+                                    className="w-full h-14 text-lg bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] shadow-lg hover:shadow-xl transition-all"
                                     onClick={handleJoinConsultation}
                                 >
                                     {joining ? (
@@ -469,7 +479,9 @@ const SalaEsperaPage = () => {
                                                 key={star}
                                                 type="button"
                                                 onClick={() => setRating(star)}
-                                                className="p-1 transition-transform hover:scale-125 focus:outline-none"
+                                                aria-label={`Avaliar atendimento com ${star} ${star === 1 ? 'estrela' : 'estrelas'}`}
+                                                aria-pressed={star === rating}
+                                                className="p-1 transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37] rounded"
                                             >
                                                 <Star className={`w-8 h-8 ${star <= rating ? 'text-amber-400 fill-amber-400' : 'text-gray-300'}`} />
                                             </button>
@@ -487,7 +499,7 @@ const SalaEsperaPage = () => {
                                     <Button
                                         onClick={handleSendReview}
                                         disabled={submittingReview}
-                                        className="w-full bg-[#2d8659] hover:bg-[#236b47] h-11 text-sm font-semibold mb-3"
+                                        className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] h-11 text-sm font-semibold mb-3"
                                     >
                                         {submittingReview ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : "Enviar Avaliação"}
                                     </Button>
@@ -507,7 +519,7 @@ const SalaEsperaPage = () => {
                                         </p>
                                         <Button
                                             onClick={() => navigate(`/agendamento?professional=${booking.professional_id}`)}
-                                            className="w-full bg-[#2d8659] hover:bg-[#236b47] text-xs h-10 font-medium flex items-center justify-center gap-1 shadow-sm"
+                                            className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] text-xs h-10 font-medium flex items-center justify-center gap-1 shadow-sm"
                                         >
                                             <span>Agendar para {nextWeekFormatted}</span>
                                             <ArrowRight className="w-3.5 h-3.5" />
@@ -516,7 +528,7 @@ const SalaEsperaPage = () => {
 
                                     <Button
                                         variant="outline"
-                                        onClick={() => navigate('/paciente')}
+                                        onClick={() => navigate('/area-do-paciente')}
                                         className="w-full text-xs h-10 border-gray-300"
                                     >
                                         Voltar à Área do Paciente

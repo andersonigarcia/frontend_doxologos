@@ -17,6 +17,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/use-toast';
 import AssessmentGauge from './AssessmentGauge';
 import LeadCaptureSection from './LeadCaptureSection';
 import { getSeverityTheme, getAssessmentBookingLink } from '@/lib/assessmentEngine';
@@ -29,6 +30,7 @@ const AssessmentResultView = ({
   functionalImpact = null,
   onReset,
 }) => {
+  const { toast } = useToast();
   const {
     score,
     maxScore,
@@ -58,7 +60,10 @@ const AssessmentResultView = ({
       navigator.share(shareData).catch(() => {});
     } else {
       navigator.clipboard.writeText(window.location.href);
-      alert('Link copiado para a área de transferência!');
+      toast({
+        title: 'Link copiado!',
+        description: 'Você já pode compartilhar esta autoavaliação.'
+      });
     }
   };
 
@@ -79,8 +84,8 @@ const AssessmentResultView = ({
         <div className={`absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r ${theme.gradient} print:hidden`} />
 
         <div className="text-center max-w-2xl mx-auto mb-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-3 bg-gray-100 text-gray-700">
-            <Sparkles className="w-3.5 h-3.5 text-[#2d8659]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-3 bg-[#edf0ed] text-[#1b3c37]">
+            <Sparkles className="w-3.5 h-3.5 text-[#1b3c37]" />
             Dossiê de Autoavaliação & Psicoeducação
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
@@ -165,7 +170,7 @@ const AssessmentResultView = ({
               }}
             >
               <Button
-                className="w-full bg-[#2d8659] hover:bg-[#236b46] text-white py-4 sm:py-6 rounded-2xl font-bold text-base shadow-lg shadow-emerald-900/15 flex items-center justify-center gap-2 group transition-all"
+                className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] py-4 sm:py-6 rounded-2xl font-bold text-base shadow-lg shadow-[#1b3c37]/15 flex items-center justify-center gap-2 group transition-all"
               >
                 <Calendar className="w-5 h-5 group-hover:scale-110 transition-transform" />
                 <span>{range?.ctaText || 'Agendar Consulta com Especialista'}</span>

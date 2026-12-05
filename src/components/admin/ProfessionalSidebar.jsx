@@ -20,11 +20,11 @@ export function ProfessionalSidebar({
     <aside className="w-64 bg-white text-slate-800 flex flex-col flex-shrink-0 min-h-screen border-r border-slate-200/80 shadow-xs font-sans">
       <div className="p-5 border-b border-slate-200/80 bg-white flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xl shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-[#1b3c37] text-[#f0ebe1] flex items-center justify-center font-bold text-xl shadow-xs">
             D
           </div>
           <div>
-            <h2 className="font-bold text-slate-900 text-sm tracking-wide">Doxologos</h2>
+            <h2 className="font-bold text-[#1b3c37] text-sm tracking-wide">Doxologos</h2>
             <p className="text-xs text-slate-500 font-medium flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
               Painel do Psicólogo
@@ -44,8 +44,8 @@ export function ProfessionalSidebar({
               onClick={() => setActiveTab(tab.id)}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                 isActive
-                  ? 'bg-slate-900 text-white shadow-xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'bg-[#1b3c37] text-[#f0ebe1] shadow-xs font-semibold'
+                  : 'text-slate-600 hover:text-[#1b3c37] hover:bg-[#edf0ed]/70'
               }`}
             >
               <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />

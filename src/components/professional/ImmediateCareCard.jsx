@@ -133,7 +133,7 @@ export function ImmediateCareCard({
             {/* Patient Info Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                 <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">
+                    <div className="w-12 h-12 rounded-2xl bg-[#1b3c37] text-[#f0ebe1] flex items-center justify-center font-bold text-lg shrink-0 shadow-xs">
                         {patientName.charAt(0).toUpperCase()}
                     </div>
                     <div>
@@ -191,9 +191,9 @@ export function ImmediateCareCard({
                     onClick={() => {
                         if (!isTimerRunning && timerSeconds === 0) setIsTimerRunning(true);
                     }}
-                    className="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-xs transition-all duration-150 active:scale-[0.98] min-h-[48px]"
+                    className="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] font-bold text-sm shadow-xs transition-all duration-150 active:scale-[0.98] min-h-[48px]"
                 >
-                    <Video className="w-5 h-5 text-emerald-400 shrink-0" />
+                    <Video className="w-5 h-5 text-[#c9baa3] shrink-0" />
                     <span>Iniciar Consulta Agora</span>
                 </a>
 

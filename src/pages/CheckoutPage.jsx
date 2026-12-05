@@ -55,6 +55,7 @@ const CheckoutPage = () => {
     const [payerEmail, setPayerEmail] = useState(''); // E-mail editável pelo usuário no checkout
     const [payerEmailError, setPayerEmailError] = useState(''); // Mensagem de erro do campo e-mail
     const [acceptedTcle, setAcceptedTcle] = useState(false); // Aceite do TCLE Telepsicologia / CFP Resolução 11/2018
+    const [tcleWarning, setTcleWarning] = useState(false);
     const checkoutTrackedRef = useRef(false);
     const pixDisplayRef = useRef(null);
     const tcleCardRef = useRef(null);
@@ -64,6 +65,23 @@ const CheckoutPage = () => {
             pixDisplayRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
     }, [pixPayment]);
+
+    const promptTcleConsent = () => {
+        setTcleWarning(true);
+        const tcleCard = document.getElementById('checkout-tcle-card');
+        if (tcleCard) {
+            tcleCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        const tcleCheckbox = document.getElementById('tcle-checkbox');
+        if (tcleCheckbox) {
+            tcleCheckbox.focus({ preventScroll: true });
+        }
+        toast({
+            variant: 'destructive',
+            title: 'Aceite do TCLE obrigatório',
+            description: 'Confirme a leitura dos Termos de Cuidado e Sigilo Profissional acima antes de prosseguir com o pagamento.'
+        });
+    };
 
     // Helper de validação de e-mail (RFC básico + domínio com pelo menos 2 chars)
     const isValidEmail = (email) => {
@@ -249,7 +267,7 @@ const CheckoutPage = () => {
 
                 if (data.status === 'paid' || data.status === 'completed') {
                     logger.info('CheckoutPage.fetchPackage:already-paid', buildLogContext({ packageId, status: data.status }));
-                    navigate('/paciente');
+                    navigate('/area-do-paciente');
                     return;
                 }
 
@@ -851,6 +869,10 @@ const CheckoutPage = () => {
     };
 
     const navigateToDirectCard = () => {
+        if (!acceptedTcle) {
+            promptTcleConsent();
+            return;
+        }
         const walletUsed = usingCredit && type !== 'evento'
             ? Math.min(bookingTotal, availableCreditAmount)
             : 0;
@@ -873,7 +895,7 @@ const CheckoutPage = () => {
         return (
             <div className="min-h-screen bg-gray-50 flex items-center justify-center">
                 <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#2d8659] mx-auto mb-4"></div>
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1b3c37] mx-auto mb-4"></div>
                     <p className="text-gray-600">Carregando...</p>
                 </div>
             </div>
@@ -1012,7 +1034,11 @@ const CheckoutPage = () => {
                             <div ref={tcleCardRef}>
                                 <CheckoutTcleCard
                                     acceptedTcle={acceptedTcle}
-                                    setAcceptedTcle={setAcceptedTcle}
+                                    setAcceptedTcle={(checked) => {
+                                        setAcceptedTcle(checked);
+                                        if (checked) setTcleWarning(false);
+                                    }}
+                                    highlightWarning={tcleWarning}
                                 />
                             </div>
                         )}
@@ -1023,7 +1049,7 @@ const CheckoutPage = () => {
                                 onClick={handlePayment}
                                 disabled={processing || !acceptedTcle}
                                 size="lg"
-                                className="w-full bg-[#2d8659] hover:bg-[#236b47]"
+                                className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1]"
                             >
                                 {processing ? (
                                     <>
@@ -1042,10 +1068,10 @@ const CheckoutPage = () => {
                                             onClick={navigateToDirectCard}
                                             size="lg"
                                             disabled={processing || !acceptedTcle}
-                                            className="w-full bg-[#2d8659] hover:bg-[#236b47]"
+                                            className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1]"
                                         >
                                             <CreditCard className="w-5 h-5 mr-2" />
-                                            Pagar com Cartão de Crédito
+                                            {selectedMethod === 'debit_card' ? 'Pagar com Cartão de Débito' : 'Pagar com Cartão de Crédito'}
                                         </Button>
 
                                         <div className="text-center">
@@ -1077,7 +1103,7 @@ const CheckoutPage = () => {
                                         disabled={processing || !acceptedTcle}
                                         size="lg"
                                         aria-label={selectedMethod === 'pix' ? 'Gerar código PIX para pagamento imediato' : 'Continuar para pagamento'}
-                                        className="w-full bg-[#2d8659] hover:bg-[#236b47] min-h-[48px] font-bold text-base shadow-lg shadow-[#2d8659]/20"
+                                        className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] min-h-[48px] font-bold text-base shadow-lg shadow-[#1b3c37]/20"
                                     >
                                         {processing ? (
                                             <>
@@ -1093,6 +1119,11 @@ const CheckoutPage = () => {
                                             'Continuar para Pagamento'
                                         )}
                                     </Button>
+                                )}
+                                {!acceptedTcle && (
+                                    <p className="mt-2 text-xs text-amber-800 text-center font-medium" role="status">
+                                        Marque a caixa de consentimento (TCLE) acima para liberar o pagamento.
+                                    </p>
                                 )}
                             </>
                         ))}
@@ -1126,24 +1157,14 @@ const CheckoutPage = () => {
                     processing={processing}
                     onPay={() => {
                         if (!acceptedTcle) {
-                            tcleCardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-                            document.getElementById('tcle-checkbox')?.focus?.();
-                            toast({
-                                title: 'Confirme os termos antes de continuar',
-                                description: 'Marque a caixa de sigilo ético e termos de cuidado acima para gerar seu pagamento.'
-                            });
+                            promptTcleConsent();
                             return;
                         }
                         handlePayment();
                     }}
                     onPayDirectCard={() => {
                         if (!acceptedTcle) {
-                            tcleCardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-                            document.getElementById('tcle-checkbox')?.focus?.();
-                            toast({
-                                title: 'Confirme os termos antes de continuar',
-                                description: 'Marque a caixa de sigilo ético e termos de cuidado acima para prosseguir com o cartão.'
-                            });
+                            promptTcleConsent();
                             return;
                         }
                         navigateToDirectCard();

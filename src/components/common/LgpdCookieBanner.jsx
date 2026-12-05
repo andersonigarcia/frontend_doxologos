@@ -61,32 +61,32 @@ const LgpdCookieBanner = () => {
     <div
       role="region"
       aria-label="Gestão de Consentimento de Cookies LGPD"
-      className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6 bg-slate-900/95 backdrop-blur-md text-white border-t border-slate-800 shadow-2xl transition-all duration-300 animate-in slide-in-from-bottom"
+      className="fixed bottom-0 left-0 right-0 z-[60] p-4 md:p-6 bg-[#1b3c37]/95 backdrop-blur-md text-[#f0ebe1] border-t border-[#132d29] shadow-2xl transition-all duration-300 animate-in slide-in-from-bottom"
     >
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         {/* Ícone e Texto Informativo */}
         <div className="flex items-start space-x-3 max-w-3xl">
-          <div className="p-2 bg-indigo-600/20 text-indigo-400 rounded-lg shrink-0 mt-1 md:mt-0">
+          <div className="p-2 bg-[#244c46] text-[#c9baa3] rounded-lg shrink-0 mt-1 md:mt-0 border border-[#9bab9b]/20">
             <Cookie className="w-6 h-6" aria-hidden="true" />
           </div>
-          <div className="text-sm text-slate-300">
+          <div className="text-sm text-[#f0ebe1]/85">
             <p className="font-semibold text-white text-base mb-1 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <ShieldCheck className="w-4 h-4 text-[#c9baa3]" />
               Sua Privacidade & Proteção de Dados (LGPD)
             </p>
             <p>
               Utilizamos cookies essenciais para garantir o funcionamento seguro do agendamento de consultas e telepsicologia. 
               Também usamos cookies de analytics para aprimorar sua experiência. Saiba mais em nossa{' '}
-              <Link to="/privacidade" className="text-indigo-400 underline hover:text-indigo-300 transition-colors">
-                Política de Privacidade
+              <Link to="/termos-e-condicoes" className="text-[#c9baa3] underline hover:text-white transition-colors font-medium">
+                Termos e Política de Privacidade
               </Link>.
             </p>
 
             {/* Painel de Preferências Detalhadas */}
             {showDetails && (
-              <div className="mt-4 pt-4 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="mt-4 pt-4 border-t border-[#9bab9b]/20 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <label className="flex items-center space-x-2 cursor-not-allowed opacity-80">
-                  <input type="checkbox" checked disabled className="rounded text-indigo-600" />
+                  <input type="checkbox" checked disabled className="rounded text-[#c9baa3]" />
                   <span>Essenciais (Obrigatório)</span>
                 </label>
                 <label className="flex items-center space-x-2 cursor-pointer">
@@ -94,7 +94,7 @@ const LgpdCookieBanner = () => {
                     type="checkbox"
                     checked={preferences.analytics}
                     onChange={(e) => setPreferences((p) => ({ ...p, analytics: e.target.checked }))}
-                    className="rounded text-indigo-600 focus:ring-indigo-500"
+                    className="rounded text-[#c9baa3] focus:ring-[#c9baa3]"
                   />
                   <span>Desempenho & Analytics</span>
                 </label>
@@ -103,7 +103,7 @@ const LgpdCookieBanner = () => {
                     type="checkbox"
                     checked={preferences.marketing}
                     onChange={(e) => setPreferences((p) => ({ ...p, marketing: e.target.checked }))}
-                    className="rounded text-indigo-600 focus:ring-indigo-500"
+                    className="rounded text-[#c9baa3] focus:ring-[#c9baa3]"
                   />
                   <span>Comunicação & Lembretes</span>
                 </label>
@@ -118,7 +118,7 @@ const LgpdCookieBanner = () => {
             variant="ghost"
             size="sm"
             onClick={() => setShowDetails(!showDetails)}
-            className="text-slate-300 hover:text-white hover:bg-slate-800 text-xs"
+            className="text-[#f0ebe1]/80 hover:text-white hover:bg-[#132d29] text-xs"
           >
             <Settings className="w-3.5 h-3.5 mr-1" />
             {showDetails ? 'Ocultar Opções' : 'Personalizar'}
@@ -128,7 +128,7 @@ const LgpdCookieBanner = () => {
             <Button
               size="sm"
               onClick={handleSavePreferences}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs"
+              className="bg-[#c9baa3] hover:bg-[#b8a78e] text-[#1b3c37] font-semibold text-xs"
             >
               Salvar Preferências
             </Button>
@@ -138,14 +138,14 @@ const LgpdCookieBanner = () => {
                 variant="outline"
                 size="sm"
                 onClick={handleAcceptEssential}
-                className="border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white text-xs"
+                className="border-[#9bab9b]/40 bg-transparent text-[#f0ebe1] hover:bg-[#132d29] hover:text-white text-xs"
               >
                 Apenas Essenciais
               </Button>
               <Button
                 size="sm"
                 onClick={handleAcceptAll}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs"
+                className="bg-[#c9baa3] hover:bg-[#b8a78e] text-[#1b3c37] font-semibold text-xs"
               >
                 <Check className="w-3.5 h-3.5 mr-1" />
                 Aceitar Todos

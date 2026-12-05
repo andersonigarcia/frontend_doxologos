@@ -470,7 +470,7 @@ const CheckoutPendingPage = () => {
                                     )}
                                 </Button>
                             )}
-                            <Link to={user ? "/paciente" : "/"} className="flex-1">
+                            <Link to={user ? "/area-do-paciente" : "/"} className="flex-1">
                                 <Button variant="outline" className="w-full">
                                     {user ? (
                                         <>

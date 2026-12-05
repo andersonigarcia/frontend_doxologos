@@ -92,28 +92,22 @@ const AnxietyGuideModal = ({ enabled = true }) => {
       return;
     }
 
-    const timer = setTimeout(() => {
-      if (!hasSeen) {
-        setIsOpen(true);
-        trackEvent('lead_quiz_view', { magnet: 'quiz_5_questions' });
-      }
-    }, 15000);
-
     const handleScroll = () => {
       if (!hasSeen && !isOpen) {
-        const scrollPercent = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
-        if (scrollPercent > 0.5) {
+        const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (scrollableHeight <= 0) return;
+        const scrollPercent = window.scrollY / scrollableHeight;
+        if (scrollPercent > 0.78) {
           setIsOpen(true);
-          trackEvent('lead_quiz_view', { magnet: 'quiz_5_questions', trigger: 'scroll' });
+          trackEvent('lead_quiz_view', { magnet: 'quiz_5_questions', trigger: 'scroll_deep' });
           window.removeEventListener('scroll', handleScroll);
         }
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
-      clearTimeout(timer);
       window.removeEventListener('scroll', handleScroll);
     };
   }, [hasSeen, isOpen, trackEvent, enabled]);

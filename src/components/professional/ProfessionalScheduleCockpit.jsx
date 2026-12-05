@@ -117,8 +117,8 @@ export function ProfessionalScheduleCockpit({
             {/* Top Bar: Título do Cockpit & Botão Sincronizar Calendário */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold shrink-0 shadow-xs">
-                        <CalendarIcon className="w-5 h-5 text-emerald-400" />
+                    <div className="w-10 h-10 rounded-xl bg-[#1b3c37] text-[#f0ebe1] flex items-center justify-center font-bold shrink-0 shadow-xs">
+                        <CalendarIcon className="w-5 h-5 text-[#c9baa3]" />
                     </div>
                     <div>
                         <h3 className="font-extrabold text-slate-900 text-lg sm:text-xl tracking-tight flex items-center gap-2">
@@ -137,7 +137,7 @@ export function ProfessionalScheduleCockpit({
                     <Button
                         onClick={onOpenCalendarSync}
                         variant="outline"
-                        className="w-full sm:w-auto h-10 px-4 rounded-xl border-slate-200 text-slate-800 hover:bg-slate-900 hover:text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
+                        className="w-full sm:w-auto h-10 px-4 rounded-xl border-[#1b3c37]/25 text-[#1b3c37] hover:bg-[#1b3c37] hover:text-[#f0ebe1] font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
                     >
                         <CalendarCheck className="w-4 h-4 text-emerald-600" />
                         Sincronizar com Meu Celular (.ICS)
@@ -162,8 +162,8 @@ export function ProfessionalScheduleCockpit({
                         onClick={() => setSelectedDate(todayStr)}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
                             selectedDate === todayStr 
-                                ? 'bg-slate-900 text-white shadow-xs font-bold' 
-                                : 'text-slate-600 hover:text-slate-900'
+                                ? 'bg-[#1b3c37] text-[#f0ebe1] shadow-xs font-bold' 
+                                : 'text-slate-600 hover:text-[#1b3c37]'
                         }`}
                     >
                         <span>Hoje</span>
@@ -179,8 +179,8 @@ export function ProfessionalScheduleCockpit({
                         onClick={() => setSelectedDate(tomorrowStr)}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
                             selectedDate === tomorrowStr 
-                                ? 'bg-slate-900 text-white shadow-xs font-bold' 
-                                : 'text-slate-600 hover:text-slate-900'
+                                ? 'bg-[#1b3c37] text-[#f0ebe1] shadow-xs font-bold' 
+                                : 'text-slate-600 hover:text-[#1b3c37]'
                         }`}
                     >
                         <span>Amanhã</span>
@@ -274,8 +274,8 @@ export function ProfessionalScheduleCockpit({
                                 {/* Info do Horário e Paciente */}
                                 <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
                                     {/* Pill de Horário */}
-                                    <div className="flex flex-col items-center justify-center w-14 sm:w-16 h-14 rounded-xl bg-slate-900 text-white font-extrabold text-sm sm:text-base tabular-nums shrink-0 shadow-xs">
-                                        <Clock className="w-3.5 h-3.5 text-emerald-400 mb-0.5" />
+                                    <div className="flex flex-col items-center justify-center w-14 sm:w-16 h-14 rounded-xl bg-[#1b3c37] text-[#f0ebe1] font-extrabold text-sm sm:text-base tabular-nums shrink-0 shadow-xs">
+                                        <Clock className="w-3.5 h-3.5 text-[#c9baa3] mb-0.5" />
                                         <span>{bookingTime}</span>
                                     </div>
 
@@ -327,9 +327,9 @@ export function ProfessionalScheduleCockpit({
                                             href={meetingUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition-colors h-10 min-h-[40px]"
+                                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] font-bold text-xs shadow-xs transition-colors h-10 min-h-[40px]"
                                         >
-                                            <Video className="w-4 h-4 text-emerald-400 shrink-0" />
+                                            <Video className="w-4 h-4 text-[#c9baa3] shrink-0" />
                                             <span>Entrar</span>
                                         </a>
 

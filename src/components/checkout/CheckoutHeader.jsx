@@ -13,7 +13,7 @@ const CheckoutHeader = ({ onBack }) => {
                 </Link>
                 <Button
                     variant="outline"
-                    className="border-[#2d8659] text-[#2d8659]"
+                    className="border-[#1b3c37]/40 text-[#1b3c37] hover:bg-[#1b3c37] hover:text-[#f0ebe1]"
                     onClick={onBack}
                 >
                     <ArrowLeft className="w-4 h-4 mr-2" />

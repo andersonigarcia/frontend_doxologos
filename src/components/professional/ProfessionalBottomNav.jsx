@@ -32,17 +32,17 @@ export function ProfessionalBottomNav({ activeTab, setActiveTab }) {
                             }}
                             className={`flex flex-col items-center justify-center py-1.5 px-1 min-h-[48px] rounded-xl transition-all duration-200 active:scale-95 ${
                                 isActive
-                                    ? 'text-slate-900 font-bold'
-                                    : 'text-slate-400 hover:text-slate-600 font-medium'
+                                    ? 'text-[#1b3c37] font-bold'
+                                    : 'text-slate-400 hover:text-[#1b3c37] font-medium'
                             }`}
                         >
                             <div className="relative">
-                                <Icon className={`w-5 h-5 transition-transform duration-200 ${isActive ? 'scale-110 text-slate-900 stroke-[2.2]' : 'text-slate-400 stroke-[1.8]'}`} />
+                                <Icon className={`w-5 h-5 transition-transform duration-200 ${isActive ? 'scale-110 text-[#1b3c37] stroke-[2.2]' : 'text-slate-400 stroke-[1.8]'}`} />
                                 {isActive && (
-                                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-slate-900 rounded-full" />
+                                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#1b3c37] rounded-full" />
                                 )}
                             </div>
-                            <span className={`text-[10px] mt-1 tracking-tight truncate max-w-[56px] ${isActive ? 'text-slate-900 font-bold' : 'text-slate-500'}`}>
+                            <span className={`text-[10px] mt-1 tracking-tight truncate max-w-[56px] ${isActive ? 'text-[#1b3c37] font-bold' : 'text-slate-500'}`}>
                                 {item.label}
                             </span>
                         </button>

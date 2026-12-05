@@ -17,7 +17,6 @@ import { QRCodeSVG } from 'qrcode.react';
 import UserBadge from '@/components/UserBadge';
 // Novos imports - Fase 4
 import { NotificationCenter } from '@/components/NotificationCenter';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import DoxologosLogo from '@/components/brand/DoxologosLogo';
 import { SessionValidator } from '@/components/auth/SessionValidator';
 import { ProtectedAction } from '@/components/auth/ProtectedAction';
@@ -66,9 +65,6 @@ const PacientePage = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(5);
 
-    // Estado para controlar visibilidade dos detalhes do Zoom
-    const [expandedZoom, setExpandedZoom] = useState({});
-
     // Estados de ordenação
     const [sortField, setSortField] = useState('default'); // 'default', 'date', 'status'
     const [sortOrder, setSortOrder] = useState('asc'); // 'asc' ou 'desc'
@@ -82,6 +78,15 @@ const PacientePage = () => {
     const [creditSummary, setCreditSummary] = useState({ balance: null, credits: [] });
     const [creditLoading, setCreditLoading] = useState(false);
     const [creditError, setCreditError] = useState(null);
+
+    const formatDateSafe = useCallback((dateString, options = { day: '2-digit', month: 'long', year: 'numeric' }) => {
+        if (!dateString) return '';
+        const str = String(dateString);
+        if (str.includes('T')) {
+            return new Date(str).toLocaleDateString('pt-BR', { timeZone: 'UTC', ...options });
+        }
+        return new Date(`${str}T00:00:00`).toLocaleDateString('pt-BR', options);
+    }, []);
 
     const formatCurrency = useCallback((value, currency = 'BRL') => {
         const numericValue = Number(value || 0);
@@ -215,14 +220,6 @@ const PacientePage = () => {
 
     const goToPage = (page) => {
         setCurrentPage(Math.max(1, Math.min(page, totalPages)));
-    };
-
-    // Função para alternar visibilidade dos detalhes do Zoom
-    const toggleZoomDetails = (bookingId) => {
-        setExpandedZoom(prev => ({
-            ...prev,
-            [bookingId]: !prev[bookingId]
-        }));
     };
 
     useEffect(() => {
@@ -634,7 +631,7 @@ const PacientePage = () => {
 
             toast({
                 title: '✅ Reagendamento confirmado!',
-                description: `Seu horário foi alterado para ${new Date(selectedNewSlot.date).toLocaleDateString('pt-BR')} às ${newBookingTime}.`
+                description: `Seu horário foi alterado para ${formatDateSafe(selectedNewSlot.date, { day: '2-digit', month: '2-digit', year: 'numeric' })} às ${newBookingTime}.`
             });
 
             setReschedulingBooking(null);
@@ -736,11 +733,15 @@ const PacientePage = () => {
                             <DoxologosLogo className="h-9 w-auto" />
                         </Link>
                         <div className="flex items-center gap-4 flex-wrap justify-end">
-                            <ThemeToggle />
                             {/* NotificationCenter desabilitado - requer Supabase Realtime */}
                             {/* <NotificationCenter /> */}
+                            <Link to="/agendamento">
+                                <Button className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1]">
+                                    <Calendar className="w-4 h-4 mr-2" /> Agendar Consulta
+                                </Button>
+                            </Link>
                             <Link to="/minhas-inscricoes">
-                                <Button variant="outline" className="border-[#2d8659] text-[#2d8659]">
+                                <Button variant="outline" className="border-[#1b3c37]/40 text-[#1b3c37] hover:bg-[#edf0ed]">
                                     <Calendar className="w-4 h-4 mr-2" /> Meus Eventos
                                 </Button>
                             </Link>
@@ -801,6 +802,15 @@ const PacientePage = () => {
                                 compact={true}
                             />
                             <div className="border-t border-gray-200 mt-3 pt-3 space-y-2 px-3">
+                                <Link
+                                    to="/agendamento"
+                                    className="block"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                >
+                                    <Button className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1]">
+                                        <Calendar className="w-4 h-4 mr-2" /> Agendar Consulta
+                                    </Button>
+                                </Link>
                                 <Button
                                     variant="outline"
                                     size="sm"
@@ -862,8 +872,7 @@ const PacientePage = () => {
                                     .filter(b => new Date(`${b.booking_date}T${b.booking_time}`) > new Date())
                                     .sort((a, b) => new Date(`${a.booking_date}T${a.booking_time}`) - new Date(`${b.booking_date}T${b.booking_time}`))[0];
                                 if (!upcoming) return 'Nenhuma';
-                                const date = new Date(upcoming.booking_date);
-                                return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+                                return formatDateSafe(upcoming.booking_date, { day: '2-digit', month: 'short' });
                             })()}
                             icon={<Clock className="h-5 w-5" />}
                             description="Agendamento confirmado"
@@ -876,20 +885,25 @@ const PacientePage = () => {
                         />
                     </div>
 
+                    {/* Acompanhamento Terapêutico entre sessões (destaque acima da dobra quando ativo) */}
+                    <div className="mb-8">
+                        <PatientAcompanhamento compactEmpty={true} />
+                    </div>
+
                     {/* Banner de Upsell de Pacote */}
                     <div className="mb-8">
-                        <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl p-6 shadow-md text-white flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div className="bg-gradient-to-r from-[#1b3c37] to-[#244c46] rounded-2xl p-6 shadow-md text-[#f0ebe1] flex flex-col md:flex-row items-center justify-between gap-6">
                             <div>
-                                <h3 className="text-xl font-bold mb-2 flex items-center gap-2">
-                                    <Star className="w-5 h-5 text-yellow-300" fill="currentColor" />
+                                <h3 className="text-xl font-bold mb-2 flex items-center gap-2 text-white">
+                                    <Star className="w-5 h-5 text-[#c9baa3]" fill="currentColor" />
                                     Mantenha a constância do seu processo
                                 </h3>
-                                <p className="text-emerald-50">
+                                <p className="text-[#f0ebe1]/90">
                                     A terapia traz resultados mais profundos quando contínua. Com o acompanhamento mensal de 4 sessões, você assegura seu horário regular com mais tranquilidade e praticidade.
                                 </p>
                             </div>
                             <Link to="/agendamento?pacote=4">
-                                <Button className="bg-white text-emerald-600 hover:bg-emerald-50 font-semibold whitespace-nowrap">
+                                <Button className="bg-[#c9baa3] text-[#1b3c37] hover:bg-[#f0ebe1] font-semibold whitespace-nowrap">
                                     Conhecer o Acompanhamento Mensal
                                 </Button>
                             </Link>
@@ -965,6 +979,14 @@ const PacientePage = () => {
                                 <Calendar className="w-6 h-6 mr-2 text-[#2d8659]" />
                                 Meus Agendamentos ({bookings.length})
                             </h2>
+                            {bookings.length > 0 && (
+                                <Link to="/agendamento" className="sm:order-last">
+                                    <Button size="sm" className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] rounded-full">
+                                        <Calendar className="w-4 h-4 mr-1.5" />
+                                        Nova Consulta
+                                    </Button>
+                                </Link>
+                            )}
                             {bookings.length > 0 && (
                                 <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-start sm:items-center w-full sm:w-auto">
                                     <div className="flex overflow-x-auto pb-2 sm:pb-0 gap-2 w-full sm:w-auto hide-scrollbar">
@@ -1044,8 +1066,8 @@ const PacientePage = () => {
                                         <div key={booking.id} className="bg-white border border-gray-200 rounded-2xl p-5 md:p-6 transition-all hover:shadow-lg mb-4">
                                             <div className="flex flex-col sm:flex-row justify-between sm:items-start mb-4">
                                                 <div>
-                                                    <h3 className="font-bold text-lg text-gray-900">{booking.service.name}</h3>
-                                                    <p className="text-sm text-gray-500 font-medium mt-0.5">com {booking.professional.name}</p>
+                                                    <h3 className="font-bold text-lg text-gray-900">{booking.service?.name || 'Consulta Psicológica'}</h3>
+                                                    <p className="text-sm text-gray-500 font-medium mt-0.5">com {booking.professional?.name || 'Profissional Doxologos'}</p>
                                                 </div>
                                                 <span className={`mt-3 sm:mt-0 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase border ${
                                                     booking.status === 'confirmed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
@@ -1082,7 +1104,7 @@ const PacientePage = () => {
                                                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
                                                         <Link
                                                             to={`/sala-espera/${booking.id}`}
-                                                            className="inline-flex items-center justify-center w-full md:w-auto px-5 py-2.5 bg-[#2d8659] text-white rounded-full hover:bg-[#236b47] transition-colors font-medium text-sm shadow-sm"
+                                                            className="inline-flex items-center justify-center w-full md:w-auto px-5 py-2.5 bg-[#1b3c37] text-[#f0ebe1] rounded-full hover:bg-[#132d29] transition-colors font-medium text-sm shadow-sm"
                                                         >
                                                             <Video className="w-4 h-4 mr-2" />
                                                             Acessar Sala Virtual
@@ -1234,7 +1256,16 @@ const PacientePage = () => {
                                                                     <label className="font-medium">Sua nota</label>
                                                                     <div className="flex gap-1 mt-2">
                                                                         {[...Array(5)].map((_, i) => (
-                                                                            <Star key={i} onClick={() => setReviewData({ ...reviewData, rating: i + 1 })} className={`w-8 h-8 cursor-pointer ${i < reviewData.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} />
+                                                                            <button
+                                                                                key={i}
+                                                                                type="button"
+                                                                                onClick={() => setReviewData({ ...reviewData, rating: i + 1 })}
+                                                                                aria-label={`Avaliar atendimento com ${i + 1} ${i === 0 ? 'estrela' : 'estrelas'}`}
+                                                                                aria-pressed={reviewData.rating === i + 1}
+                                                                                className="p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3c37]"
+                                                                            >
+                                                                                <Star className={`w-8 h-8 ${i < reviewData.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} />
+                                                                            </button>
                                                                         ))}
                                                                     </div>
                                                                 </div>
@@ -1250,7 +1281,7 @@ const PacientePage = () => {
                                                         </DialogContent>
                                                     </Dialog>
                                                 )}
-                                                {booking.status !== 'cancelled_by_patient' && new Date(booking.booking_date) > new Date() && (
+                                                {booking.status !== 'cancelled_by_patient' && new Date(`${booking.booking_date}T${booking.booking_time || '00:00:00'}`) > new Date() && (
                                                     (() => {
                                                         const { isEligibleForCredit } = evaluatePatientCancellationEligibility(booking.booking_date, booking.booking_time);
                                                         const bookingAmount = Number(booking.payment?.[0]?.amount || booking.valor_consulta || 150);
@@ -1289,7 +1320,7 @@ const PacientePage = () => {
                                                                 <div className="bg-gray-50 p-4 rounded-lg">
                                                                     <h4 className="font-semibold mb-2">Agendamento Atual:</h4>
                                                                     <p className="text-sm text-gray-600">
-                                                                        <strong>Data:</strong> {new Date(booking.booking_date).toLocaleDateString('pt-BR')} às {booking.booking_time.slice(0, 5)}
+                                                                        <strong>Data:</strong> {formatDateSafe(booking.booking_date, { day: '2-digit', month: '2-digit', year: 'numeric' })} às {booking.booking_time?.slice(0, 5)}
                                                                     </p>
                                                                     <p className="text-sm text-gray-600">
                                                                         <strong>Profissional:</strong> {booking.professional?.name}
@@ -1442,11 +1473,6 @@ const PacientePage = () => {
                                 )}
                             </div>
                         )}
-                    </div>
-
-                    {/* Meu Acompanhamento */}
-                    <div className="mt-8 bg-white rounded-xl shadow-lg p-6">
-                        <PatientAcompanhamento />
                     </div>
 
                     {/* Seção Meus Materiais do Livro */}
