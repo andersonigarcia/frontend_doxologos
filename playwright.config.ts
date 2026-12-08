@@ -29,10 +29,12 @@ export default defineConfig({
       use: { ...devices['Desktop Safari'] }
     }
   ],
-  webServer: {
-    command: 'npm run preview',
-    url: 'https://localhost:3000',
-    ignoreHTTPSErrors: true,
-    reuseExistingServer: !process.env.CI
-  }
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: 'npm run preview',
+        url: 'https://localhost:3000',
+        ignoreHTTPSErrors: true,
+        reuseExistingServer: !process.env.CI
+      }
 });

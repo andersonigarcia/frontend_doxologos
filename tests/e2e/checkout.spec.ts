@@ -15,7 +15,7 @@ test.describe('Checkout & Consentimento TCLE/CFP', () => {
     await expect(tcleCheckbox).not.toBeChecked();
 
     // O botão de continuar pagamento deve estar desabilitado enquanto TCLE não for marcado
-    const paymentButton = page.getByRole('button', { name: /Continuar para Pagamento|Pagar via Mercado Pago|Confirmar/i }).first();
+    const paymentButton = page.getByRole('button', { name: /Gerar código PIX para pagamento imediato|Gerar QR Code PIX|Continuar para Pagamento|Pagar via Mercado Pago|Confirmar/i }).first();
     await expect(paymentButton).toBeDisabled();
 
     // Marca a caixa de consentimento do TCLE / CFP
@@ -38,7 +38,7 @@ test.describe('Checkout & Consentimento TCLE/CFP', () => {
     await tcleCheckbox.check();
 
     // Verifica se o botão de Formulário Direto de Cartão está habilitado
-    const directCardButton = page.getByRole('button', { name: /Pagar com Cartão \(Formulário Direto\)/i });
+    const directCardButton = page.getByRole('button', { name: /Pagar com Cartão de Crédito|Pagar com Cartão \(Formulário Direto\)/i });
     await expect(directCardButton).toBeVisible();
     await expect(directCardButton).toBeEnabled();
   });

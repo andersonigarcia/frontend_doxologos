@@ -1,15 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '@/lib/customSupabaseClient';
 import { ArrowLeft, Calendar, User, Share2 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import HomeHeader from '@/components/home/HomeHeader';
 import SiteFooter from '@/components/common/SiteFooter';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Usa instância canônica única do Supabase para evitar múltiplos GoTrueClient no browser
 
 const ArticlePage = () => {
   const { slug } = useParams();
@@ -148,7 +146,7 @@ const ArticlePage = () => {
         onToggleMenu={() => setMobileMenuOpen((prev) => !prev)}
       />
 
-      <main className="flex-grow pt-24 pb-16">
+      <main className="flex-grow pt-32 sm:pt-36 pb-16">
         <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <Link to="/artigos" className="inline-flex items-center text-sm font-medium text-primary hover:text-primary-hover mb-8 transition-colors">

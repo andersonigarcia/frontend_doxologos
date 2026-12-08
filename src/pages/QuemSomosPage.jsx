@@ -50,7 +50,7 @@ const QuemSomosPage = () => {
                 Quem <span className="gradient-text">Somos</span>
               </h1>
               <p className="text-xl text-[#262624]/85 leading-relaxed">
-                Um Instituto dedicado ao cuidado integral da saúde mental, unindo **conhecimento, cuidado e transcendência** em perfeita sintonia.
+                Um Instituto dedicado ao cuidado integral da saúde mental, unindo <strong className="font-semibold text-[#1b3c37]">conhecimento, cuidado e transcendência</strong> em perfeita sintonia.
               </p>
             </motion.div>
           </div>
@@ -67,13 +67,13 @@ const QuemSomosPage = () => {
               >
                 <h2 className="font-serif text-4xl font-bold mb-6 text-[#1b3c37]">Nossa Identidade & Essência</h2>
                 <p className="text-[#262624]/90 mb-4 leading-relaxed">
-                  O logotipo da **DOXOLOGOS — Instituto de Cuidado Integral** representa a união harmônica entre conhecimento científico, sensibilidade humana e fé.
+                  O logotipo da <strong className="font-semibold text-[#1b3c37]">DOXOLOGOS — Instituto de Cuidado Integral</strong> representa a união harmônica entre conhecimento científico, sensibilidade humana e fé.
                 </p>
                 <p className="text-[#262624]/90 mb-4 leading-relaxed">
-                  O símbolo em formato de **escudo** transmite segurança, confiança e proteção. Em seu centro, **três formas interligadas** representam a integralidade da pessoa humana (mente, corpo e espírito), reforçando a visão de que cada dimensão deve ser compreendida de forma conectada.
+                  O símbolo em formato de <strong className="font-semibold text-[#1b3c37]">escudo</strong> transmite segurança, confiança e proteção. Em seu centro, <strong className="font-semibold text-[#1b3c37]">três formas interligadas</strong> representam a integralidade da pessoa humana (mente, corpo e espírito), reforçando a visão de que cada dimensão deve ser compreendida de forma conectada.
                 </p>
                 <p className="text-[#262624]/90 leading-relaxed">
-                  Na base, o **livro aberto** simboliza o fundamento, estudo e rigor científico, conectando o saber acadêmico à sabedoria ética que norteia nossos atendimentos.
+                  Na base, o <strong className="font-semibold text-[#1b3c37]">livro aberto</strong> simboliza o fundamento, estudo e rigor científico, conectando o saber acadêmico à sabedoria ética que norteia nossos atendimentos.
                 </p>
               </motion.div>
 
@@ -165,7 +165,7 @@ const QuemSomosPage = () => {
                 Compromisso com a Autoridade & Rigor Ético
               </h2>
               <p className="text-lg text-[#f0ebe1]/90 max-w-2xl leading-relaxed">
-                Desenvolvido como uma assinatura de autoridade conectada ao universo visual da DOXOLOGOS, o selo **Aender Borba** reforça o vínculo institucional, a seriedade técnica e a dedicação ao cuidado de cada vida.
+                Desenvolvido como uma assinatura de autoridade conectada ao universo visual da DOXOLOGOS, o selo <strong className="font-semibold text-white">Aender Borba</strong> reforça o vínculo institucional, a seriedade técnica e a dedicação ao cuidado de cada vida.
               </p>
             </motion.div>
           </div>

@@ -5,7 +5,6 @@ import { usePageTracking, useEventTracking } from '@/hooks/useAnalytics';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import HomeHeader from '@/components/home/HomeHeader';
 import { Calendar, CheckCircle, Brain, Heart, ArrowRight } from 'lucide-react';
-import FloatingWhatsAppButton from '@/components/FloatingWhatsAppButton';
 import SiteFooter from '@/components/common/SiteFooter';
 
 const TerapiaVicioApostasPage = () => {
@@ -177,7 +176,6 @@ const TerapiaVicioApostasPage = () => {
       </main>
 
       <SiteFooter />
-      <FloatingWhatsAppButton phoneNumber="5511917287583" message="Olá! Preciso de ajuda urgente e sigilosa sobre vício em apostas/jogos." />
     </div>
   );
 };

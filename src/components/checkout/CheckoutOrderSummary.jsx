@@ -98,24 +98,26 @@ const CheckoutOrderSummary = ({
                             </div>
                         </div>
                     </>
-                ) : (
+                ) : booking ? (
                     <>
                         <div>
                             <p className="text-sm text-gray-600">Serviço</p>
                             <p className="font-semibold">{booking?.service?.name}</p>
                         </div>
 
-                        <div>
-                            <p className="text-sm text-gray-600">Profissional</p>
-                            <p className="font-semibold">{booking?.professional?.name}</p>
-                        </div>
+                        {booking?.professional?.name && (
+                            <div>
+                                <p className="text-sm text-gray-600">Profissional</p>
+                                <p className="font-semibold">{booking.professional.name}</p>
+                            </div>
+                        )}
 
                         <div>
                             <p className="text-sm text-gray-600">Data e Horário</p>
                             <div className="flex items-center gap-2">
                                 <Calendar className="w-4 h-4 text-gray-400" />
                                 <p className="font-semibold">
-                                    {booking && formatDateSafe(booking.booking_date)}
+                                    {formatDateSafe(booking.booking_date)}
                                 </p>
                             </div>
                             <p className="text-sm">{booking?.booking_time}</p>
@@ -134,6 +136,28 @@ const CheckoutOrderSummary = ({
                                     <p>-{formatCurrency(creditApplied)}</p>
                                 </div>
                             )}
+                            <div className="flex justify-between items-center text-lg font-bold">
+                                <p>Total</p>
+                                <p className="text-[#2d8659]">
+                                    {formatCurrency(creditCoversTotal ? 0 : bookingTotal)}
+                                </p>
+                            </div>
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        <div>
+                            <p className="text-sm text-gray-600">Serviço</p>
+                            <p className="font-semibold">{tituloParam || 'Atendimento Psicológico'}</p>
+                        </div>
+
+                        <div className="border-t pt-4">
+                            <div className="flex justify-between items-center mb-2">
+                                <p className="text-gray-600">Subtotal</p>
+                                <p className="font-semibold">
+                                    {formatCurrency(bookingTotal)}
+                                </p>
+                            </div>
                             <div className="flex justify-between items-center text-lg font-bold">
                                 <p>Total</p>
                                 <p className="text-[#2d8659]">

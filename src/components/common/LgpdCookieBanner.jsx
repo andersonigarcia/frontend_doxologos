@@ -23,6 +23,10 @@ const LgpdCookieBanner = () => {
     }
   }, []);
 
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('doxologos:cookie-banner-change', { detail: { visible: isVisible } }));
+  }, [isVisible]);
+
   const handleAcceptAll = () => {
     const consent = {
       essential: true,

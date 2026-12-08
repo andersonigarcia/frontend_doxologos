@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '@/lib/customSupabaseClient';
 import { Calendar, User, ArrowRight, Rss } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import HomeHeader from '@/components/home/HomeHeader';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Usa instância canônica única do Supabase para evitar múltiplos GoTrueClient no browser
 
 const BlogPage = () => {
   const [artigos, setArtigos] = useState([]);
@@ -85,7 +83,7 @@ const BlogPage = () => {
         onToggleMenu={() => setMobileMenuOpen((prev) => !prev)}
       />
 
-      <main className="flex-grow pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+      <main className="flex-grow pt-32 sm:pt-36 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
 
         {/* Hero do Blog */}
         <div className="text-center mb-12">

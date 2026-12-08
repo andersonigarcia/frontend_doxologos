@@ -23,7 +23,6 @@ import {
 } from 'lucide-react';
 import HomeHeader from '@/components/home/HomeHeader';
 import SiteFooter from '@/components/common/SiteFooter';
-import FloatingWhatsAppButton from '@/components/FloatingWhatsAppButton';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -914,7 +913,6 @@ export default function GuiaEnemPage() {
         </div>
       </main>
 
-      <FloatingWhatsAppButton />
       <SiteFooter />
     </div>
   );

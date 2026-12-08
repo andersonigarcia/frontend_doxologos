@@ -1541,6 +1541,7 @@ const AgendamentoPage = () => {
               }
             }}
             availability={availability}
+            minBookingAdvanceHours={minBookingAdvanceHours}
             displayMode="service-only"
           />
         );
@@ -1557,6 +1558,7 @@ const AgendamentoPage = () => {
             onBack={() => setStep(1)}
             onNext={() => { trackBookingStep(3, { step_name: 'datetime_step', professionalId: selectedProfessional, serviceId: selectedService }); setStep(3); }}
             availability={availability}
+            minBookingAdvanceHours={minBookingAdvanceHours}
             displayMode="professional-only"
           />
         );

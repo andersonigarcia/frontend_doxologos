@@ -5,7 +5,6 @@ import { usePageTracking, useEventTracking } from '@/hooks/useAnalytics';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import HomeHeader from '@/components/home/HomeHeader';
 import { Calendar, CheckCircle, Brain, Heart, ArrowRight } from 'lucide-react';
-import FloatingWhatsAppButton from '@/components/FloatingWhatsAppButton';
 import SiteFooter from '@/components/common/SiteFooter';
 
 const TerapiaTdahPage = () => {
@@ -180,8 +179,6 @@ const TerapiaTdahPage = () => {
       </main>
 
       <SiteFooter />
-
-      <FloatingWhatsAppButton phoneNumber="5511917287583" message="Olá! Gostaria de saber mais sobre a terapia para TDAH em adultos." />
     </div>
   );
 };

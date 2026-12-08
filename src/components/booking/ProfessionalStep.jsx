@@ -16,6 +16,7 @@ const ProfessionalStep = ({
   onBack,
   availability = {},
   displayMode = 'combined',
+  minBookingAdvanceHours = null,
 }) => {
   const [isMobile, setIsMobile] = useState(false);
   const [mobileStage, setMobileStage] = useState('service');
@@ -114,10 +115,44 @@ const ProfessionalStep = ({
       return [];
     };
 
+    const now = new Date();
+    const todayIdx = now.getDay();
+    const todayKeyName = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][todayIdx];
+    const minAdvanceTime =
+      minBookingAdvanceHours !== null && minBookingAdvanceHours >= 0
+        ? new Date(now.getTime() + Number(minBookingAdvanceHours) * 60 * 60 * 1000)
+        : null;
+
+    const filterValidTimesForDay = (dayKey, rawTimes) => {
+      const normalized = rawTimes
+        .map((t) => (typeof t === 'string' ? t : t?.time || ''))
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b));
+
+      if (!minAdvanceTime || dayKey?.toLowerCase?.() !== todayKeyName) {
+        return normalized;
+      }
+
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+
+      return normalized.filter((timeStr) => {
+        const slotDate = new Date(`${yyyy}-${mm}-${dd}T${timeStr}:00`);
+        return !Number.isNaN(slotDate.getTime()) && slotDate >= minAdvanceTime;
+      });
+    };
+
     const days = Object.entries(schedule)
-      .map(([day, dayData]) => [day, extractTimes(dayData)])
+      .map(([day, dayData]) => [day, filterValidTimesForDay(day, extractTimes(dayData))])
       .filter(([, times]) => times.length > 0)
-      .sort((a, b) => a[0].localeCompare(b[0]));
+      .sort((a, b) => {
+        const aIdx = dayLabelMap[a[0]?.toLowerCase?.()]?.index ?? 99;
+        const bIdx = dayLabelMap[b[0]?.toLowerCase?.()]?.index ?? 99;
+        const aOffset = aIdx <= 6 ? (aIdx - todayIdx + 7) % 7 : 99;
+        const bOffset = bIdx <= 6 ? (bIdx - todayIdx + 7) % 7 : 99;
+        return aOffset - bOffset;
+      });
 
     if (!days.length) {
       return null;
@@ -737,7 +772,10 @@ const ProfessionalStep = ({
                   <span>
                     {showUnavailableServices
                       ? 'Ocultar especialidades sem agenda aberta'
-                      : `Ver ${filteredAndSortedServices.filter((s) => s.professionalCount === 0).length} especialidades sem agenda no momento`}
+                      : (() => {
+                          const unavailableCount = filteredAndSortedServices.filter((s) => s.professionalCount === 0).length;
+                          return `Ver ${unavailableCount} ${unavailableCount === 1 ? 'especialidade' : 'especialidades'} sem agenda no momento`;
+                        })()}
                   </span>
                   {showUnavailableServices ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
