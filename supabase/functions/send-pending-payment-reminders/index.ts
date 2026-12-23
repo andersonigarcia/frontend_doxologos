@@ -1,9 +1,31 @@
 // Supabase Edge Function (Deno) - send-pending-payment-reminders
-// Env expected: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SENDGRID_API_KEY, SENDGRID_FROM_EMAIL, FRONTEND_URL
+// Env expected: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, FRONTEND_URL (SENDGRID_API_KEY optional fallback)
 // Purpose: Send daily payment reminders for pending bookings (max 1 per day per booking)
+import { getBrtDateTime } from '../_shared/timezone.ts';
 declare const Deno: any;
 
-async function sendEmail(sendgridKey: string, from: string, to: string, subject: string, html: string) {
+async function sendEmail(
+  supabaseUrl: string,
+  supabaseKey: string,
+  sendgridKey: string | undefined,
+  from: string,
+  to: string,
+  subject: string,
+  html: string
+) {
+  // Preferência pela Edge Function canônica send-email (SMTP Hostinger)
+  const edgeRes = await fetch(`${supabaseUrl}/functions/v1/send-email`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${supabaseKey}`,
+      apikey: supabaseKey,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ to, subject, html, type: 'payment_reminder' })
+  });
+  if (edgeRes.ok) return true;
+
+  if (!sendgridKey) return false;
   const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
     method: 'POST',
     headers: { Authorization: `Bearer ${sendgridKey}`, 'Content-Type': 'application/json' },
@@ -57,8 +79,8 @@ function buildPaymentReminderEmail(booking: any, frontendUrl: string): string {
       <div class="info-box">
         <p style="margin: 8px 0;"><strong>📅 Data da Consulta:</strong> ${dateFormatted}</p>
         <p style="margin: 8px 0;"><strong>⏰ Horário:</strong> ${booking.booking_time || 'N/A'}</p>
-        <p style="margin: 8px 0;"><strong>🩺 Serviço:</strong> ${booking.service_name || 'Consulta'}</p>
-        <p style="margin: 8px 0;"><strong>👨‍⚕️ Profissional:</strong> ${booking.professional_name || 'N/A'}</p>
+        <p style="margin: 8px 0;"><strong>🩺 Serviço:</strong> ${booking.services?.name || 'Consulta'}</p>
+        <p style="margin: 8px 0;"><strong>👨‍⚕️ Profissional:</strong> ${booking.professionals?.name || 'N/A'}</p>
         <p style="margin: 8px 0; font-weight: bold;"><strong>💰 Valor:</strong> R$ ${valor}</p>
       </div>
 
@@ -102,24 +124,20 @@ export default async function handler(req: Request) {
       return new Response(JSON.stringify({ error: 'Supabase credentials missing' }), { status: 500 });
     }
 
-    if (!sendgridKey) {
-      console.error('❌ SendGrid API key missing');
-      return new Response(JSON.stringify({ error: 'SendGrid API key missing' }), { status: 500 });
-    }
-
     console.log('🔍 Iniciando busca de agendamentos com pagamento pendente...');
 
     // ========================================
     // BUSCAR AGENDAMENTOS COM PAGAMENTO PENDENTE
     // ========================================
-    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+    const today = getBrtDateTime().date; // YYYY-MM-DD (BRT)
 
     // Busca agendamentos futuros realmente pendentes de pagamento (evita disparar para confirmados/cancelados)
     const bookingsRes = await fetch(
-      `${supabaseUrl}/rest/v1/bookings?booking_date=gte.${today}&status=in.(pending,pending_payment,awaiting_payment)&or=(payment_status.is.null,payment_status.neq.approved)&select=id,patient_name,patient_email,booking_date,booking_time,valor_consulta,service_name,professional_name,last_payment_reminder_sent_at&order=booking_date.asc`,
+      `${supabaseUrl}/rest/v1/bookings?booking_date=gte.${today}&status=in.(pending,pending_payment,awaiting_payment)&or=(payment_status.is.null,payment_status.neq.approved)&select=id,patient_name,patient_email,booking_date,booking_time,valor_consulta,last_payment_reminder_sent_at,services(name),professionals(name)&order=booking_date.asc`,
       {
         headers: {
           Authorization: `Bearer ${supabaseKey}`,
+          apikey: supabaseKey,
           'Content-Type': 'application/json',
           Prefer: 'return=representation'
         },
@@ -164,7 +182,15 @@ export default async function handler(req: Request) {
           const emailHtml = buildPaymentReminderEmail(booking, frontendUrl);
           const emailSubject = `💳 Lembrete: Finalize o Pagamento - Consulta em ${new Date(booking.booking_date).toLocaleDateString('pt-BR')}`;
 
-          const emailSent = await sendEmail(sendgridKey, sendgridFrom, booking.patient_email, emailSubject, emailHtml);
+          const emailSent = await sendEmail(
+            supabaseUrl,
+            supabaseKey,
+            sendgridKey,
+            sendgridFrom,
+            booking.patient_email,
+            emailSubject,
+            emailHtml
+          );
 
           if (!emailSent) {
             console.error(`❌ Erro ao enviar email para ${booking.patient_email} (Booking: ${booking.id})`);

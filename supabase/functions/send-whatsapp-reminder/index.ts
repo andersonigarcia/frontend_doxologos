@@ -88,7 +88,13 @@ serve(async (req: Request) => {
       }
 
       recipientName = booking.patient_name || 'Paciente';
-      recipientPhone = formatPhoneE164(booking.patient_phone || booking.professional?.phone);
+      recipientPhone = formatPhoneE164(booking.patient_phone || body.recipient_phone);
+      if (!recipientPhone) {
+        return new Response(
+          JSON.stringify({ error: `Paciente sem telefone cadastrado no agendamento ${booking_id}` }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
       bookingDate = formatDateBr(booking.booking_date);
       bookingTime = booking.booking_time || '';
       psychologistName = booking.professional?.name || 'Psicólogo(a)';
@@ -102,7 +108,6 @@ serve(async (req: Request) => {
         .select(`
           id,
           patient_name,
-          phone,
           eventos (titulo, data_inicio, meeting_link)
         `)
         .eq('id', inscricao_id)
@@ -115,11 +120,17 @@ serve(async (req: Request) => {
         );
       }
 
-      recipientName = inscricao.patient_name || 'Participante';
-      recipientPhone = formatPhoneE164(inscricao.phone);
+      recipientName = inscricao.patient_name || body.recipient_name || 'Participante';
+      recipientPhone = formatPhoneE164(body.recipient_phone);
+      if (!recipientPhone) {
+        return new Response(
+          JSON.stringify({ error: `Telefone não disponível para inscrição ${inscricao_id}` }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
       bookingDate = formatDateBr(inscricao.eventos?.data_inicio);
       psychologistName = inscricao.eventos?.titulo || 'Workshop';
-      zoomLink = inscricao.eventos?.meeting_link || 'https://novo.doxologos.com.br/workshops';
+      zoomLink = inscricao.eventos?.meeting_link || 'https://doxologos.com.br/minhas-inscricoes';
     }
 
     // 2. Construção da Mensagem Empática (Tom Doxologos Saúde Mental)

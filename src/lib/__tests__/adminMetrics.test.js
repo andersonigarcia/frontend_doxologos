@@ -334,6 +334,23 @@ describe('computeChannelAcquisition', () => {
         expect(b2b.count).toBe(2);
         expect(b2b.revenue).toBe(500); // b2 e b3 realizados
     });
+
+    it('classifica tráfego pago via UTM/click-id e reservas sem origem como Orgânico / Direto', () => {
+        const channels = computeChannelAcquisition([
+            { id: 'b-ads', status: 'confirmed', valor_consulta: 180, utm_source: 'meta', utm_medium: 'cpc', fbclid: 'fb_1' },
+            { id: 'b-org', status: 'completed', valor_consulta: 150 }
+        ]);
+        const ads = channels.find(c => c.channel.includes('Tráfego Pago'));
+        const org = channels.find(c => c.channel.includes('Orgânico'));
+
+        expect(ads).toBeDefined();
+        expect(ads.count).toBe(1);
+        expect(ads.revenue).toBe(180);
+
+        expect(org).toBeDefined();
+        expect(org.count).toBe(1);
+        expect(org.revenue).toBe(150);
+    });
 });
 
 describe('computeMonthlyGoalsProgress', () => {

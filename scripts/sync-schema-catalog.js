@@ -12,11 +12,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 
-// Leitura segura do .env sem dependências externas
+// Leitura segura de .env / .env.production / .env.development sem dependências externas
 function loadEnv() {
-  const envPath = path.join(rootDir, '.env');
   const env = { ...process.env };
-  if (fs.existsSync(envPath)) {
+  const candidateFiles = ['.env.development', '.env.production', '.env', 'config/local.env'];
+  for (const fileName of candidateFiles) {
+    const envPath = path.join(rootDir, fileName);
+    if (!fs.existsSync(envPath)) continue;
     const content = fs.readFileSync(envPath, 'utf8');
     content.split('\n').forEach(line => {
       const match = line.match(/^\s*([\w.-]+)\s*=\s*(.*)?\s*$/);

@@ -6,6 +6,7 @@ import { ArrowLeft, Calendar, User, Share2 } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import HomeHeader from '@/components/home/HomeHeader';
 import SiteFooter from '@/components/common/SiteFooter';
+import analytics from '@/lib/analytics';
 
 // Usa instância canônica única do Supabase para evitar múltiplos GoTrueClient no browser
 
@@ -59,6 +60,11 @@ const ArticlePage = () => {
   };
 
   const handleShare = () => {
+    analytics.trackEvent('share_click', {
+      event_category: 'Engagement',
+      content_type: 'article',
+      item_id: slug
+    });
     if (navigator.share) {
       navigator.share({
         title: artigo.title,
@@ -205,7 +211,11 @@ const ArticlePage = () => {
                 </p>
               </div>
 
-              <Link to="/ferramentas" className="shrink-0 w-full sm:w-auto">
+              <Link
+                to="/ferramentas"
+                onClick={() => analytics.trackEvent('cta_click', { event_category: 'LeadMagnet', event_label: 'article_to_assessments', article_slug: slug })}
+                className="shrink-0 w-full sm:w-auto"
+              >
                 <button
                   type="button"
                   className="w-full sm:w-auto bg-[#2d8659] hover:bg-[#236b46] text-white px-6 py-3.5 rounded-2xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"

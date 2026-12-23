@@ -79,10 +79,11 @@ export class PaymentOrchestrator {
     async processPayment(paymentMethod, paymentData, callbacks = {}) {
         const { onStatusChange, onSuccess, onError } = callbacks;
 
-        const logContext = {
+            const logContext = {
             paymentMethod,
             amount: paymentData.amount,
             bookingId: paymentData.booking_id,
+            packageId: paymentData.package_id,
             inscricaoId: paymentData.inscricao_id
         };
 
@@ -117,9 +118,9 @@ export class PaymentOrchestrator {
                     }
 
                     // Processar status
-                    if (statusUpdate.status === 'approved') {
-                        // Confirmar pagamento no sistema
-                        const confirmed = await strategy.confirm(createResult.paymentId);
+                    if (statusUpdate.status === 'approved' || statusUpdate.status === 'authorized') {
+                        // Confirmar pagamento no sistema (passa contexto para suportar pacotes)
+                        const confirmed = await strategy.confirm(createResult.paymentId, createResult);
 
                         if (confirmed) {
                             logger.success('PaymentOrchestrator.processPayment:confirmed', {

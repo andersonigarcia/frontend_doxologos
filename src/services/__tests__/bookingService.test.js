@@ -7,7 +7,8 @@ import {
   createChildBookings,
   updateBookingStatus,
   rescheduleBooking,
-  listBookings
+  listBookings,
+  prepareBookingSlots
 } from '../bookingService';
 import { supabase } from '@/lib/customSupabaseClient';
 import bookingEmailManager from '@/lib/bookingEmailManager';
@@ -304,6 +305,110 @@ describe('bookingService — Domain Service Tests', () => {
       expect(gteMock).toHaveBeenCalledWith('booking_date', '2026-10-01');
       expect(lteMock).toHaveBeenCalledWith('booking_date', '2026-10-31');
       expect(result).toEqual(mockList);
+    });
+  });
+
+  describe('prepareBookingSlots', () => {
+    it('deve rejeitar com SLOT_CONFLICT quando o horário já estiver confirmado', async () => {
+      const selectChain = {
+        eq: jest.fn().mockReturnThis(),
+        in: jest.fn()
+      };
+      selectChain.in
+        .mockReturnValueOnce(selectChain)
+        .mockResolvedValueOnce({
+          data: [{
+            id: 'b-confirmed',
+            user_id: 'other-user',
+            patient_email: 'other@test.com',
+            booking_date: '2026-12-17',
+            booking_time: '16:00',
+            status: 'confirmed',
+            payment_status: 'approved',
+            created_at: new Date().toISOString()
+          }],
+          error: null
+        });
+
+      supabase.from.mockReturnValue({
+        select: jest.fn().mockReturnValue(selectChain)
+      });
+
+      await expect(
+        prepareBookingSlots({
+          professionalId: 'prof-thalita',
+          slots: [{ date: '2026-12-17', time: '16:00' }],
+          userId: 'claudia-id',
+          patientEmail: 'claudia@test.com'
+        })
+      ).rejects.toMatchObject({ code: 'SLOT_CONFLICT' });
+    });
+
+    it('deve cancelar pendência anterior do mesmo paciente para evitar agendamento duplicado', async () => {
+      const selectChain = {
+        eq: jest.fn().mockReturnThis(),
+        in: jest.fn()
+      };
+      selectChain.in
+        .mockReturnValueOnce(selectChain)
+        .mockResolvedValueOnce({
+          data: [{
+            id: 'b-pending-old',
+            user_id: 'claudia-id',
+            patient_email: 'claudia@test.com',
+            booking_date: '2026-12-17',
+            booking_time: '16:00',
+            status: 'pending_payment',
+            payment_status: null,
+            created_at: '2026-12-01T21:42:47.000Z'
+          }],
+          error: null
+        });
+
+      const updateInMock = jest.fn().mockResolvedValue({ error: null });
+      const updateMock = jest.fn().mockReturnValue({ in: updateInMock });
+
+      let callCount = 0;
+      supabase.from.mockImplementation(() => {
+        callCount++;
+        if (callCount === 1) {
+          return { select: jest.fn().mockReturnValue(selectChain) };
+        }
+        return { update: updateMock };
+      });
+
+      await prepareBookingSlots({
+        professionalId: 'prof-thalita',
+        slots: [{ date: '2026-12-17', time: '16:00' }],
+        userId: 'claudia-id',
+        patientEmail: 'claudia@test.com'
+      });
+
+      expect(updateMock).toHaveBeenCalledWith(expect.objectContaining({ status: 'cancelled' }));
+      expect(updateInMock).toHaveBeenCalledWith('id', ['b-pending-old']);
+    });
+
+    it('não deve quebrar o agendamento se ocorrer erro de rede inesperado ao consultar conflitos', async () => {
+      const selectChain = {
+        eq: jest.fn().mockReturnThis(),
+        in: jest.fn()
+      };
+      selectChain.in
+        .mockReturnValueOnce(selectChain)
+        .mockRejectedValueOnce(new TypeError('Load failed'));
+
+      supabase.from.mockReturnValue({
+        select: jest.fn().mockReturnValue(selectChain)
+      });
+
+      await expect(
+        prepareBookingSlots({
+          professionalId: 'prof-rodrigo',
+          slots: [{ date: '2027-01-08', time: '16:00' }],
+          userId: 'user-1',
+          patientEmail: 'paciente@test.com'
+        })
+      ).resolves.toBeUndefined();
     });
   });
 });

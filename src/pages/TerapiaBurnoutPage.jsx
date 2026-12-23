@@ -77,6 +77,13 @@ const TerapiaBurnoutPage = () => {
                 <Calendar className="w-5 h-5 mr-2" />
                 Agendar Consulta
               </Link>
+              <Link
+                to="/teste-burnout"
+                onClick={() => trackEvent('cta_click', { event_category: 'LeadMagnet', event_label: 'lp_to_teste_burnout', service_type: 'terapia_burnout' })}
+                className="bg-white text-[#1b3c37] hover:bg-gray-100 px-8 py-4 rounded-full font-bold text-lg transition-colors flex items-center justify-center"
+              >
+                Fazer Teste Grátis de Burnout
+              </Link>
             </div>
           </div>
         </section>

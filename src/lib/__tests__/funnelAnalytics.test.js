@@ -194,4 +194,42 @@ describe('Funnel Analytics & Virtual Pageviews Suite', () => {
     expect(event.params.utm_campaign).toBe('ansiedade_nov');
     expect(event.params.fbclid).toBe('fb_123');
   });
+
+  it('deve detectar staff_internal via app_metadata.role e bloquear Purchase de staff sem analytics_test', () => {
+    global.fbq = jest.fn();
+    localStorage.setItem('doxologos-auth', JSON.stringify({
+      user: { app_metadata: { role: 'admin' } }
+    }));
+
+    expect(analytics.getUserType()).toBe('staff_internal');
+    analytics.trackBookingCompleted('bk-staff-1', 'prof-1', 'srv-1', 150, 'pix');
+    expect(global.fbq).not.toHaveBeenCalledWith('track', 'Purchase', expect.anything(), expect.anything());
+  });
+
+  it('deve deduplicar trackBookingCompleted persistentemente entre recargas de página (F5)', () => {
+    global.fbq = jest.fn();
+    analytics.completedBookings = new Set();
+
+    analytics.trackBookingCompleted('bk-persist-1', 'prof-1', 'srv-1', 150, 'pix');
+    // Simula F5 limpando apenas a memória RAM
+    analytics.completedBookings = new Set();
+    analytics.trackBookingCompleted('bk-persist-1', 'prof-1', 'srv-1', 150, 'pix');
+
+    const purchaseCalls = global.fbq.mock.calls.filter(c => c[0] === 'track' && c[1] === 'Purchase');
+    expect(purchaseCalls).toHaveLength(1);
+    expect(purchaseCalls[0][3]).toEqual({ eventID: 'bk-persist-1' });
+  });
+
+  it('deve disparar generate_lead e Meta Pixel Lead via trackLeadCaptured', () => {
+    global.fbq = jest.fn();
+    analytics.trackLeadCaptured({ source: 'guia_enem', leadType: 'guia_enem' });
+
+    const leadEv = capturedEvents.find(e => e.eventName === 'generate_lead');
+    expect(leadEv).toBeDefined();
+    expect(leadEv.params.event_label).toBe('guia_enem');
+    expect(global.fbq).toHaveBeenCalledWith('track', 'Lead', {
+      content_name: 'guia_enem',
+      content_category: 'guia_enem'
+    });
+  });
 });

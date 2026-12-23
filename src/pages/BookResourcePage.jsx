@@ -22,6 +22,7 @@ import {
     checkUserPaidAccess,
 } from '@/services/bookResourceService';
 import DoxologosLogo from '@/components/brand/DoxologosLogo';
+import analytics from '@/lib/analytics';
 
 // ================================================================
 // Constantes de UX
@@ -63,11 +64,12 @@ export default function BookResourcePage() {
     const pollingRef = useRef(null);
     const pollingAttempts = useRef(0);
 
-    // Capturar UTM params da URL
+    // Capturar UTM params da URL com fallback para atribuição persistida e defaults do QR Code
+    const persistedAttribution = analytics.getAttributionParams();
     const utm = {
-        source: searchParams.get('utm_source') || 'book_qrcode',
-        medium: searchParams.get('utm_medium') || 'print',
-        campaign: searchParams.get('utm_campaign') || 'book_companion',
+        source: searchParams.get('utm_source') || persistedAttribution.utm_source || 'book_qrcode',
+        medium: searchParams.get('utm_medium') || persistedAttribution.utm_medium || 'print',
+        campaign: searchParams.get('utm_campaign') || persistedAttribution.utm_campaign || 'book_companion',
     };
 
     // ================================================================
@@ -122,6 +124,7 @@ export default function BookResourcePage() {
                 leadEmail: user.email,
                 utm,
             });
+            analytics.trackLeadCaptured({ source: `book_${slug}`, leadType: 'book_companion' });
             triggerDownload(resource.free_file_url, resource.title);
             setFreeDownloaded(true);
             setDownloadingFree(false);
@@ -149,6 +152,7 @@ export default function BookResourcePage() {
             leadName,
             utm,
         });
+        analytics.trackLeadCaptured({ source: `book_${slug}`, leadType: 'book_companion' });
         triggerDownload(resource.free_file_url, resource.title);
         setFreeDownloaded(true);
         setDownloadingFree(false);
@@ -551,6 +555,7 @@ export default function BookResourcePage() {
                                 <Link
                                     to="/agendamento"
                                     id="btn-agendar-consulta"
+                                    onClick={() => analytics.trackEvent('cta_click', { event_category: 'Conversion', event_label: 'book_to_booking', resource_slug: slug })}
                                     className="flex-1 flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-medium py-3 px-4 rounded-xl transition-all"
                                 >
                                     Agendar Consulta <ChevronRight className="w-4 h-4" />

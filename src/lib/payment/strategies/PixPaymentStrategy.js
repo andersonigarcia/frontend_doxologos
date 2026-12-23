@@ -30,6 +30,7 @@ export class PixPaymentStrategy extends PaymentStrategy {
         const logContext = {
             amount: paymentData.amount,
             bookingId: paymentData.booking_id,
+            packageId: paymentData.package_id,
             inscricaoId: paymentData.inscricao_id
         };
 
@@ -66,7 +67,10 @@ export class PixPaymentStrategy extends PaymentStrategy {
                 status: result.status,
                 qrCode: result.qr_code,
                 qrCodeBase64: result.qr_code_base64,
-                ticketUrl: result.ticket_url
+                ticketUrl: result.ticket_url,
+                bookingId: paymentData.booking_id,
+                packageId: paymentData.package_id,
+                inscricaoId: paymentData.inscricao_id
             };
 
         } catch (error) {
@@ -164,7 +168,7 @@ export class PixPaymentStrategy extends PaymentStrategy {
      * @param {string} paymentId - ID do pagamento no Mercado Pago
      * @returns {Promise<boolean>} - true se confirmado com sucesso
      */
-    async confirm(paymentId) {
+    async confirm(paymentId, context = {}) {
         logger.info('PixPaymentStrategy.confirm:start', { paymentId });
 
         try {
@@ -179,25 +183,94 @@ export class PixPaymentStrategy extends PaymentStrategy {
 
             if (paymentError) {
                 logger.error('PixPaymentStrategy.confirm:payment-error', paymentError, { paymentId });
-                return false;
             }
 
             logger.info('PixPaymentStrategy.confirm:payment-updated', { paymentId });
 
-            // 2. Buscar booking_id ou inscricao_id
+            // 2. Buscar booking_id, package_id ou inscricao_id
             const { data: payment, error: fetchError } = await supabase
                 .from('payments')
-                .select('booking_id, inscricao_id')
+                .select('booking_id, inscricao_id, external_reference, metadata')
                 .eq('mp_payment_id', paymentId.toString())
-                .single();
+                .maybeSingle();
 
-            if (fetchError || !payment) {
-                logger.error('PixPaymentStrategy.confirm:fetch-error', fetchError, { paymentId });
+            if (fetchError) {
+                logger.warn('PixPaymentStrategy.confirm:fetch-warning', fetchError, { paymentId });
+            }
+
+            const resolvedBookingId = payment?.booking_id || context?.bookingId || null;
+            const resolvedInscricaoId = payment?.inscricao_id || context?.inscricaoId || null;
+            const resolvedPackageId =
+                payment?.metadata?.package_id ||
+                (payment?.external_reference?.startsWith('PACOTE_')
+                    ? payment.external_reference.replace('PACOTE_', '')
+                    : null) ||
+                context?.packageId ||
+                null;
+
+            if (!resolvedBookingId && !resolvedInscricaoId && !resolvedPackageId) {
+                logger.error('PixPaymentStrategy.confirm:no-reference', null, { paymentId });
                 return false;
             }
 
-            // 3. Atualizar booking ou inscrição
-            if (payment.booking_id) {
+            // 3. Atualizar booking, pacote ou inscrição
+            if (resolvedPackageId) {
+                const nowIso = new Date().toISOString();
+                const { error: pkgError } = await supabase
+                    .from('packages')
+                    .update({
+                        status: 'paid',
+                        marketplace_payment_id: paymentId.toString(),
+                        updated_at: nowIso
+                    })
+                    .eq('id', resolvedPackageId);
+
+                if (pkgError) {
+                    logger.error('PixPaymentStrategy.confirm:package-error', pkgError, {
+                        paymentId,
+                        packageId: resolvedPackageId
+                    });
+                    return false;
+                }
+
+                const { data: updatedChildren, error: childError } = await supabase
+                    .from('bookings')
+                    .update({
+                        status: 'confirmed',
+                        payment_status: 'approved',
+                        marketplace_payment_id: paymentId.toString(),
+                        updated_at: nowIso
+                    })
+                    .eq('package_id', resolvedPackageId)
+                    .in('status', ['pending', 'pending_payment', 'awaiting_payment'])
+                    .select('id, notification_sent_at');
+
+                if (childError) {
+                    logger.error('PixPaymentStrategy.confirm:package-bookings-error', childError, {
+                        paymentId,
+                        packageId: resolvedPackageId
+                    });
+                    return false;
+                }
+
+                const { data: allConfirmedChildren } = await supabase
+                    .from('bookings')
+                    .select('id, notification_sent_at')
+                    .eq('package_id', resolvedPackageId)
+                    .eq('status', 'confirmed')
+                    .is('notification_sent_at', null);
+
+                const childrenToNotify = allConfirmedChildren || updatedChildren || [];
+                for (const child of childrenToNotify) {
+                    if (!child.notification_sent_at) {
+                        supabase.functions.invoke('post-payment-orchestrator', {
+                            body: { booking_id: child.id }
+                        }).catch((orchErr) => {
+                            logger.warn('PixPaymentStrategy.confirm:package-orchestrator-warning', orchErr);
+                        });
+                    }
+                }
+            } else if (resolvedBookingId) {
                 const { error: bookingError } = await supabase
                     .from('bookings')
                     .update({
@@ -206,28 +279,28 @@ export class PixPaymentStrategy extends PaymentStrategy {
                         marketplace_payment_id: paymentId.toString(),
                         updated_at: new Date().toISOString()
                     })
-                    .eq('id', payment.booking_id);
+                    .eq('id', resolvedBookingId);
 
                 if (bookingError) {
                     logger.error('PixPaymentStrategy.confirm:booking-error', bookingError, {
                         paymentId,
-                        bookingId: payment.booking_id
+                        bookingId: resolvedBookingId
                     });
                     return false;
                 }
 
                 logger.success('PixPaymentStrategy.confirm:booking-confirmed', {
                     paymentId,
-                    bookingId: payment.booking_id
+                    bookingId: resolvedBookingId
                 });
 
                 // Disparo resiliente do orquestrador pós-pagamento
                 supabase.functions.invoke('post-payment-orchestrator', {
-                    body: { booking_id: payment.booking_id }
+                    body: { booking_id: resolvedBookingId }
                 }).catch((orchErr) => {
                     logger.warn('PixPaymentStrategy.confirm:orchestrator-invoke-warning', orchErr);
                 });
-            } else if (payment.inscricao_id) {
+            } else if (resolvedInscricaoId) {
                 const { error: inscricaoError } = await supabase
                     .from('inscricoes_eventos')
                     .update({
@@ -235,19 +308,19 @@ export class PixPaymentStrategy extends PaymentStrategy {
                         payment_status: 'approved',
                         updated_at: new Date().toISOString()
                     })
-                    .eq('id', payment.inscricao_id);
+                    .eq('id', resolvedInscricaoId);
 
                 if (inscricaoError) {
                     logger.error('PixPaymentStrategy.confirm:inscricao-error', inscricaoError, {
                         paymentId,
-                        inscricaoId: payment.inscricao_id
+                        inscricaoId: resolvedInscricaoId
                     });
                     return false;
                 }
 
                 logger.success('PixPaymentStrategy.confirm:inscricao-confirmed', {
                     paymentId,
-                    inscricaoId: payment.inscricao_id
+                    inscricaoId: resolvedInscricaoId
                 });
             }
 
@@ -284,7 +357,7 @@ export class PixPaymentStrategy extends PaymentStrategy {
             return undefined;
         }
 
-        const referenceId = paymentData.booking_id || paymentData.inscricao_id;
+        const referenceId = paymentData.package_id || paymentData.booking_id || paymentData.inscricao_id;
         if (!referenceId) {
             return undefined;
         }

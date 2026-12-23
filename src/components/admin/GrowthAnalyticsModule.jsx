@@ -40,19 +40,6 @@ import {
   REALIZED_STATUSES
 } from '@/lib/adminMetrics';
 import { fetchAssessmentLeads } from '@/lib/assessmentService';
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-  PieChart,
-  Pie,
-  Cell,
-  Legend
-} from 'recharts';
 
 const CHANNEL_COLORS = ['#059669', '#3b82f6', '#8b5cf6', '#f59e0b', '#06b6d4'];
 
@@ -96,7 +83,7 @@ export function GrowthAnalyticsModule({
     async function loadLeads() {
       setLoadingLeads(true);
       try {
-        const res = await fetchAssessmentLeads({ status: 'all', severity: 'all' });
+        const res = await fetchAssessmentLeads({ status: 'all', severity: 'all', limit: 1000 });
         if (res && res.success) {
           setLeads(res.data || []);
         }

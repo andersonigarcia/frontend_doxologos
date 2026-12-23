@@ -236,6 +236,11 @@ const CheckoutDirectPage = () => {
 
                 if (error) throw error;
 
+                if (data.status === 'paid' || data.status === 'completed') {
+                    navigate(`/checkout/success?package_id=${packageId}`, { replace: true });
+                    return;
+                }
+
                 setPackageData(data);
                 setCardholderName(data.patient_name || '');
                 setDocNumber(data.patient_cpf || '');
@@ -262,6 +267,11 @@ const CheckoutDirectPage = () => {
                 .single();
 
             if (error) throw error;
+
+            if (data.status === 'confirmed' || data.status === 'paid' || data.status === 'completed') {
+                navigate(`/checkout/success?booking_id=${bookingId}`, { replace: true });
+                return;
+            }
 
             setBooking(data);
             setCardholderName(data.patient_name || '');
@@ -556,6 +566,7 @@ const CheckoutDirectPage = () => {
                 },
                 device_id: deviceId,
                 wallet_used: walletUsedParam > 0 ? walletUsedParam : undefined,
+                user_id: booking?.user_id || null,
                 booking_id: bookingId || null,
                 inscricao_id: inscricaoId || null,
                 package_id: packageId || null,
@@ -661,24 +672,12 @@ const CheckoutDirectPage = () => {
 
                             try {
                                 analytics.trackBookingCompleted(
-                                    bookingId || packageId,
-                                    booking?.professional_id || packageData?.professional_id,
-                                    booking?.service_id || 'consulta',
+                                    bookingId || packageId || inscricaoId || statusUpdate.id,
+                                    booking?.professional_id || packageData?.professional_id || 'clinic',
+                                    booking?.service_id || (type === 'evento' ? `evento_${inscricao?.evento_id || 'workshop'}` : 'consulta'),
                                     checkoutTotal,
                                     'credit_card'
                                 );
-                                analytics.trackEvent('purchase', {
-                                    transaction_id: statusUpdate.id || bookingId || packageId || `mp_${Date.now()}`,
-                                    value: checkoutTotal,
-                                    currency: 'BRL',
-                                    payment_type: 'credit_card',
-                                    items: [{
-                                        item_id: bookingId || inscricaoId || packageId || 'consulta',
-                                        item_name: type === 'evento' ? (inscricao?.evento?.titulo || 'Inscrição em Evento') : (packageId ? 'Pacote de Consultas' : 'Consulta Psicológica'),
-                                        price: checkoutTotal,
-                                        quantity: 1
-                                    }]
-                                });
                             } catch (trackErr) {
                                 console.warn('CheckoutDirectPage.analytics completion error', trackErr);
                             }

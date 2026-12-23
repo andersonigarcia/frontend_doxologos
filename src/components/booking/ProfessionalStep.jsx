@@ -17,6 +17,7 @@ const ProfessionalStep = ({
   availability = {},
   displayMode = 'combined',
   minBookingAdvanceHours = null,
+  initialSpecialty = null,
 }) => {
   const [isMobile, setIsMobile] = useState(false);
   const [mobileStage, setMobileStage] = useState('service');
@@ -256,7 +257,27 @@ const ProfessionalStep = ({
     );
   }, [activeFilters, availableProfessionals, quickFilterDefinitions]);
 
-  // Sort professionals: available first, then by next available slot dynamically starting from TODAY, with Fair Share Rotation
+  const SPECIALTY_CONTEXT = {
+    ansiedade: { label: 'Ansiedade', keywords: ['ansiedade', 'pânico', 'estresse', 'tcc'] },
+    depressao: { label: 'Depressão & Luto', keywords: ['depressão', 'luto', 'humor', 'tristeza'] },
+    tdah: { label: 'TDAH em Adultos', keywords: ['tdah', 'atenção', 'foco', 'neurodiverg'] },
+    casal: { label: 'Terapia de Casal & Família', keywords: ['casal', 'família', 'conjugal', 'sistêmica'] },
+    burnout: { label: 'Burnout & Sobrecarga', keywords: ['burnout', 'esgotamento', 'trabalho', 'estresse'] },
+    'dependencia-emocional': { label: 'Dependência Emocional & Autoestima', keywords: ['dependência', 'autoestima', 'vínculo', 'limites'] },
+    'vicio-apostas': { label: 'Vício em Jogos e Apostas', keywords: ['dependência', 'compulsão', 'aposta', 'vício'] },
+    'abuso-espiritual': { label: 'Abuso Espiritual & Trauma Religioso', keywords: ['espiritual', 'religi', 'trauma', 'fé'] },
+    enem: { label: 'Apoio Emocional (ENEM / Vestibular)', keywords: ['ansiedade', 'jovem', 'adolescente', 'estudo', 'tcc'] },
+  };
+
+  const normalizedSpecialtyKey = initialSpecialty ? String(initialSpecialty).toLowerCase().trim() : '';
+  const specialtyConfig = SPECIALTY_CONTEXT[normalizedSpecialtyKey] || null;
+  const matchesInitialSpecialty = (professional) => {
+    if (!specialtyConfig) return false;
+    const text = `${professional?.specialty || ''} ${professional?.mini_curriculum || ''} ${professional?.description || ''}`.toLowerCase();
+    return specialtyConfig.keywords.some((kw) => text.includes(kw));
+  };
+
+  // Sort professionals: available first, then specialty match (if deep-linked), then next slot from TODAY, with Fair Share Rotation
   const sortedProfessionals = useMemo(() => {
     return [...filteredProfessionals].sort((a, b) => {
       const aHasAvail = professionalHasAvailability(a);
@@ -265,6 +286,14 @@ const ProfessionalStep = ({
       // Available professionals first
       if (aHasAvail && !bHasAvail) return -1;
       if (!aHasAvail && bHasAvail) return 1;
+
+      // If deep-linked with ?specialty=, prioritize matching specialists among available professionals
+      if (aHasAvail && bHasAvail && specialtyConfig) {
+        const aMatch = matchesInitialSpecialty(a);
+        const bMatch = matchesInitialSpecialty(b);
+        if (aMatch && !bMatch) return -1;
+        if (!aMatch && bMatch) return 1;
+      }
 
       // If both have availability, sort by next available slot
       if (aHasAvail && bHasAvail) {
@@ -296,7 +325,7 @@ const ProfessionalStep = ({
       // Keep original order for professionals without availability
       return (a.name || '').localeCompare(b.name || '');
     });
-  }, [filteredProfessionals, availability]);
+  }, [filteredProfessionals, availability, normalizedSpecialtyKey]);
 
   // Separate available and unavailable professionals
   const { availableProfessionals: sortedAvailable, unavailableProfessionals } = useMemo(() => {
@@ -802,6 +831,13 @@ const ProfessionalStep = ({
                 Serviço selecionado:
                 <span className="font-semibold text-[#1b3c37] ml-1">{selectedServiceData?.name}</span>
               </p>
+              {specialtyConfig && (
+                <div className="mt-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#edf0ed] text-[#1b3c37] border border-[#9bab9b]/40 px-3 py-1 rounded-full">
+                    Foco sugerido: {specialtyConfig.label}
+                  </span>
+                </div>
+              )}
               <p className="text-sm text-[#262624]/70 mt-2">
                 {(() => {
                   const availableCount = sortedAvailable.length;

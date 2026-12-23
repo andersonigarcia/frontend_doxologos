@@ -60,12 +60,14 @@ export default {
       const title = `${article.title} - Doxologos`;
       const description =
         article.description || 'Psicologia de espiritualidade cristã online.';
+      const canonicalUrl = `https://doxologos.com.br/artigos/${encodeURIComponent(slug)}`;
 
-      const setContent = (value) => ({
+      const setAttr = (attr, value) => ({
         element(el) {
-          if (value) el.setAttribute('content', value);
+          if (value) el.setAttribute(attr, value);
         },
       });
+      const setContent = (value) => setAttr('content', value);
 
       return new HTMLRewriter()
         .on('title', {
@@ -73,6 +75,8 @@ export default {
             el.setInnerContent(title);
           },
         })
+        .on('link[rel="canonical"]', setAttr('href', canonicalUrl))
+        .on('meta[property="og:url"]', setContent(canonicalUrl))
         .on('meta[name="title"]', setContent(title))
         .on('meta[name="description"]', setContent(description))
         .on('meta[property="og:title"]', setContent(title))

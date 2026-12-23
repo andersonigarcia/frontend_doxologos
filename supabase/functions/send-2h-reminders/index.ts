@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { getBrtDateTime, shiftMinutesFromNowBrt } from '../_shared/timezone.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -131,14 +132,14 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const now = new Date();
-    const twoHoursLater = new Date(now.getTime() + 2 * 60 * 60 * 1000);
-    const twoHours15Later = new Date(now.getTime() + 2.25 * 60 * 60 * 1000);
+    const startBrt = shiftMinutesFromNowBrt(120, now);
+    const endBrt = shiftMinutesFromNowBrt(135, now);
 
-    const currentDate = now.toISOString().split('T')[0];
-    const startTime = twoHoursLater.toTimeString().split(' ')[0].substring(0, 5);
-    const endTime = twoHours15Later.toTimeString().split(' ')[0].substring(0, 5);
+    const currentDate = startBrt.date;
+    const startTime = startBrt.time;
+    const endTime = endBrt.date === startBrt.date ? endBrt.time : '23:59';
 
-    console.log(`Buscando consultas entre ${startTime} e ${endTime} para hoje (${currentDate})`);
+    console.log(`Buscando consultas entre ${startTime} e ${endTime} para ${currentDate} (BRT)`);
 
     const { data: bookings, error } = await supabase
       .from('bookings')
@@ -148,7 +149,7 @@ serve(async (req) => {
         professionals ( id, name, user_id ),
         services ( id, name )
       `)
-      .eq('status', 'confirmed')
+      .in('status', ['confirmed', 'paid'])
       .eq('booking_date', currentDate)
       .gte('booking_time', startTime)
       .lte('booking_time', endTime)

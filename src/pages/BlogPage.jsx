@@ -5,6 +5,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { Calendar, User, ArrowRight, Rss } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import HomeHeader from '@/components/home/HomeHeader';
+import SiteFooter from '@/components/common/SiteFooter';
 
 // Usa instância canônica única do Supabase para evitar múltiplos GoTrueClient no browser
 
@@ -164,11 +165,7 @@ const BlogPage = () => {
         )}
       </main>
 
-      <footer className="bg-gray-900 text-white py-12 mt-auto">
-        <div className="container mx-auto px-4 text-center">
-          <p className="text-gray-400 text-sm">&copy; {new Date().getFullYear()} Doxologos. Todos os direitos reservados.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 };

@@ -1,11 +1,31 @@
 {
   "_metadata": {
-    "generated_at": "2026-10-12T18:48:13.509Z",
+    "generated_at": "2026-12-08T13:27:08.627Z",
     "supabase_url": "https://ppwjtvzrhvjinsutrjwk.supabase.co",
-    "tables_count": 57,
+    "tables_count": 62,
     "description": "Catálogo canônico de tabelas e colunas extraído via OpenAPI do PostgREST. Fonte única de verdade contra Schema Drift."
   },
   "tables": {
+    "ai_usage_ledger": {
+      "columns": [
+        "add_on_amount",
+        "billing_status",
+        "booking_id",
+        "created_at",
+        "id",
+        "is_trial",
+        "net_margin",
+        "professional_id",
+        "technical_cost"
+      ],
+      "columns_count": 9,
+      "required": [
+        "id",
+        "booking_id",
+        "professional_id"
+      ],
+      "description": ""
+    },
     "artigos": {
       "columns": [
         "author",
@@ -39,7 +59,9 @@
         "contacted_by",
         "converted_to_booking_id",
         "created_at",
+        "fbclid",
         "functional_impact",
+        "gclid",
         "id",
         "lgpd_consent",
         "max_score",
@@ -48,10 +70,16 @@
         "patient_phone",
         "score",
         "severity",
+        "source_path",
         "status",
-        "updated_at"
+        "updated_at",
+        "utm_campaign",
+        "utm_content",
+        "utm_medium",
+        "utm_source",
+        "utm_term"
       ],
-      "columns_count": 19,
+      "columns_count": 27,
       "required": [
         "id",
         "assessment_id",
@@ -209,12 +237,17 @@
     },
     "bookings": {
       "columns": [
+        "actual_duration_minutes",
         "booking_date",
         "booking_time",
         "business_model",
+        "consultation_mode",
         "created_at",
         "created_by_admin_id",
+        "fbclid",
+        "gclid",
         "id",
+        "landing_page",
         "last_payment_reminder_sent_at",
         "marketplace_payment_id",
         "meeting_id",
@@ -237,18 +270,27 @@
         "reschedule_count",
         "rescheduled_from_id",
         "service_id",
+        "session_ended_at",
+        "session_started_at",
         "session_status",
         "status",
         "updated_at",
         "upsell_sent",
         "user_id",
+        "utm_campaign",
+        "utm_content",
+        "utm_medium",
+        "utm_source",
+        "utm_term",
         "valor_consulta",
         "valor_repasse_profissional",
+        "video_room_name",
+        "video_room_url",
         "whatsapp_10min_sent_at",
         "whatsapp_1h_sent_at",
         "whatsapp_24h_sent_at"
       ],
-      "columns_count": 38,
+      "columns_count": 52,
       "required": [
         "id",
         "booking_date",
@@ -257,6 +299,48 @@
         "meeting_provider",
         "reschedule_count",
         "updated_at"
+      ],
+      "description": ""
+    },
+    "clinical_evolutions": {
+      "columns": [
+        "ai_generated_summary",
+        "approved_at",
+        "booking_id",
+        "created_at",
+        "id",
+        "patient_id",
+        "professional_id",
+        "professional_notes",
+        "status",
+        "transcript_text",
+        "updated_at"
+      ],
+      "columns_count": 11,
+      "required": [
+        "id",
+        "booking_id",
+        "patient_id",
+        "professional_id"
+      ],
+      "description": ""
+    },
+    "consultation_telemetry": {
+      "columns": [
+        "booking_id",
+        "created_at",
+        "event_type",
+        "id",
+        "metadata",
+        "participant_role",
+        "user_id"
+      ],
+      "columns_count": 7,
+      "required": [
+        "id",
+        "booking_id",
+        "participant_role",
+        "event_type"
       ],
       "description": ""
     },
@@ -463,6 +547,8 @@
         "cancelled_at",
         "data_inscricao",
         "evento_id",
+        "fbclid",
+        "gclid",
         "id",
         "patient_email",
         "patient_name",
@@ -477,11 +563,14 @@
         "status",
         "status_pagamento",
         "user_id",
+        "utm_campaign",
+        "utm_medium",
+        "utm_source",
         "valor_pago",
         "zoom_link_sent",
         "zoom_link_sent_at"
       ],
-      "columns_count": 21,
+      "columns_count": 26,
       "required": [
         "id",
         "evento_id",
@@ -686,6 +775,27 @@
         "patient_email",
         "session_date",
         "saved_at"
+      ],
+      "description": ""
+    },
+    "patient_retention_followups": {
+      "columns": [
+        "created_at",
+        "id",
+        "notes",
+        "patient_email",
+        "patient_key",
+        "status",
+        "updated_at",
+        "updated_by"
+      ],
+      "columns_count": 8,
+      "required": [
+        "id",
+        "patient_key",
+        "status",
+        "created_at",
+        "updated_at"
       ],
       "description": ""
     },
@@ -1038,6 +1148,9 @@
     },
     "professionals": {
       "columns": [
+        "ai_copilot_enabled",
+        "ai_trial_limit",
+        "ai_trial_sessions_used",
         "cnpj",
         "cpf",
         "crp",
@@ -1054,7 +1167,7 @@
         "user_id",
         "whatsapp"
       ],
-      "columns_count": 15,
+      "columns_count": 18,
       "required": [
         "id",
         "name"
@@ -1141,6 +1254,32 @@
         "srid"
       ],
       "description": ""
+    },
+    "system_error_logs": {
+      "columns": [
+        "context",
+        "created_at",
+        "error_code",
+        "id",
+        "message",
+        "service",
+        "severity",
+        "source",
+        "stack_trace",
+        "url",
+        "user_agent",
+        "user_id"
+      ],
+      "columns_count": 12,
+      "required": [
+        "id",
+        "source",
+        "service",
+        "severity",
+        "message",
+        "created_at"
+      ],
+      "description": "Logs estruturados de erros operacionais do frontend e Edge Functions"
     },
     "system_settings": {
       "columns": [

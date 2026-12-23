@@ -22,6 +22,8 @@ import {
   X,
   Check,
 } from 'lucide-react';
+import { CLINIC_CONTACT } from '@/constants/contact';
+import analytics from '@/lib/analytics';
 
 
 
@@ -222,11 +224,11 @@ const DateTimeStep = ({
 
   // Support contact handler
   const handleContactSupport = () => {
-    const whatsappNumber = '5511917287583'; // Número oficial de suporte Doxologos (DDD 11)
+    analytics.trackWhatsAppClick({ label: 'datetime_no_slots_whatsapp', source: 'datetime_step' });
     const message = encodeURIComponent(
       `Olá! Estou tentando agendar ${selectedServiceDetails?.name || 'uma consulta'} mas não encontrei horários disponíveis para ${selectedDate ? new Date(`${selectedDate}T00:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : 'a data selecionada'}. Podem me ajudar?`
     );
-    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, '_blank');
+    window.open(`https://wa.me/${CLINIC_CONTACT.whatsappNumber}?text=${message}`, '_blank');
   };
 
   return (

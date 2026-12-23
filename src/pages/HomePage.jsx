@@ -336,7 +336,7 @@ const HomePage = () => {
           {JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'MedicalBusiness',
-            '@id': 'https://doxologos.com.br/#organization',
+            '@id': 'https://doxologos.com.br/#clinic',
             name: 'Doxologos — Instituto de Cuidado Integral',
             url: 'https://doxologos.com.br',
             logo: 'https://doxologos.com.br/brand/logo-doxologos-horizontal.svg',

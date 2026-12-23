@@ -90,9 +90,28 @@ export const useFormTracking = (formName) => {
     });
   }, [formName, trackEvent]);
 
+  const trackFieldChange = useCallback((fieldName, hasValue = true) => {
+    fieldInteractions.current[fieldName] = Date.now();
+    trackEvent('form_field_change', {
+      event_category: 'Form Interaction',
+      event_label: `${formName}_${fieldName}`,
+      custom_parameter_1: hasValue ? 'filled' : 'empty'
+    });
+  }, [formName, trackEvent]);
+
+  const trackFormError = useCallback((fieldName, errorMessage = 'validation_error') => {
+    trackEvent('form_error', {
+      event_category: 'Form Interaction',
+      event_label: `${formName}_${fieldName || 'form'}`,
+      custom_parameter_1: String(errorMessage).slice(0, 100)
+    });
+  }, [formName, trackEvent]);
+
   return {
     trackFormStart,
     trackFieldInteraction,
+    trackFieldChange,
+    trackFormError,
     trackFormSubmit,
     trackFormAbandonment
   };

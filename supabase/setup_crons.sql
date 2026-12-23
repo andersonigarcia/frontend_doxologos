@@ -70,6 +70,32 @@ SELECT cron.schedule(
   $$
 );
 
+-- 6. CRON JOB: Lembretes de Pagamento Pendente (Recuperação de Abandono)
+-- Frequência: Todos os dias às 13:00 UTC (10:00 BRT)
+SELECT cron.schedule(
+  'pending-payment-reminders',
+  '0 13 * * *',
+  $$
+    SELECT net.http_post(
+      url:='https://URL_DO_SEU_PROJETO.supabase.co/functions/v1/send-pending-payment-reminders',
+      headers:='{"Content-Type": "application/json", "Authorization": "Bearer SUA_ANON_KEY"}'::jsonb
+    );
+  $$
+);
+
+-- 7. CRON JOB: Upsell Pós-Consulta (Pacote Mensal)
+-- Frequência: A cada 15 minutos
+SELECT cron.schedule(
+  'post-consultation-upsell',
+  '*/15 * * * *',
+  $$
+    SELECT net.http_post(
+      url:='https://URL_DO_SEU_PROJETO.supabase.co/functions/v1/trigger-post-consultation-upsell',
+      headers:='{"Content-Type": "application/json", "Authorization": "Bearer SUA_ANON_KEY"}'::jsonb
+    );
+  $$
+);
+
 -- =================================================================================
 -- GERENCIAMENTO: cancelar cron jobs se necessário
 -- =================================================================================
@@ -77,3 +103,5 @@ SELECT cron.schedule(
 -- SELECT cron.unschedule('lembretes-2h');
 -- SELECT cron.unschedule('retry-failed-nfse');
 -- SELECT cron.unschedule('reconcile-pending-bookings');  -- safety net
+-- SELECT cron.unschedule('pending-payment-reminders');
+-- SELECT cron.unschedule('post-consultation-upsell');

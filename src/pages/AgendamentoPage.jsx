@@ -24,12 +24,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/customSupabaseClient';
-import { createBooking, createChildBookings } from '@/services/bookingService';
+import { createBooking, createChildBookings, prepareBookingSlots } from '@/services/bookingService';
 import { useBookingTracking, useFormTracking } from '@/hooks/useAnalytics';
 import { BookingEmailManager } from '@/lib/bookingEmailManager';
 import { useComponentErrorTracking } from '@/hooks/useErrorTracking';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { secureLog } from '@/lib/secureLogger';
+import { reportOperationalError } from '@/lib/observability/sentry';
 import analytics from '@/lib/analytics';
 import { useBookingData } from '@/hooks/booking/useBookingData';
 import { usePatientForm, formatPhoneNumber, validateEmail } from '@/hooks/booking/usePatientForm';
@@ -1096,6 +1097,29 @@ const AgendamentoPage = () => {
       let userId;
       let dynamicAuthMetadata = {};
 
+      const isTransientAuthNetworkError = (err) => {
+        const msg = String(err?.message || err || '').toLowerCase();
+        return (
+          msg.includes('failed to fetch') ||
+          msg.includes('load failed') ||
+          msg.includes('networkerror') ||
+          msg.includes('network request failed') ||
+          msg.includes('fetch')
+        );
+      };
+
+      const runAuthWithRetry = async (fn) => {
+        try {
+          return await fn();
+        } catch (firstErr) {
+          if (isTransientAuthNetworkError(firstErr)) {
+            await new Promise((r) => setTimeout(r, 400));
+            return await fn();
+          }
+          throw firstErr;
+        }
+      };
+
       secureLog.info('[handleBooking] Verificando autenticação...');
 
       if (authUser) {
@@ -1103,10 +1127,29 @@ const AgendamentoPage = () => {
         secureLog.success('[handleBooking] Usuário autenticado:', userId);
       } else if (isExistingPatient) {
         secureLog.info('[handleBooking] Paciente existente - tentando login com senha informada...');
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-          email: patientData.email,
-          password: patientData.password
-        });
+        let signInData, signInError;
+        try {
+          ({ data: signInData, error: signInError } = await runAuthWithRetry(() =>
+            supabase.auth.signInWithPassword({
+              email: String(patientData.email ?? '').trim(),
+              password: patientData.password
+            })
+          ));
+        } catch (authThrown) {
+          reportOperationalError({
+            service: 'AgendamentoPage',
+            flow: 'handleBooking.signInWithPassword',
+            severity: 'error',
+            error: authThrown,
+            context: { step: 5, isExistingPatient: true },
+          });
+          toast({
+            variant: 'destructive',
+            title: 'Instabilidade na conexão ao entrar',
+            description: 'Não conseguimos conectar para validar seu acesso neste navegador. Tente novamente ou abra o link no Safari/Chrome.'
+          });
+          return;
+        }
 
         if (signInError) {
           console.error('Erro ao autenticar paciente existente:', signInError);
@@ -1128,26 +1171,67 @@ const AgendamentoPage = () => {
         });
       } else {
         secureLog.info('[handleBooking] Usuário não autenticado - criando conta com senha informada...');
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-          email: patientData.email,
-          password: patientData.password,
-          options: {
-            data: {
-              full_name: patientData.name,
-              phone: patientData.phone,
-              role: 'user'
-            },
-            emailRedirectTo: `${window.location.origin}/area-do-paciente`
-          }
-        });
+        const cleanSignupEmail = String(patientData.email ?? '').trim();
+        const cleanSignupName = String(patientData.name ?? '').trim();
+        const cleanSignupPhone = String(patientData.phone ?? '').trim();
+        let signUpData, signUpError;
+        try {
+          ({ data: signUpData, error: signUpError } = await runAuthWithRetry(() =>
+            supabase.auth.signUp({
+              email: cleanSignupEmail,
+              password: patientData.password,
+              options: {
+                data: {
+                  full_name: cleanSignupName,
+                  phone: cleanSignupPhone,
+                  role: 'user'
+                },
+                emailRedirectTo: `${window.location.origin}/area-do-paciente`
+              }
+            })
+          ));
+        } catch (signUpThrown) {
+          reportOperationalError({
+            service: 'AgendamentoPage',
+            flow: 'handleBooking.signUp',
+            severity: 'error',
+            error: signUpThrown,
+            context: { step: 5, isExistingPatient: false },
+          });
+          toast({
+            variant: 'destructive',
+            title: 'Instabilidade na conexão ao criar seu acesso',
+            description: 'Houve uma oscilação na rede ou bloqueio do navegador integrado. Tente novamente ou abra o site no Safari/Chrome.'
+          });
+          return;
+        }
 
         if (signUpError) {
           if (signUpError.message?.includes('already registered') || signUpError.message?.includes('already exists')) {
             secureLog.warn('[handleBooking] Email já cadastrado - tentando login automático...');
-            const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-              email: patientData.email,
-              password: patientData.password
-            });
+            let signInData, signInError;
+            try {
+              ({ data: signInData, error: signInError } = await runAuthWithRetry(() =>
+                supabase.auth.signInWithPassword({
+                  email: cleanSignupEmail,
+                  password: patientData.password
+                })
+              ));
+            } catch (autoLoginThrown) {
+              reportOperationalError({
+                service: 'AgendamentoPage',
+                flow: 'handleBooking.existingAutoLogin',
+                severity: 'error',
+                error: autoLoginThrown,
+                context: { step: 5 },
+              });
+              toast({
+                variant: 'destructive',
+                title: 'Instabilidade na conexão ao entrar',
+                description: 'Este e-mail já tem cadastro, mas houve oscilação na conexão. Tente novamente ou clique em "Já sou paciente".'
+              });
+              return;
+            }
 
             if (signInError) {
               console.error('Erro ao autenticar paciente já cadastrado:', signInError);
@@ -1188,7 +1272,7 @@ const AgendamentoPage = () => {
             if (!signUpData.session) {
               secureLog.info('[handleBooking] Criando sessão pós-cadastro para garantir acesso imediato...');
               const { data: autoSignInData, error: autoSignInError } = await supabase.auth.signInWithPassword({
-                email: patientData.email,
+                email: cleanSignupEmail,
                 password: patientData.password
               });
 
@@ -1255,13 +1339,15 @@ const AgendamentoPage = () => {
 
       secureLog.info('[handleBooking] Preparando dados do agendamento...');
 
-      const authMetadata = Object.keys(authUser?.user_metadata || {}).length > 0 ? authUser.user_metadata : dynamicAuthMetadata || {};
-      const normalizedPatientEmail = (patientData.email || authUser?.email || authMetadata.email || '').trim();
-      const normalizedPatientName = (patientData.name || authMetadata.full_name || authMetadata.name || '').trim();
-      const safePatientName = normalizedPatientName || (authUser?.email ? authUser.email.split('@')[0] : 'Paciente Doxologos');
-      const rawPatientPhone = (patientData.phone || authMetadata.phone || authMetadata.phone_number || '').trim();
+      const authMetadata = (authUser?.user_metadata && Object.keys(authUser.user_metadata).length > 0)
+        ? authUser.user_metadata
+        : (dynamicAuthMetadata || {});
+      const normalizedPatientEmail = String(patientData.email ?? authUser?.email ?? authMetadata.email ?? '').trim();
+      const normalizedPatientName = String(patientData.name ?? authMetadata.full_name ?? authMetadata.name ?? '').trim();
+      const safePatientName = normalizedPatientName || (authUser?.email ? String(authUser.email).split('@')[0] : 'Paciente Doxologos');
+      const rawPatientPhone = String(patientData.phone ?? authMetadata.phone ?? authMetadata.phone_number ?? '').trim();
       const safePatientPhone = rawPatientPhone ? formatPhoneNumber(rawPatientPhone) : '';
-      const safePatientCpf = (patientData.cpf || authMetadata.cpf || '').trim();
+      const safePatientCpf = String(patientData.cpf ?? authMetadata.cpf ?? '').trim();
 
 
       if (!normalizedPatientEmail || !validateEmail(normalizedPatientEmail)) {
@@ -1275,18 +1361,28 @@ const AgendamentoPage = () => {
         return;
       }
 
-      // 4. Preparar dados do agendamento
+      // 4. Preparar dados do agendamento (incluindo atribuição multicanal persistida)
+      const attribution = analytics.getAttributionParams() || {};
       const bookingData = {
         professional_id: selectedProfessional,
         service_id: selectedService,
-        booking_date: selectedDate,
-        booking_time: selectedTime,
+        booking_date: effectiveDate,
+        booking_time: effectiveTime,
         status: 'pending_payment',
         patient_name: safePatientName,
         patient_email: normalizedPatientEmail,
         patient_phone: safePatientPhone,
         valor_consulta: valorConsulta,
-        valor_repasse_profissional: valorRepasseProfissional
+        valor_repasse_profissional: valorRepasseProfissional,
+        business_model: attribution.utm_source === 'book_qrcode' ? 'livro' : 'b2c',
+        ...(attribution.utm_source ? { utm_source: attribution.utm_source } : {}),
+        ...(attribution.utm_medium ? { utm_medium: attribution.utm_medium } : {}),
+        ...(attribution.utm_campaign ? { utm_campaign: attribution.utm_campaign } : {}),
+        ...(attribution.utm_content ? { utm_content: attribution.utm_content } : {}),
+        ...(attribution.utm_term ? { utm_term: attribution.utm_term } : {}),
+        ...(attribution.fbclid ? { fbclid: attribution.fbclid } : {}),
+        ...(attribution.gclid ? { gclid: attribution.gclid } : {}),
+        ...(attribution.landing_page ? { landing_page: attribution.landing_page } : {})
       };
 
       if (supportsMeetingPlatform) {
@@ -1321,11 +1417,47 @@ const AgendamentoPage = () => {
         has_meeting_start_url: !!bookingData.meeting_start_url
       });
 
+      // 4.9. Verificar disponibilidade real e cancelar eventuais pendências antigas do mesmo paciente no(s) horário(s)
+      const slotsToReserve = selectedSlots.length > 1
+        ? selectedSlots
+        : [{ date: effectiveDate, time: effectiveTime }];
+
+      try {
+        await prepareBookingSlots({
+          professionalId: selectedProfessional,
+          slots: slotsToReserve,
+          userId,
+          patientEmail: normalizedPatientEmail,
+        });
+      } catch (slotError) {
+        if (slotError?.code === 'SLOT_CONFLICT') {
+          toast({
+            variant: 'destructive',
+            title: 'Horário indisponível',
+            description: slotError.message,
+          });
+          setStep(3);
+          return;
+        }
+        throw slotError;
+      }
+
       // 5. Se houver mais de 1 slot no carrinho, criar registro em public.packages e agendamentos filhos
       if (selectedSlots.length > 1) {
-        secureLog.info('Criando pacote para', selectedSlots.length, 'sessões...');
+        const uniqueSlots = [];
+        const seenSlotKeys = new Set();
+        for (const slot of selectedSlots) {
+          if (!slot?.date || !slot?.time) continue;
+          const slotKey = `${slot.date}|${slot.time}`;
+          if (!seenSlotKeys.has(slotKey)) {
+            seenSlotKeys.add(slotKey);
+            uniqueSlots.push(slot);
+          }
+        }
+
+        secureLog.info('Criando pacote para', uniqueSlots.length, 'sessões...');
         const servicePrice = parseFloat(serviceDetails?.price || 150);
-        const totalSessions = selectedSlots.length;
+        const totalSessions = uniqueSlots.length;
         const grossAmount = servicePrice * totalSessions;
         const repasseTotal = (servicePrice * 0.60) * totalSessions;
         const platformFeeTotal = (servicePrice * 0.40) * totalSessions;
@@ -1345,18 +1477,42 @@ const AgendamentoPage = () => {
 
         if (pkgError) {
           console.error('❌ Erro ao criar pacote:', pkgError);
+          toast({
+            variant: 'destructive',
+            title: 'Não foi possível criar seu pacote',
+            description: 'Tente novamente em instantes ou entre em contato com nossa equipe.'
+          });
+          return;
         } else if (pkgRecord) {
           secureLog.success('Pacote criado com sucesso:', pkgRecord.id);
 
           // Criar agendamentos filhos vinculados ao package_id
-          const childBookings = selectedSlots.map(slot => ({
+          const childBookings = uniqueSlots.map(slot => ({
             ...bookingData,
             booking_date: slot.date,
             booking_time: slot.time,
             package_id: pkgRecord.id
           }));
 
-          await createChildBookings(childBookings);
+          try {
+            await createChildBookings(childBookings);
+          } catch (childErr) {
+            console.error('❌ Erro ao criar sessões do pacote:', childErr);
+            reportOperationalError({
+              service: 'AgendamentoPage',
+              flow: 'handleBooking.createChildBookings',
+              severity: 'critical',
+              error: childErr,
+              context: { packageId: pkgRecord.id, professionalId: selectedProfessional, serviceId: selectedService },
+              userId,
+            });
+            toast({
+              variant: 'destructive',
+              title: 'Não foi possível reservar os horários do pacote',
+              description: 'Ocorreu uma oscilação ao gravar as sessões. Tente novamente ou fale com nossa equipe no WhatsApp.'
+            });
+            return;
+          }
 
           // Registrar etapa de funil: booking criado para pacote
           try {
@@ -1425,6 +1581,27 @@ const AgendamentoPage = () => {
 
       const bookingId = bookingInsertData?.id;
 
+      // Vincular eventual lead de autoavaliação (assessment_leads.converted_to_booking_id) via RPC segura
+      if (bookingId && (assessmentParam || normalizedPatientEmail)) {
+        try {
+          Promise.resolve(
+            supabase.rpc('link_assessment_lead_booking', {
+              p_assessment_id: assessmentParam || null,
+              p_patient_email: normalizedPatientEmail,
+              p_booking_id: bookingId
+            })
+          )
+            .then(({ error: rpcErr }) => {
+              if (rpcErr) {
+                secureLog.warn('link_assessment_lead_booking RPC não aplicada/ignorada:', rpcErr.message);
+              }
+            })
+            .catch(() => {});
+        } catch {
+          // ignore non-critical lead linking errors
+        }
+      }
+
       // 5.5. Enviar email de confirmação do agendamento
       try {
         secureLog.info('Preparando envio de email de confirmação...');
@@ -1437,8 +1614,8 @@ const AgendamentoPage = () => {
           patient_phone: safePatientPhone,
           service_name: serviceDetails?.name || 'Consulta',
           professional_name: professionalDetails?.name || 'Profissional',
-          appointment_date: selectedDate,
-          appointment_time: selectedTime,
+          appointment_date: effectiveDate,
+          appointment_time: effectiveTime,
           status: 'pending',
           meeting_link: bookingInsertData?.meeting_link,
           meeting_password: bookingInsertData?.meeting_password,
@@ -1484,6 +1661,8 @@ const AgendamentoPage = () => {
           booking_id: bookingId,
           professional_id: selectedProfessional,
           service_id: selectedService,
+          ...(specialtyParam ? { specialty: specialtyParam } : {}),
+          ...(assessmentParam ? { assessment_id: assessmentParam } : {}),
           value: valorConsulta
         });
         analytics.trackFunnelStep('booking', 4, {
@@ -1501,10 +1680,43 @@ const AgendamentoPage = () => {
 
     } catch (error) {
       console.error('Erro geral no processo de agendamento:', error);
+      const rawErrMsg = String(error?.message || error || '').toLowerCase();
+      const isNetworkOrWebView =
+        rawErrMsg.includes('failed to fetch') ||
+        rawErrMsg.includes('load failed') ||
+        rawErrMsg.includes('networkerror') ||
+        rawErrMsg.includes('network request failed');
+
+      try {
+        trackAsyncError(error instanceof Error ? error : new Error(String(error)), 'handleBooking');
+      } catch {
+        // ignore
+      }
+      reportOperationalError({
+        service: 'AgendamentoPage',
+        flow: 'handleBooking',
+        severity: 'critical',
+        error,
+        context: {
+          step,
+          professionalId: selectedProfessional || null,
+          serviceId: selectedService || null,
+          bookingDate: effectiveDate || null,
+          bookingTime: effectiveTime || null,
+          slotsCount: selectedSlots?.length || 0,
+          isAuthenticated: Boolean(authUser),
+          isExistingPatient: Boolean(isExistingPatient),
+          isNetworkOrWebView,
+        },
+        userId: authUser?.id || null,
+      });
+
       toast({
         variant: 'destructive',
-        title: 'Erro inesperado no agendamento',
-        description: 'Nossa equipe foi notificada. Atualize a página e tente novamente ou entre em contato para concluir o atendimento.'
+        title: isNetworkOrWebView ? 'Instabilidade na conexão' : 'Erro inesperado no agendamento',
+        description: isNetworkOrWebView
+          ? 'Não conseguimos completar a conexão neste navegador. Tente novamente ou abra o site no Safari/Chrome.'
+          : 'Nossa equipe foi notificada. Atualize a página e tente novamente ou entre em contato para concluir o atendimento.'
       });
     } finally {
       setIsSubmitting(false);
@@ -1559,6 +1771,7 @@ const AgendamentoPage = () => {
             onNext={() => { trackBookingStep(3, { step_name: 'datetime_step', professionalId: selectedProfessional, serviceId: selectedService }); setStep(3); }}
             availability={availability}
             minBookingAdvanceHours={minBookingAdvanceHours}
+            initialSpecialty={specialtyParam}
             displayMode="professional-only"
           />
         );

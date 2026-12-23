@@ -2,6 +2,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 
 const CLEAN_CONTENT_REGEX = {
   comments: /\/\*[\s\S]*?\*\/|\/\/.*$/gm,
@@ -18,13 +19,10 @@ const CLEAN_CONTENT_REGEX = {
 };
 
 const EXTRACTION_REGEX = {
-  route: /<Route\s+[^>]*>/g,
-  path: /path=["']([^"']+)["']/,
-  element: /element=\{<(\w+)[^}]*\/?\s*>\}/,
   helmet: /<Helmet[^>]*?>([\s\S]*?)<\/Helmet>/i,
   helmetTest: /<Helmet[\s\S]*?<\/Helmet>/i,
-  title: /<title[^>]*?>\s*(.*?)\s*<\/title>/i,
-  description: /<meta\s+name=["']description["']\s+content=["'](.*?)["']/i
+  title: /<title[^>]*?>([\s\S]*?)<\/title>/i,
+  description: /<meta[^>]*?name=["']description["'][^>]*?content=["']([\s\S]*?)["'][^>]*?>|<meta[^>]*?content=["']([\s\S]*?)["'][^>]*?name=["']description["'][^>]*?>/i
 };
 
 function cleanContent(content) {
@@ -47,31 +45,59 @@ function cleanText(text) {
     .trim();
 }
 
+const PRIVATE_ROUTE_PREFIXES = [
+  '/admin',
+  '/profissional',
+  '/paciente',
+  '/area-do-paciente',
+  '/faturamento-mensal',
+  '/criar-usuarios',
+  '/pagamento-simulado',
+  '/sala-espera',
+  '/minhas-inscricoes',
+  '/checkout',
+  '/redefinir-senha',
+  '/recuperar-senha'
+];
+
+function isPublicRoute(routePath) {
+  if (!routePath || routePath === '*' || routePath.includes(':')) return false;
+  return !PRIVATE_ROUTE_PREFIXES.some((prefix) => routePath.startsWith(prefix));
+}
+
 function extractRoutes(appJsxPath) {
   if (!fs.existsSync(appJsxPath)) return new Map();
 
   try {
     const content = fs.readFileSync(appJsxPath, 'utf8');
     const routes = new Map();
-    const routeMatches = [...content.matchAll(EXTRACTION_REGEX.route)];
-    
-    for (const match of routeMatches) {
-      const routeTag = match[0];
-      const pathMatch = routeTag.match(EXTRACTION_REGEX.path);
-      const elementMatch = routeTag.match(EXTRACTION_REGEX.element);
-      const isIndex = routeTag.includes('index');
-      
-      if (elementMatch) {
-        const componentName = elementMatch[1];
-        let routePath;
-        
-        if (isIndex) {
-          routePath = '/';
-        } else if (pathMatch) {
-          routePath = pathMatch[1].startsWith('/') ? pathMatch[1] : `/${pathMatch[1]}`;
-        }
-        
-        routes.set(componentName, routePath);
+    const routeStartPattern = /<Route\s+path=["']([^"']+)["']\s+element=\{/g;
+
+    for (const match of content.matchAll(routeStartPattern)) {
+      const rawPath = match[1];
+      if (!isPublicRoute(rawPath)) continue;
+
+      let idx = match.index + match[0].length;
+      let depth = 1;
+      while (idx < content.length && depth > 0) {
+        if (content[idx] === '{') depth++;
+        else if (content[idx] === '}') depth--;
+        idx++;
+      }
+      const elementBody = content.slice(match.index + match[0].length, idx - 1);
+      if (elementBody.includes('<Navigate')) continue;
+      if (elementBody.includes('<ProtectedRoute')) continue;
+
+      const componentMatches = [...elementBody.matchAll(/<([A-Z]\w*)\b/g)]
+        .map((m) => m[1])
+        .filter((name) => name !== 'PageErrorBoundary' && name !== 'ProtectedRoute');
+
+      const componentName = componentMatches[0];
+      if (!componentName) continue;
+
+      const normalizedPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+      if (!routes.has(componentName)) {
+        routes.set(componentName, normalizedPath);
       }
     }
 
@@ -82,16 +108,13 @@ function extractRoutes(appJsxPath) {
 }
 
 function findReactFiles(dir) {
-  return fs.readdirSync(dir).map(item => path.join(dir, item));
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(jsx|tsx|js)$/.test(entry.name))
+    .map((entry) => path.join(dir, entry.name));
 }
 
 function extractHelmetData(content, filePath, routes) {
-  const cleanedContent = cleanContent(content);
-  
-  if (!EXTRACTION_REGEX.helmetTest.test(cleanedContent)) {
-    return null;
-  }
-  
   const helmetMatch = content.match(EXTRACTION_REGEX.helmet);
   if (!helmetMatch) return null;
   
@@ -100,17 +123,18 @@ function extractHelmetData(content, filePath, routes) {
   const descMatch = helmetContent.match(EXTRACTION_REGEX.description);
   
   const title = cleanText(titleMatch?.[1]);
-  const description = cleanText(descMatch?.[1]);
+  const description = cleanText(descMatch?.[1] || descMatch?.[2]);
   
   const fileName = path.basename(filePath, path.extname(filePath));
-  const url = routes.length && routes.has(fileName) 
-    ? routes.get(fileName) 
-    : generateFallbackUrl(fileName);
+  if (!routes.size || !routes.has(fileName)) {
+    return null;
+  }
+  const url = routes.get(fileName);
   
   return {
     url,
-    title: title || 'Untitled Page',
-    description: description || 'No description available'
+    title: title || fileName.replace(/Page$/, ''),
+    description: (description || 'Atendimento psicológico online Doxologos').replace(/\s+/g, ' ').trim()
   };
 }
 
@@ -174,7 +198,9 @@ function main() {
   fs.writeFileSync(outputPath, llmsTxtContent, 'utf8');
 }
 
-const isMainModule = import.meta.url === `file://${process.argv[1]}`;
+const isMainModule = process.argv[1]
+  ? import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+  : false;
 
 if (isMainModule) {
   main();

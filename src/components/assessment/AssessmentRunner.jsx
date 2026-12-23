@@ -148,7 +148,9 @@ const AssessmentRunner = ({ assessment }) => {
             <CheckCircle2 className="w-5 h-5 text-[#1b3c37] shrink-0 mt-0.5" />
             <div>
               <div className="text-xs font-bold text-gray-900">Validação Científica</div>
-              <div className="text-xs text-gray-500">Padrão clínico GAD-7</div>
+              <div className="text-xs text-gray-500">
+                {assessment.shortName ? `Padrão clínico ${assessment.shortName}` : 'Escala clínica validada'}
+              </div>
             </div>
           </div>
 

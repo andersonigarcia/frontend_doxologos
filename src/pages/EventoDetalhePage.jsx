@@ -12,6 +12,7 @@ import emailService from '@/lib/emailService';
 import emailTemplates from '@/lib/emailTemplates'; // NOVO: Templates para eventos
 import { logger } from '@/lib/logger.js';
 import DoxologosLogo from '@/components/brand/DoxologosLogo';
+import analytics from '@/lib/analytics';
 
 const EventoDetalhePage = () => {
     const { slug } = useParams();
@@ -337,6 +338,14 @@ const EventoDetalhePage = () => {
             // ========================================
             // REGISTRAR INSCRIÇÃO NO EVENTO (RESERVA ATÔMICA)
             // ========================================
+            const attribution = analytics.getAttributionParams() || {};
+            const attributionFields = {
+                ...(attribution.utm_source ? { utm_source: attribution.utm_source } : {}),
+                ...(attribution.utm_medium ? { utm_medium: attribution.utm_medium } : {}),
+                ...(attribution.utm_campaign ? { utm_campaign: attribution.utm_campaign } : {}),
+                ...(attribution.fbclid ? { fbclid: attribution.fbclid } : {}),
+                ...(attribution.gclid ? { gclid: attribution.gclid } : {}),
+            };
             let inscricao;
 
             const { data: rpcResult, error: rpcError } = await supabase.rpc('reserve_event_spot', {
@@ -356,6 +365,14 @@ const EventoDetalhePage = () => {
                     });
                     setIsProcessing(false);
                     return;
+                }
+
+                // Persistir atribuição UTM na inscrição recém-reservada (não-bloqueante)
+                if (Object.keys(attributionFields).length > 0 && rpcResult.inscricao_id) {
+                    await supabase
+                        .from('inscricoes_eventos')
+                        .update(attributionFields)
+                        .eq('id', rpcResult.inscricao_id);
                 }
 
                 // Buscar o registro da inscrição criada/existente
@@ -401,7 +418,8 @@ const EventoDetalhePage = () => {
                         patient_email: trimmedEmail,
                         status: statusInicial,
                         payment_status: paymentStatusInicial,
-                        valor_pago: event.valor || 0
+                        valor_pago: event.valor || 0,
+                        ...attributionFields
                     }
                 ]).select();
 
@@ -415,6 +433,15 @@ const EventoDetalhePage = () => {
             }
 
             logger.success('EventoDetalhePage.handleRegistration:inscricao-created', buildLogContext({ inscricaoId: inscricao.id }));
+            try {
+                analytics.trackLeadCaptured({
+                    source: `evento_${slug || 'workshop'}`,
+                    leadType: 'evento',
+                    value: Number(event?.valor || 0)
+                });
+            } catch {
+                // non-critical
+            }
 
             // ========================================
             // ENVIAR EMAIL BASEADO NO TIPO DE EVENTO

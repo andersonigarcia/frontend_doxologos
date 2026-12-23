@@ -780,6 +780,7 @@ export function computeChannelAcquisition(bookings = []) {
     const channelMap = {
         b2c: { channel: 'B2C (Pacientes Diretos)', count: 0, revenue: 0 },
         b2b: { channel: 'B2B (Empresas & Convênios)', count: 0, revenue: 0 },
+        ads: { channel: 'Tráfego Pago (Google / Meta Ads)', count: 0, revenue: 0 },
         livro: { channel: 'Leitores do Livro', count: 0, revenue: 0 },
         eventos: { channel: 'Workshops & Eventos', count: 0, revenue: 0 },
         outros: { channel: 'Orgânico / Direto', count: 0, revenue: 0 }
@@ -788,14 +789,26 @@ export function computeChannelAcquisition(bookings = []) {
     list.forEach(b => {
         const isRealized = REALIZED_STATUSES.includes((b.status || '').toLowerCase());
         const model = (b.business_model || '').toLowerCase();
+        const utmSource = (b.utm_source || '').toLowerCase();
+        const utmMedium = (b.utm_medium || '').toLowerCase();
         const value = Number(b.valor_consulta ?? b?.service?.price ?? 0);
 
         let key = 'outros';
         if (model.includes('b2b') || model.includes('empresa')) key = 'b2b';
-        else if (model.includes('b2c')) key = 'b2c';
-        else if (model.includes('livro') || b.book_resource_id) key = 'livro';
-        else if (model.includes('evento') || b.event_id) key = 'eventos';
-        else key = 'b2c';
+        else if (model.includes('livro') || utmSource.includes('book_qrcode')) key = 'livro';
+        else if (model.includes('evento')) key = 'eventos';
+        else if (
+            b.gclid ||
+            b.fbclid ||
+            utmMedium.includes('cpc') ||
+            utmMedium.includes('paid') ||
+            utmSource.includes('meta') ||
+            utmSource.includes('facebook') ||
+            utmSource.includes('instagram') ||
+            utmSource.includes('google_ads')
+        ) {
+            key = 'ads';
+        } else if (model.includes('b2c')) key = 'b2c';
 
         channelMap[key].count += 1;
         if (isRealized) {

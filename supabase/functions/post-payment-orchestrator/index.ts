@@ -19,6 +19,117 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+async function sha256Hex(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(value.trim().toLowerCase());
+  const hashBuffer = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function dispatchServerSideConversions(booking: any) {
+  const value = Number(booking?.valor_consulta || 0);
+  const currency = 'BRL';
+  const eventId = String(booking?.id || '');
+  const results: Record<string, string> = {};
+
+  // 1. Meta Conversions API (opcional — requer META_PIXEL_ID e META_CAPI_ACCESS_TOKEN)
+  const metaPixelId = Deno.env.get('META_PIXEL_ID') || Deno.env.get('VITE_META_PIXEL_ID');
+  const metaToken = Deno.env.get('META_CAPI_ACCESS_TOKEN');
+  if (metaPixelId && metaToken && eventId) {
+    try {
+      const userData: Record<string, any> = {};
+      if (booking?.patient_email) {
+        userData.em = [await sha256Hex(String(booking.patient_email))];
+      }
+      if (booking?.patient_phone) {
+        const cleanPhone = String(booking.patient_phone).replace(/\D/g, '');
+        if (cleanPhone) {
+          const e164 = cleanPhone.startsWith('55') ? cleanPhone : `55${cleanPhone}`;
+          userData.ph = [await sha256Hex(e164)];
+        }
+      }
+      const capiPayload = {
+        data: [
+          {
+            event_name: 'Purchase',
+            event_time: Math.floor(Date.now() / 1000),
+            event_id: eventId,
+            action_source: 'website',
+            event_source_url: 'https://doxologos.com.br/checkout/success',
+            user_data: userData,
+            custom_data: {
+              currency,
+              value,
+              content_type: 'product',
+              content_ids: [String(booking?.service_id || 'consulta')],
+              order_id: eventId,
+            },
+          },
+        ],
+      };
+
+      const capiRes = await fetch(
+        `https://graph.facebook.com/v20.0/${metaPixelId}/events?access_token=${encodeURIComponent(metaToken)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(capiPayload),
+          signal: AbortSignal.timeout(4000),
+        }
+      );
+      results.meta_capi = capiRes.ok ? 'sent' : `http_${capiRes.status}`;
+    } catch (capiErr) {
+      console.warn('[Orchestrator] Meta CAPI erro (non-fatal):', capiErr);
+      results.meta_capi = 'error';
+    }
+  } else {
+    results.meta_capi = 'not_configured';
+  }
+
+  // 2. GA4 Measurement Protocol (opcional — requer GA4_MEASUREMENT_ID e GA4_API_SECRET)
+  const ga4MeasurementId = Deno.env.get('GA4_MEASUREMENT_ID') || Deno.env.get('VITE_GA_MEASUREMENT_ID');
+  const ga4ApiSecret = Deno.env.get('GA4_API_SECRET');
+  if (ga4MeasurementId && ga4ApiSecret && eventId) {
+    try {
+      const clientId = booking?.user_id ? String(booking.user_id) : `srv.${eventId}`;
+      const ga4Res = await fetch(
+        `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(ga4MeasurementId)}&api_secret=${encodeURIComponent(ga4ApiSecret)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            client_id: clientId,
+            events: [
+              {
+                name: 'purchase',
+                params: {
+                  transaction_id: eventId,
+                  booking_id: eventId,
+                  currency,
+                  value,
+                  service_id: String(booking?.service_id || 'consulta'),
+                  professional_id: String(booking?.professional_id || 'clinic'),
+                  engagement_time_msec: 1,
+                },
+              },
+            ],
+          }),
+          signal: AbortSignal.timeout(4000),
+        }
+      );
+      results.ga4_mp = ga4Res.ok ? 'sent' : `http_${ga4Res.status}`;
+    } catch (ga4Err) {
+      console.warn('[Orchestrator] GA4 MP erro (non-fatal):', ga4Err);
+      results.ga4_mp = 'error';
+    }
+  } else {
+    results.ga4_mp = 'not_configured';
+  }
+
+  return results;
+}
+
 // ─── Templates de Email ──────────────────────────────────────────────────────
 
 function maskEmail(email?: string): string {
@@ -465,6 +576,14 @@ Deno.serve(async (req: Request) => {
     } else {
       console.log('[Orchestrator] WhatsApp desativado (WHATSAPP_BOOKING_CONFIRMATION=false). Apenas email enviado.');
       results.patient_whatsapp = 'disabled';
+    }
+
+    // ── 6.5 Conversões Server-Side (Meta CAPI + GA4 Measurement Protocol) ─
+    try {
+      const s2sResults = await dispatchServerSideConversions(booking);
+      Object.assign(results, s2sResults);
+    } catch (s2sErr) {
+      console.warn('[Orchestrator] Conversão server-side erro (non-fatal):', s2sErr);
     }
 
     // ── 7. Determinar status final da notificação ──────────────────────────

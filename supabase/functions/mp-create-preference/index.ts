@@ -318,9 +318,16 @@ Deno.serve(async (req) => {
       wallet_balance_used: walletUsedAmount,
       currency: 'BRL',
       payer_email: payerData.email,
+      external_reference: externalReference,
       payment_url: mpJson.init_point,
       qr_code: mpJson.qr_code,
       qr_code_base64: mpJson.qr_code_base64,
+      metadata: {
+        integration_type: 'checkout_pro_preference',
+        ...(package_id ? { package_id } : {}),
+        ...(booking_id ? { booking_id } : {}),
+        ...(inscricao_id ? { inscricao_id } : {}),
+      },
       raw_payload: mpJson
     };
 
@@ -350,10 +357,8 @@ Deno.serve(async (req) => {
         }
     }
 
-    // Adicionar package_id, booking_id ou inscricao_id dependendo do tipo
-    if (package_id) {
-      paymentRecord.package_id = package_id;
-    } else if (booking_id) {
+    // Adicionar booking_id ou inscricao_id (package_id é preservado em external_reference e metadata)
+    if (booking_id) {
       paymentRecord.booking_id = booking_id;
     } else if (inscricao_id) {
       paymentRecord.inscricao_id = inscricao_id;
