@@ -71,8 +71,10 @@ const fetchAllProfessionals = async () => {
     });
   }
 
-  // 4. Filtra apenas quem tem agenda
-  let activeProfs = (profsData || []).filter(p => availableProfIds.has(p.id));
+  // 4. Filtra apenas profissionais ativos que possuem agenda disponível
+  let activeProfs = (profsData || []).filter(
+    (p) => (!p.status || p.status === 'active') && availableProfIds.has(p.id)
+  );
 
   // 5. Embaralha de forma randômica (Fisher-Yates shuffle)
   for (let i = activeProfs.length - 1; i > 0; i--) {

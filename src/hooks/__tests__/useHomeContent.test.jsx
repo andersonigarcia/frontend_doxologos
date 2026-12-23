@@ -21,8 +21,9 @@ const homeFixtures = {
     data_inicio: new Date(now + 60 * 60 * 1000).toISOString()
   },
   professionals: [
-    { id: 'prof-2', name: 'Beatriz' },
-    { id: 'prof-1', name: 'Ana' }
+    { id: 'prof-2', name: 'Beatriz', status: 'active' },
+    { id: 'prof-1', name: 'Ana', status: 'active' },
+    { id: 'prof-3', name: 'Suspenso', status: 'suspended' }
   ],
   eventProfessionals: [{ id: 'prof-1', name: 'Ana' }],
   reviews: [
@@ -79,7 +80,8 @@ const registerHomeSuccessHandlers = () => {
     ...respondWithJson('reviews', homeFixtures.reviews),
     ...respondWithJson('availability', [
       { professional_id: 'prof-1', available_times: ['09:00'] },
-      { professional_id: 'prof-2', available_times: ['10:00'] }
+      { professional_id: 'prof-2', available_times: ['10:00'] },
+      { professional_id: 'prof-3', available_times: ['11:00'] }
     ])
   );
 };
