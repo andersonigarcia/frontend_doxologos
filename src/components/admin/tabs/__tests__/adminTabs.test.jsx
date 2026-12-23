@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import {
     AdminServicesTab,
@@ -14,6 +14,11 @@ import {
     AdminProfessionalsTab,
     AdminBookingsTab
 } from '../index';
+import {
+    formatBookingCurrency,
+    formatBookingTimeLabel,
+    normalizeTimeForInput
+} from '../AdminBookingsTab';
 
 jest.mock('@/lib/customSupabaseClient', () => ({
     supabase: {
@@ -145,6 +150,55 @@ describe('Admin Modular Tabs (Onda 4 Architecture Deconstruction)', () => {
             );
             expect(screen.getByText('Ana Silva')).toBeInTheDocument();
             expect(screen.getAllByText('Confirmado').length).toBeGreaterThan(0);
+            expect(screen.getAllByText('R$ 180,00').length).toBeGreaterThan(0);
+            expect(screen.getByText('14:00h')).toBeInTheDocument();
+            expect(screen.getByLabelText('Alterar status de Ana Silva')).toHaveValue('confirmed');
+        });
+
+        it('deve formatar moeda e horário de agendamentos com fallback seguro quando horário estiver ausente', () => {
+            expect(formatBookingCurrency(150)).toBe('R$ 150,00');
+            expect(normalizeTimeForInput('19:00:00')).toBe('19:00');
+            expect(normalizeTimeForInput(null)).toBe('');
+            expect(formatBookingTimeLabel('19:00:00')).toBe('19:00h');
+            expect(formatBookingTimeLabel('')).toBe('Sem horário');
+
+            render(
+                <MemoryRouter>
+                    <AdminBookingsTab
+                        bookings={[
+                            {
+                                id: 'bk-no-time',
+                                patient_name: 'Marilia Gabriella',
+                                booking_date: '2026-12-28',
+                                booking_time: '',
+                                status: 'confirmed',
+                                valor_consulta: 150,
+                                valor_repasse_profissional: 90,
+                                meeting_link: 'https://meet.google.com/abc-defg-hij',
+                                service_id: 's1',
+                                professional_id: 'p1'
+                            }
+                        ]}
+                        services={[{ id: 's1', name: 'Psicoterapia Individual' }]}
+                        professionals={[{ id: 'p1', name: 'Aline Amorim' }]}
+                        userRole="admin"
+                        onRefresh={jest.fn()}
+                    />
+                </MemoryRouter>
+            );
+
+            expect(screen.getByText('Sem horário')).toBeInTheDocument();
+
+            fireEvent.click(screen.getByLabelText('Editar Agendamento'));
+
+            expect(screen.getByText('Editar Agendamento')).toBeInTheDocument();
+            expect(screen.getByText('Taxa da Plataforma: R$ 60,00')).toBeInTheDocument();
+            expect(screen.getByDisplayValue('https://meet.google.com/abc-defg-hij')).toBeInTheDocument();
+            expect(screen.getByText('Horário não definido — selecione antes de salvar.')).toBeInTheDocument();
+
+            const saveButton = screen.getByRole('button', { name: /Salvar Alterações/i });
+            expect(saveButton.className).toMatch(/rounded-full/);
+            expect(saveButton.className).toMatch(/px-6/);
         });
 
         it('deve renderizar AdminProfessionalsTab em modo editável apenas para o próprio profissional autenticado', () => {
