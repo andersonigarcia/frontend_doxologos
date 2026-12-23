@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, Trash2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 
@@ -12,7 +12,7 @@ const ConfirmDialog = ({
   warningMessage, 
   confirmText = "Confirmar", 
   cancelText = "Cancelar",
-  type = "danger" // danger, warning, info
+  type = "danger" // danger, warning, info, success
 }) => {
   const getIcon = () => {
     switch (type) {
@@ -20,6 +20,8 @@ const ConfirmDialog = ({
         return <Trash2 className="w-6 h-6 text-red-500" />;
       case 'warning':
         return <AlertTriangle className="w-6 h-6 text-yellow-500" />;
+      case 'success':
+        return <CheckCircle2 className="w-6 h-6 text-emerald-600" />;
       default:
         return <AlertTriangle className="w-6 h-6 text-blue-500" />;
     }
@@ -31,6 +33,8 @@ const ConfirmDialog = ({
         return "bg-red-600 hover:bg-red-700";
       case 'warning':
         return "bg-yellow-600 hover:bg-yellow-700";
+      case 'success':
+        return "bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1]";
       default:
         return "bg-blue-600 hover:bg-blue-700";
     }

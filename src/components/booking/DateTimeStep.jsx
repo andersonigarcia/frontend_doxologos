@@ -144,6 +144,9 @@ const DateTimeStep = ({
       if (!isDateDisabled(checkDate)) {
         const dateString = formatDateToString(checkDate);
         onSelectDate?.(dateString);
+        if (bookingMode === 'single') {
+          onClearSlots?.();
+        }
 
         // Scroll to time slots after a brief delay
         setTimeout(() => {
@@ -165,6 +168,9 @@ const DateTimeStep = ({
   // Handler de seleção de dia com auto-scroll suave para horários no mobile
   const handleSelectDay = (dateString) => {
     onSelectDate?.(dateString);
+    if (bookingMode === 'single') {
+      onClearSlots?.();
+    }
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
       setTimeout(() => {
         const timesSection = document.getElementById('available-times-section') || document.getElementById('available-times-label');

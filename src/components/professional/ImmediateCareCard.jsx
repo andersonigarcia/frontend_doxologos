@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
-    Video, FileText, MessageCircle, Clock, Calendar, CheckCircle,
-    ArrowRight, UserCheck, CalendarPlus, Play, Pause, RotateCcw
+    Video, FileText, MessageCircle, Clock, Calendar, CheckCircle, CheckCircle2,
+    ArrowRight, UserCheck, CalendarPlus, Play, Pause, RotateCcw, Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -14,7 +14,9 @@ export function ImmediateCareCard({
     appointment,
     onOpenProntuario,
     onViewAllBookings,
-    onOpenScheduleNext
+    onOpenScheduleNext,
+    onCompleteAppointment,
+    isCompleting = false
 }) {
     const [timerSeconds, setTimerSeconds] = useState(0);
     const [isTimerRunning, setIsTimerRunning] = useState(false);
@@ -72,6 +74,7 @@ export function ImmediateCareCard({
     const serviceName = appointment.service?.name || 'Consulta Psicológica';
     const meetingUrl = `/sala-espera/${appointment.id}`;
     const publicRoomUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}${meetingUrl}`;
+    const canComplete = Boolean(onCompleteAppointment && ['confirmed', 'paid'].includes(appointment.status));
 
     // WhatsApp quick reminder
     const whatsappText = encodeURIComponent(
@@ -206,6 +209,25 @@ export function ImmediateCareCard({
                     <span>Evolução Clínica / Prontuário</span>
                 </Button>
             </div>
+
+            {canComplete && (
+                <div className="pt-3">
+                    <Button
+                        type="button"
+                        onClick={() => onCompleteAppointment(appointment)}
+                        disabled={isCompleting}
+                        variant="outline"
+                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border-emerald-300 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-900 font-bold text-sm shadow-xs transition-all duration-150 active:scale-[0.98] min-h-[44px]"
+                    >
+                        {isCompleting ? (
+                            <Loader2 className="w-4 h-4 animate-spin text-emerald-700 shrink-0" />
+                        ) : (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                        )}
+                        <span>Confirmar Atendimento Concluído</span>
+                    </Button>
+                </div>
+            )}
         </div>
     );
 }

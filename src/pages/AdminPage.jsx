@@ -1287,8 +1287,8 @@ const AdminPage = () => {
                 return;
             }
 
-            if (newStatus === 'completed' && bookingData.status !== 'confirmed') {
-                toast({ variant: 'destructive', title: 'Conclua apenas após confirmação', description: 'Uma consulta só pode ser concluída depois de confirmada.' });
+            if (newStatus === 'completed' && !['confirmed', 'paid'].includes(bookingData.status)) {
+                toast({ variant: 'destructive', title: 'Conclua apenas após confirmação', description: 'Uma consulta só pode ser concluída depois de confirmada ou paga.' });
                 return;
             }
         }

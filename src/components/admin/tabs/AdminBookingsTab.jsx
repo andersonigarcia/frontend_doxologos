@@ -351,11 +351,11 @@ export function AdminBookingsTab({
                 return;
             }
 
-            if (newStatus === 'completed' && bookingData.status !== 'confirmed') {
+            if (newStatus === 'completed' && !['confirmed', 'paid'].includes(bookingData.status)) {
                 toast({
                     variant: 'destructive',
                     title: 'Conclua apenas após confirmação',
-                    description: 'Uma consulta só pode ser concluída depois de confirmada.'
+                    description: 'Uma consulta só pode ser concluída depois de confirmada ou paga.'
                 });
                 return;
             }

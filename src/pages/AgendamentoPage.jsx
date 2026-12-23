@@ -1034,10 +1034,16 @@ const AgendamentoPage = () => {
       return;
     }
 
-    const effectiveDate = selectedDate || (selectedSlots.length > 0 ? selectedSlots[0].date : '');
-    const effectiveTime = selectedTime || (selectedSlots.length > 0 ? selectedSlots[0].time : '');
+    // Garante pareamento coerente entre data e horário (nunca mistura data de um dia com horário de outro)
+    const hasExplicitSelection = Boolean(selectedDate && selectedTime);
+    const matchingSelectedSlot = selectedDate
+      ? selectedSlots.find((s) => s?.date === selectedDate && s?.time)
+      : null;
+    const primarySlot = matchingSelectedSlot || (selectedSlots.length > 0 ? selectedSlots[0] : null);
+    const effectiveDate = hasExplicitSelection ? selectedDate : (primarySlot?.date || '');
+    const effectiveTime = hasExplicitSelection ? selectedTime : (primarySlot?.time || '');
 
-    if (!effectiveDate || !effectiveTime) {
+    if (!effectiveDate || !effectiveTime || !/^\d{1,2}:\d{2}(:\d{2})?$/.test(String(effectiveTime).trim())) {
       toast({
         variant: 'destructive',
         title: 'Escolha data e horário',
@@ -1625,17 +1631,11 @@ const AgendamentoPage = () => {
         secureLog.info('Enviando email para o paciente (endereço redactado por LGPD)');
         await emailManager.sendBookingConfirmation(bookingDetails);
 
-        secureLog.info('Enviando email de confirmação para o profissional...');
-        await emailManager.sendProfessionalConfirmation({
-          ...bookingDetails,
-          professional_id: selectedProfessional,
-          user_id: professionalDetails?.user_id,
-          professional_email: professionalDetails?.email
-        });
-
-        // Se for agendamento para o mesmo dia (<= 4h), disparar notificação urgente para o profissional e cópia para o backoffice
-        const todayStr = new Date().toISOString().split('T')[0];
-        if (selectedDate === todayStr) {
+        // Nota: a confirmação para o profissional é disparada após pagamento aprovado pelo
+        // post-payment-orchestrator (ou confirmação manual no painel), evitando duplicidade e
+        // avisos prematuros antes do pagamento. Apenas encaixes para hoje disparam alerta imediato.
+        const todayStr = new Date().toLocaleDateString('en-CA');
+        if (effectiveDate === todayStr) {
           secureLog.info('Enviando notificação URGENTE para profissional e backoffice...');
           await emailManager.sendUrgentProfessionalNotification({
             ...bookingDetails,

@@ -81,6 +81,12 @@ describe('bookingService — Domain Service Tests', () => {
       const sanitized = sanitizeBookingPayload({ status: 'confirmed' });
       expect(sanitized.status).toBe('confirmed');
     });
+
+    it('deve rejeitar booking_time vazio ou em formato inválido', () => {
+      expect(() => sanitizeBookingPayload({ booking_time: '' })).toThrow('Horário do agendamento inválido ou vazio');
+      expect(() => sanitizeBookingPayload({ booking_time: null })).toThrow('Horário do agendamento inválido ou vazio');
+      expect(() => sanitizeBookingPayload({ booking_time: 'abc' })).toThrow('Horário do agendamento inválido ou vazio');
+    });
   });
 
   describe('getBookingById', () => {
@@ -151,6 +157,16 @@ describe('bookingService — Domain Service Tests', () => {
       ]);
       expect(result).toEqual(mockCreated);
     });
+
+    it('deve bloquear criação com booking_date presente e booking_time ausente', async () => {
+      await expect(
+        createBooking({
+          patient_name: 'Marilia',
+          booking_date: '2026-12-28'
+        })
+      ).rejects.toThrow('Horário do agendamento é obrigatório.');
+      expect(supabase.from).not.toHaveBeenCalled();
+    });
   });
 
   describe('createChildBookings', () => {
@@ -176,6 +192,15 @@ describe('bookingService — Domain Service Tests', () => {
 
       expect(result).toHaveLength(2);
       expect(insertMock).toHaveBeenCalled();
+    });
+
+    it('deve bloquear criação em lote quando houver sessão com booking_date sem booking_time', async () => {
+      await expect(
+        createChildBookings([
+          { patient_name: 'Marilia', booking_date: '2026-12-28' }
+        ])
+      ).rejects.toThrow('Horário do agendamento é obrigatório.');
+      expect(supabase.from).not.toHaveBeenCalled();
     });
   });
 
