@@ -1,5 +1,7 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 /**
  * Componente de overlay de loading reutilizável
@@ -91,26 +93,27 @@ export const LoadingButton = ({
     children, 
     onClick,
     disabled,
+    variant = 'default',
+    size = 'default',
+    type = 'button',
     className = '',
     ...props 
 }) => {
     const isDisabled = disabled || isLoading;
     
     return (
-        <button
+        <Button
+            type={type}
+            variant={variant}
+            size={size}
             onClick={onClick}
             disabled={isDisabled}
-            className={`
-                ${className}
-                ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
-                transition-all duration-200
-                flex items-center justify-center gap-2
-            `}
+            className={cn('gap-2 transition-all duration-200', className)}
             {...props}
         >
             {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
             {isLoading && loadingText ? loadingText : children}
-        </button>
+        </Button>
     );
 };
 
