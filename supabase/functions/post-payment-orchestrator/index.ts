@@ -148,12 +148,25 @@ function maskPhone(phone?: string): string {
   return ddd ? `(${ddd}) *****-${last4}` : `*****-${last4}`;
 }
 
+function formatBookingDatePtBr(bookingDate?: string): string {
+  if (!bookingDate) return 'Data a confirmar';
+  const normalized = bookingDate.includes('T') ? bookingDate : `${bookingDate}T00:00:00Z`;
+  const parsed = new Date(normalized);
+  if (Number.isNaN(parsed.getTime())) return bookingDate;
+  return parsed.toLocaleDateString('pt-BR', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
+  });
+}
+
+function formatBookingTimeDisplay(bookingTime?: string): string {
+  const cleaned = String(bookingTime || '').trim().slice(0, 5);
+  return /^\d{2}:\d{2}$/.test(cleaned) ? cleaned : 'A confirmar';
+}
+
 function buildPatientConfirmationEmail(booking: any, professional: any): string {
   const safeSessionUrl = `https://novo.doxologos.com.br/sala-espera/${booking.id}`;
-  const bookingDate = new Date(booking.booking_date).toLocaleDateString('pt-BR', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-  });
-  const bookingTime = booking.booking_time?.slice(0, 5) || '';
+  const bookingDate = formatBookingDatePtBr(booking.booking_date);
+  const bookingTime = formatBookingTimeDisplay(booking.booking_time);
   const profName = professional?.name || booking.professional_name || 'seu profissional';
   const patientName = booking.patient_name?.split(' ')[0] || 'Paciente';
 
@@ -238,10 +251,8 @@ function buildPatientConfirmationEmail(booking: any, professional: any): string 
 }
 
 function buildProfessionalConfirmationEmail(booking: any, professional: any): string {
-  const bookingDate = new Date(booking.booking_date).toLocaleDateString('pt-BR', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-  });
-  const bookingTime = booking.booking_time?.slice(0, 5) || '';
+  const bookingDate = formatBookingDatePtBr(booking.booking_date);
+  const bookingTime = formatBookingTimeDisplay(booking.booking_time);
   const patientName = booking.patient_name || 'Paciente';
   const maskedEmail = maskEmail(booking.patient_email);
   const maskedPhone = maskPhone(booking.patient_phone);
@@ -532,13 +543,16 @@ Deno.serve(async (req: Request) => {
     // ── 5.1 Notificação In-App para o PROFISSIONAL ───────────────────────
     if (professional?.user_id) {
       try {
-        const bookingDateStr = new Date(booking.booking_date).toLocaleDateString('pt-BR');
-        const bookingTimeStr = booking.booking_time?.slice(0, 5) || '';
+        const bookingDateStr = booking.booking_date
+          ? new Date(`${String(booking.booking_date).slice(0, 10)}T00:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' })
+          : '';
+        const bookingTimeStr = formatBookingTimeDisplay(booking.booking_time);
+        const timeSuffix = bookingTimeStr === 'A confirmar' ? '' : ` às ${bookingTimeStr}h`;
         await supabase.from('notifications').insert([{
           user_id: professional.user_id,
           type: 'booking:confirmed',
           title: `📅 Nova Consulta: ${booking.patient_name || 'Paciente'}`,
-          message: `Consulta confirmada para ${bookingDateStr} às ${bookingTimeStr}h.`,
+          message: `Consulta confirmada para ${bookingDateStr}${timeSuffix}.`,
           link: '/profissional',
           metadata: {
             booking_id: booking.id,

@@ -764,7 +764,7 @@ const ProfessionalDashboardPage = () => {
                     resetProfessionalForm();
                 }
 
-                await fetchAllData();
+                await refreshDashboardData();
             } catch (error) {
                 secureLog.error('Erro inesperado ao atualizar profissional:', error?.message || error);
                 secureLog.debug('Detalhes do erro inesperado ao atualizar profissional', error);
@@ -872,7 +872,7 @@ const ProfessionalDashboardPage = () => {
 
                 toast({ title: 'Profissional criado com sucesso!' });
                 resetProfessionalForm();
-                await fetchAllData();
+                await refreshDashboardData();
             } catch (error) {
                 secureLog.error('Erro inesperado ao criar profissional:', error?.message || error);
                 secureLog.debug('Detalhes do erro inesperado ao criar profissional', error);
@@ -1018,7 +1018,7 @@ const ProfessionalDashboardPage = () => {
                     });
                 }
 
-                await fetchAllData();
+                await refreshDashboardData();
             } catch (error) {
                 secureLog.error('Erro inesperado ao salvar disponibilidade:', error?.message || error);
                 secureLog.debug('Detalhes do erro inesperado ao salvar disponibilidade', error);
@@ -1180,7 +1180,7 @@ const ProfessionalDashboardPage = () => {
 
                 toast({ title: 'Agendamento atualizado com sucesso!' });
                 setEditingBooking(null);
-                await fetchAllData();
+                await refreshDashboardData();
             } catch (error) {
                 secureLog.error('Erro ao atualizar agendamento:', error?.message || error);
                 secureLog.debug('Detalhes do erro ao atualizar agendamento', error);
@@ -1233,6 +1233,11 @@ const ProfessionalDashboardPage = () => {
         });
     };
 
+    const refreshDashboardData = useCallback(async () => {
+        await fetchAllData();
+        professionalStats.refresh?.();
+    }, [fetchAllData, professionalStats.refresh]);
+
     // Função para mudança rápida de status
     const handleQuickStatusChange = async (bookingId, newStatus, bookingData) => {
         const isAdminUser = isAdminView;
@@ -1243,8 +1248,8 @@ const ProfessionalDashboardPage = () => {
                 return;
             }
 
-            if (newStatus === 'completed' && bookingData.status !== 'confirmed') {
-                toast({ variant: 'destructive', title: 'Conclua apenas após confirmação', description: 'Uma consulta só pode ser concluída depois de confirmada.' });
+            if (newStatus === 'completed' && !['confirmed', 'paid'].includes(bookingData.status)) {
+                toast({ variant: 'destructive', title: 'Conclua apenas após confirmação', description: 'Uma consulta só pode ser concluída depois de confirmada ou paga.' });
                 return;
             }
         }
@@ -1267,7 +1272,7 @@ const ProfessionalDashboardPage = () => {
                     description: `Agendamento marcado como ${getStatusLabel(newStatus)}`
                 });
 
-                await fetchAllData();
+                await refreshDashboardData();
             } catch (error) {
                 secureLog.error('Erro ao atualizar status:', error?.message || error);
                 secureLog.debug('Detalhes do erro ao atualizar status', error);
@@ -1277,6 +1282,25 @@ const ProfessionalDashboardPage = () => {
                     description: error.message
                 });
             }
+        });
+    };
+
+    // Solicita confirmação visual antes de concluir atendimento a partir da Visão Geral
+    const handleRequestCompleteAppointment = (appt) => {
+        if (!appt?.id) return;
+        const timeLabel = appt.booking_time ? ` às ${String(appt.booking_time).slice(0, 5)}h` : '';
+        setConfirmDialog({
+            isOpen: true,
+            title: 'Confirmar Atendimento Concluído',
+            message: `Deseja confirmar que o atendimento com ${appt.patient_name || 'o paciente'}${timeLabel} foi concluído?`,
+            warningMessage: '',
+            confirmText: 'Sim, concluir atendimento',
+            cancelText: 'Cancelar',
+            type: 'success',
+            onConfirm: async () => {
+                setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
+                await handleQuickStatusChange(appt.id, 'completed', appt);
+            },
         });
     };
 
@@ -1301,7 +1325,7 @@ const ProfessionalDashboardPage = () => {
                         : 'A sessão foi encerrada na sala de espera.'
                 });
 
-                await fetchAllData();
+                await refreshDashboardData();
             } catch (error) {
                 secureLog.error('Erro ao atualizar status da sessão:', error?.message || error);
                 toast({
@@ -2446,6 +2470,11 @@ const ProfessionalDashboardPage = () => {
                                         });
                                         setIsScheduleNextOpen(true);
                                     }}
+                                    onCompleteAppointment={handleRequestCompleteAppointment}
+                                    isCompleting={Boolean(
+                                        professionalStats.nextAppointment?.id &&
+                                        isItemLoading('status', professionalStats.nextAppointment.id)
+                                    )}
                                 />
 
                                 {/* Cockpit Diário da Agenda Clínica com Sincronização de Calendário */}
@@ -2469,6 +2498,8 @@ const ProfessionalDashboardPage = () => {
                                             });
                                             setIsScheduleNextOpen(true);
                                         }}
+                                        onCompleteAppointment={handleRequestCompleteAppointment}
+                                        isCompletingAppointment={(bookingId) => isItemLoading('status', bookingId)}
                                     />
                                 </div>
 
@@ -2564,7 +2595,7 @@ const ProfessionalDashboardPage = () => {
                                     professionals={professionals}
                                     userRole={userRole}
                                     currentProfessional={currentProfessional}
-                                    onRefresh={fetchAllData}
+                                    onRefresh={refreshDashboardData}
                                     onOpenEmergencyModal={userRole === 'admin' ? () => setIsEmergencyBookingModalOpen(true) : undefined}
                                 />
                             </Suspense>
@@ -2671,7 +2702,7 @@ const ProfessionalDashboardPage = () => {
                                         userRole={userRole}
                                         professionals={professionals}
                                         services={services}
-                                        onRefresh={fetchAllData}
+                                        onRefresh={refreshDashboardData}
                                     />
                                 </div>
                             </Suspense>
@@ -2692,6 +2723,8 @@ const ProfessionalDashboardPage = () => {
                 title={confirmDialog.title}
                 message={confirmDialog.message}
                 warningMessage={confirmDialog.warningMessage}
+                confirmText={confirmDialog.confirmText}
+                cancelText={confirmDialog.cancelText}
                 type={confirmDialog.type}
             />
 

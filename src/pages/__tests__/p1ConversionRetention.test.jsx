@@ -108,6 +108,55 @@ describe('Melhorias P1 — Conversão, Deep-Links e Retenção', () => {
     expect(screen.getByText(/Meta sugerida: 4 sessões/i)).toBeInTheDocument();
   });
 
+  it('DateTimeStep deve limpar selectedSlots ao trocar dia no modo Consulta Avulsa mas preservar no modo Pacote', () => {
+    const onSelectDate = jest.fn();
+    const onClearSlots = jest.fn();
+    const day1 = new Date(2026, 11, 28);
+    const day2 = new Date(2026, 11, 29);
+    const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    const props = {
+      professionals: [{ id: 'p1', name: 'Dra. Aline' }],
+      selectedProfessional: 'p1',
+      selectedServiceDetails: { name: 'Psicoterapia Individual', price: 150, duration_minutes: 50 },
+      selectedDate: fmt(day1),
+      selectedTime: '14:00',
+      onSelectDate,
+      onSelectTime: jest.fn(),
+      selectedSlots: [{ date: fmt(day1), time: '14:00' }],
+      onToggleSlot: jest.fn(),
+      onSelectSingleSlot: jest.fn(),
+      onRemoveSlot: jest.fn(),
+      onClearSlots,
+      currentMonth: day1,
+      onPrevMonth: jest.fn(),
+      onNextMonth: jest.fn(),
+      isPrevMonthDisabled: () => true,
+      isDateDisabled: () => false,
+      getDaysInMonth: () => [day1, day2],
+      formatDateToString: fmt,
+      availableTimes: ['14:00'],
+      availableSlotsCountByDate: { [fmt(day1)]: 1, [fmt(day2)]: 1 },
+      bookedSlots: [],
+      isLoadingTimes: false,
+      onBack: jest.fn(),
+      onNext: jest.fn(),
+    };
+
+    renderWithProviders(<DateTimeStep {...props} />);
+
+    // Modo Consulta Avulsa: clicar em outro dia deve limpar slots residuais
+    fireEvent.click(screen.getByRole('gridcell', { name: /Dia 29/i }));
+    expect(onSelectDate).toHaveBeenCalledWith(fmt(day2));
+    expect(onClearSlots).toHaveBeenCalledTimes(1);
+
+    // Alternar para Pacote: clicar em outro dia deve preservar selectedSlots
+    onClearSlots.mockClear();
+    fireEvent.click(screen.getByRole('radio', { name: /Pacote \(2\+ sessões\)/i }));
+    fireEvent.click(screen.getByRole('gridcell', { name: /Dia 28/i }));
+    expect(onClearSlots).not.toHaveBeenCalled();
+  });
+
   it('HeroSection deve priorizar conteúdo textual (order-1) antes do vídeo (order-2) no mobile', () => {
     const { container } = renderWithProviders(
       <HeroSection

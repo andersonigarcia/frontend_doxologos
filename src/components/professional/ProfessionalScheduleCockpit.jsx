@@ -16,7 +16,8 @@ import {
     Sparkles,
     UserCheck,
     CalendarCheck,
-    CalendarPlus
+    CalendarPlus,
+    Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { generateGoogleCalendarUrl, downloadIcsFile } from '@/lib/calendarUtils';
@@ -31,7 +32,9 @@ export function ProfessionalScheduleCockpit({
     currentProfessional = null,
     onOpenProntuario,
     onOpenCalendarSync,
-    onOpenScheduleNext
+    onOpenScheduleNext,
+    onCompleteAppointment,
+    isCompletingAppointment
 }) {
     // Data ativa no Cockpit: Padrão é Hoje (YYYY-MM-DD no fuso local)
     const todayStr = useMemo(() => {
@@ -342,6 +345,25 @@ export function ProfessionalScheduleCockpit({
                                             <FileText className="w-4 h-4 text-slate-600 shrink-0" />
                                             <span>Prontuário</span>
                                         </Button>
+
+                                        {/* Confirmar Atendimento Concluído */}
+                                        {isConfirmed && onCompleteAppointment && (
+                                            <Button
+                                                type="button"
+                                                onClick={() => onCompleteAppointment(appointment)}
+                                                disabled={Boolean(isCompletingAppointment?.(appointment.id))}
+                                                variant="outline"
+                                                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border-emerald-300 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-900 font-bold text-xs shadow-xs h-10 min-h-[40px]"
+                                                title="Confirmar atendimento concluído"
+                                            >
+                                                {isCompletingAppointment?.(appointment.id) ? (
+                                                    <Loader2 className="w-4 h-4 animate-spin text-emerald-700 shrink-0" />
+                                                ) : (
+                                                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                                                )}
+                                                <span>Concluir Atendimento</span>
+                                            </Button>
+                                        )}
 
                                         {/* Agendar Próxima Sessão */}
                                         {onOpenScheduleNext && (

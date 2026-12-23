@@ -63,6 +63,19 @@ export const VALID_BOOKING_STATUSES = [
 ];
 
 /**
+ * Normaliza horários para o formato estrito 'HH:mm' (VARCHAR 5).
+ * @param {string} value
+ * @returns {string}
+ */
+export function normalizeBookingTime(value) {
+  let timeStr = String(value || '').trim();
+  if (/^\d:\d\d/.test(timeStr)) {
+    timeStr = `0${timeStr}`;
+  }
+  return timeStr.length > 5 ? timeStr.slice(0, 5) : timeStr;
+}
+
+/**
  * Sanitiza o payload de agendamento para conter apenas colunas válidas da tabela bookings.
  * @param {Object} rawData
  * @returns {Object} Payload seguro para inserção/atualização
@@ -77,13 +90,11 @@ export function sanitizeBookingPayload(rawData = {}) {
       if (['patient_name', 'patient_email', 'patient_phone'].includes(field)) {
         sanitized[field] = value !== null ? String(value).trim() : null;
       } else if (field === 'booking_time') {
-        let timeStr = String(value || '').trim();
-        if (/^\d:\d\d/.test(timeStr)) {
-          timeStr = `0${timeStr}`;
+        const normalizedTime = normalizeBookingTime(value);
+        if (!/^\d{2}:\d{2}$/.test(normalizedTime)) {
+          throw new Error('Horário do agendamento inválido ou vazio (esperado HH:mm).');
         }
-        // A coluna booking_time no PostgreSQL é VARCHAR(5), aceitando estritamente 'HH:mm'.
-        // Trunca segundos se fornecidos (ex: '21:00:00' -> '21:00') para evitar erro Postgres 22001 (value too long)
-        sanitized[field] = timeStr.length > 5 ? timeStr.slice(0, 5) : timeStr;
+        sanitized[field] = normalizedTime;
       } else if (field === 'status') {
         sanitized[field] = value || 'pending_payment';
       } else if (['reschedule_count', 'valor_consulta', 'valor_repasse_profissional'].includes(field)) {
@@ -154,6 +165,9 @@ export async function getBookingById(id, { includeRelations = true, userId = nul
  */
 export async function createBooking(rawPayload) {
   const sanitized = sanitizeBookingPayload(rawPayload);
+  if (sanitized.booking_date && !sanitized.booking_time) {
+    throw new Error('Horário do agendamento é obrigatório.');
+  }
 
   const { data, error } = await supabase
     .from('bookings')
@@ -178,7 +192,13 @@ export async function createChildBookings(childBookingsArray = []) {
     return [];
   }
 
-  const sanitizedList = childBookingsArray.map(sanitizeBookingPayload);
+  const sanitizedList = childBookingsArray.map((item) => {
+    const sanitized = sanitizeBookingPayload(item);
+    if (sanitized.booking_date && !sanitized.booking_time) {
+      throw new Error('Horário do agendamento é obrigatório.');
+    }
+    return sanitized;
+  });
 
   const { data, error } = await supabase
     .from('bookings')
@@ -275,11 +295,10 @@ export async function rescheduleBooking(id, { newDate, newTime, attemptsUsed = 0
 
   const nextCount = attemptsUsed + 1;
   const rootId = rescheduledFromId || id;
-  let timeFormatted = String(newTime || '').trim();
-  if (/^\d:\d\d/.test(timeFormatted)) {
-    timeFormatted = `0${timeFormatted}`;
+  const timeFormatted = normalizeBookingTime(newTime);
+  if (!/^\d{2}:\d{2}$/.test(timeFormatted)) {
+    throw new Error('Horário do reagendamento inválido (esperado HH:mm).');
   }
-  timeFormatted = timeFormatted.length > 5 ? timeFormatted.slice(0, 5) : timeFormatted;
 
   const { data, error } = await supabase
     .from('bookings')
@@ -388,14 +407,6 @@ export async function listBookings({
   }
 
   return data || [];
-}
-
-function normalizeBookingTime(value) {
-  let timeStr = String(value || '').trim();
-  if (/^\d:\d\d/.test(timeStr)) {
-    timeStr = `0${timeStr}`;
-  }
-  return timeStr.length > 5 ? timeStr.slice(0, 5) : timeStr;
 }
 
 function isPendingSlotExpired(slot) {
