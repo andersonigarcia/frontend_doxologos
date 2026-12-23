@@ -20,7 +20,6 @@ import StickyBottomCTA from '@/components/home/StickyBottomCTA';
 import ComoFuncionaSection from '@/components/home/ComoFuncionaSection';
 import TrustIndicatorsSection from '@/components/home/TrustIndicatorsSection';
 import AnxietyGuideModal from '@/components/home/AnxietyGuideModal';
-import FloatingWhatsAppButton from '@/components/FloatingWhatsAppButton';
 import DoxologosLogo from '@/components/brand/DoxologosLogo';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
 import analytics from '@/lib/analytics';
@@ -337,7 +336,7 @@ const HomePage = () => {
           {JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'MedicalBusiness',
-            '@id': 'https://doxologos.com.br/#organization',
+            '@id': 'https://doxologos.com.br/#clinic',
             name: 'Doxologos — Instituto de Cuidado Integral',
             url: 'https://doxologos.com.br',
             logo: 'https://doxologos.com.br/brand/logo-doxologos-horizontal.svg',
@@ -450,8 +449,6 @@ const HomePage = () => {
 
       {/* Lead Magnet Modal */}
       <AnxietyGuideModal enabled={isLeadMagnetEnabled} />
-
-      <FloatingWhatsAppButton phoneNumber="5511917287583" message="Olá! Gostaria de tirar algumas dúvidas sobre o atendimento psicológico." />
     </>
   );
 };

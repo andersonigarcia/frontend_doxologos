@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, Clock, ArrowRight, ShieldCheck, CheckCircle2, Flame, Heart } from 'lucide-react';
 import { getAllAssessments } from '@/data/assessments';
 import DoxologosLogo from '@/components/brand/DoxologosLogo';
+import analytics from '@/lib/analytics';
 import { Button } from '@/components/ui/button';
 
 const AssessmentHubPage = () => {
@@ -68,6 +69,7 @@ const AssessmentHubPage = () => {
 
           <Link
             to="/agendamento"
+            onClick={() => analytics.trackEvent('cta_click', { event_category: 'Conversion', event_label: 'agendar_consulta_hub', page_section: 'assessment_hub_header' })}
             className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-colors"
           >
             Agendar Consulta
@@ -133,7 +135,10 @@ const AssessmentHubPage = () => {
 
               </div>
 
-              <Link to={`/ferramentas/${item.slug}`}>
+              <Link
+                to={`/ferramentas/${item.slug}`}
+                onClick={() => analytics.trackEvent('assessment_hub_card_click', { event_category: 'Engagement', assessment_id: item.id, assessment_slug: item.slug })}
+              >
                 <Button className="w-full bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] py-5 rounded-2xl font-bold text-sm shadow-md shadow-[#1b3c37]/10 flex items-center justify-center gap-2 group">
                   <span>Iniciar Avaliação Gratuita</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

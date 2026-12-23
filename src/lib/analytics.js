@@ -2,6 +2,10 @@
 // Now exclusively using Google Ecosystem (GTM/GA4/GSC) via DataLayer
 
 const ATTRIBUTION_STORAGE_KEY = 'doxologos_attribution';
+const ATTRIBUTION_LOCAL_KEY = 'doxologos_attribution_persist';
+const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 dias
+const COMPLETED_BOOKINGS_STORAGE_KEY = 'doxologos_completed_bookings';
+const CONSENT_STORAGE_KEY = 'doxologos_cookie_consent';
 const ATTRIBUTION_KEYS = [
   'utm_source',
   'utm_medium',
@@ -34,25 +38,50 @@ class AnalyticsManager {
   captureAttributionParams() {
     try {
       const search = window.location?.search || '';
-      if (!search) return;
-      const params = new URLSearchParams(search);
+      const params = search ? new URLSearchParams(search) : null;
       const captured = {};
       let hasNewParam = false;
 
-      for (const key of ATTRIBUTION_KEYS) {
-        const val = params.get(key);
-        if (val) {
-          captured[key] = val.slice(0, 120);
-          hasNewParam = true;
+      if (params) {
+        for (const key of ATTRIBUTION_KEYS) {
+          const val = params.get(key);
+          if (val) {
+            captured[key] = val.slice(0, 120);
+            hasNewParam = true;
+          }
         }
       }
 
-      if (hasNewParam) {
-        const existing = this.getAttributionParams();
-        sessionStorage.setItem(
-          ATTRIBUTION_STORAGE_KEY,
-          JSON.stringify({ ...existing, ...captured })
-        );
+      const existing = this.getAttributionParams();
+      if (!existing.landing_page && window.location?.pathname) {
+        captured.landing_page = window.location.pathname.slice(0, 160);
+      }
+      if (!existing.initial_referrer && typeof document !== 'undefined' && document.referrer) {
+        try {
+          const refHost = new URL(document.referrer).hostname;
+          if (refHost && refHost !== window.location?.hostname) {
+            captured.initial_referrer = refHost.slice(0, 120);
+          }
+        } catch {
+          // ignore invalid referrer
+        }
+      }
+
+      if (hasNewParam || Object.keys(captured).length > 0) {
+        const merged = { ...existing, ...captured };
+        try {
+          sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(merged));
+        } catch {
+          // ignore sessionStorage errors
+        }
+        try {
+          localStorage.setItem(
+            ATTRIBUTION_LOCAL_KEY,
+            JSON.stringify({ data: merged, expiresAt: Date.now() + ATTRIBUTION_TTL_MS })
+          );
+        } catch {
+          // ignore localStorage errors
+        }
       }
     } catch {
       // ignore storage errors in restricted environments
@@ -61,12 +90,64 @@ class AnalyticsManager {
 
   getAttributionParams() {
     try {
-      const raw = sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY);
-      if (!raw) return {};
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' ? parsed : {};
+      const rawSession = sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY);
+      if (rawSession) {
+        const parsed = JSON.parse(rawSession);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+
+      const rawLocal = localStorage.getItem(ATTRIBUTION_LOCAL_KEY);
+      if (rawLocal) {
+        const parsedLocal = JSON.parse(rawLocal);
+        if (parsedLocal?.data && (!parsedLocal.expiresAt || parsedLocal.expiresAt > Date.now())) {
+          return parsedLocal.data;
+        }
+        localStorage.removeItem(ATTRIBUTION_LOCAL_KEY);
+      }
+      return {};
     } catch {
       return {};
+    }
+  }
+
+  getCookieConsent() {
+    try {
+      const raw = localStorage.getItem(CONSENT_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  hasAnalyticsConsent() {
+    const consent = this.getCookieConsent();
+    return consent === null ? true : consent.analytics !== false;
+  }
+
+  hasMarketingConsent() {
+    const consent = this.getCookieConsent();
+    return consent === null ? true : consent.marketing !== false;
+  }
+
+  updateConsentMode(preferences = {}) {
+    try {
+      const analyticsGranted = preferences.analytics !== false ? 'granted' : 'denied';
+      const marketingGranted = preferences.marketing !== false ? 'granted' : 'denied';
+      if (typeof gtag === 'function') {
+        gtag('consent', 'update', {
+          analytics_storage: analyticsGranted,
+          ad_storage: marketingGranted,
+          ad_user_data: marketingGranted,
+          ad_personalization: marketingGranted
+        });
+      }
+      if (typeof fbq === 'function') {
+        fbq('consent', marketingGranted === 'granted' ? 'grant' : 'revoke');
+      }
+    } catch {
+      // ignore consent update errors
     }
   }
 
@@ -174,6 +255,7 @@ class AnalyticsManager {
   trackPageView(pageName, pageTitle = document.title) {
     if (!this.isProduction) return;
 
+    this.captureAttributionParams();
     const currentPath = pageName || window.location?.pathname || '/';
 
     // 1. Filtrar rotas administrativas internas (evita poluir relatórios de marketing/funil)
@@ -231,7 +313,12 @@ class AnalyticsManager {
 
     // 5. Meta Pixel PageView for SPA transitions (initial load already fires in index.html)
     try {
-      if (this.hasTrackedInitialPageView && typeof fbq === 'function' && userType !== 'staff_internal') {
+      if (
+        this.hasTrackedInitialPageView &&
+        typeof fbq === 'function' &&
+        userType !== 'staff_internal' &&
+        this.hasMarketingConsent()
+      ) {
         fbq('track', 'PageView');
       }
       this.hasTrackedInitialPageView = true;
@@ -379,6 +466,7 @@ class AnalyticsManager {
   trackMetaInitiateCheckout(stepNumber, serviceId) {
     try {
       if (this.hasTrackedInitiateCheckout || Number(stepNumber) < 4) return;
+      if (!this.hasMarketingConsent()) return;
       if (typeof fbq === 'function' && this.getUserType() !== 'staff_internal') {
         fbq('track', 'InitiateCheckout', {
           content_ids: serviceId ? [String(serviceId)] : undefined,
@@ -391,18 +479,84 @@ class AnalyticsManager {
     }
   }
 
-  trackBookingCompleted(bookingId, professionalId, serviceId, amount, paymentMethod = 'pix') {
-    if (!bookingId) return;
+  trackLeadCaptured({ source = 'site', leadType = 'lead_magnet', assessmentId = null, severity = null, value = 0 } = {}) {
+    this.trackEvent('generate_lead', {
+      event_category: 'LeadMagnet',
+      event_label: source,
+      lead_type: leadType,
+      ...(assessmentId ? { assessment_id: assessmentId } : {}),
+      ...(severity ? { severity } : {}),
+      ...(value ? { value: Number(value) || 0, currency: 'BRL' } : {})
+    });
 
-    // Deduplicação para garantir que cada reserva/pacote dispare apenas uma conversão por sessão
+    try {
+      const isStaff = this.getUserType() === 'staff_internal' && !this.isTestMode();
+      if (this.isProduction && !this.isInternalRoute() && !isStaff && this.hasMarketingConsent() && typeof fbq === 'function') {
+        fbq('track', 'Lead', {
+          content_name: source,
+          content_category: leadType
+        });
+      }
+    } catch (pixelError) {
+      console.warn('Meta Pixel Lead error (non-critical):', pixelError);
+    }
+  }
+
+  trackWhatsAppClick({ label = 'whatsapp_cta', pagePath = null, source = null } = {}) {
+    this.trackEvent('whatsapp_click', {
+      event_category: 'Engagement',
+      event_label: label,
+      page_path: pagePath || (typeof window !== 'undefined' ? window.location?.pathname : undefined),
+      ...(source ? { source } : {})
+    });
+  }
+
+  hasCompletedBookingBeenTracked(dedupeKey) {
     if (!this.completedBookings) {
       this.completedBookings = new Set();
     }
-    const dedupeKey = String(bookingId);
-    if (this.completedBookings.has(dedupeKey)) {
-      return;
+    if (this.completedBookings.has(dedupeKey)) return true;
+    try {
+      const raw = sessionStorage.getItem(COMPLETED_BOOKINGS_STORAGE_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(list) && list.includes(dedupeKey)) {
+        this.completedBookings.add(dedupeKey);
+        return true;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return false;
+  }
+
+  markCompletedBookingTracked(dedupeKey) {
+    if (!this.completedBookings) {
+      this.completedBookings = new Set();
     }
     this.completedBookings.add(dedupeKey);
+    try {
+      const raw = sessionStorage.getItem(COMPLETED_BOOKINGS_STORAGE_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      const next = Array.isArray(list) ? [...new Set([...list, dedupeKey])].slice(-30) : [dedupeKey];
+      sessionStorage.setItem(COMPLETED_BOOKINGS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  trackBookingCompleted(bookingId, professionalId, serviceId, amount, paymentMethod = 'pix') {
+    if (!bookingId) return;
+    if (!this.isProduction || this.isInternalRoute()) return;
+
+    const userType = this.getUserType();
+    const isStaffBlocked = userType === 'staff_internal' && !this.isTestMode();
+    if (isStaffBlocked) return;
+
+    const dedupeKey = String(bookingId);
+    if (this.hasCompletedBookingBeenTracked(dedupeKey)) {
+      return;
+    }
+    this.markCompletedBookingTracked(dedupeKey);
 
     const safeAmount = Number(amount) || 0;
     const safeMethod = String(paymentMethod || 'pix').toLowerCase();
@@ -455,15 +609,20 @@ class AnalyticsManager {
 
     // Meta Pixel Purchase Event (isolado: falha do pixel não pode impedir a conversão do Google Ads)
     try {
-      if (typeof fbq === 'function') {
-        fbq('track', 'Purchase', {
-          value: safeAmount,
-          currency: 'BRL',
-          content_name: 'Consulta Psicológica',
-          content_ids: [String(serviceId || 'consulta')],
-          content_type: 'product',
-          order_id: dedupeKey
-        });
+      if (this.hasMarketingConsent() && typeof fbq === 'function') {
+        fbq(
+          'track',
+          'Purchase',
+          {
+            value: safeAmount,
+            currency: 'BRL',
+            content_name: 'Consulta Psicológica',
+            content_ids: [String(serviceId || 'consulta')],
+            content_type: 'product',
+            order_id: dedupeKey
+          },
+          { eventID: dedupeKey }
+        );
       }
     } catch (pixelError) {
       console.warn('Meta Pixel error (non-critical):', pixelError);
@@ -476,7 +635,7 @@ class AnalyticsManager {
         'value': safeAmount || 1.0,
         'currency': 'BRL',
         'transaction_id': dedupeKey,
-        'new_customer': this.getUserType() === 'new_visitor'
+        'new_customer': userType === 'new_visitor'
       });
     }
   }
@@ -511,8 +670,21 @@ class AnalyticsManager {
       const authRaw = localStorage.getItem('doxologos-auth');
       if (authRaw) {
         const parsed = JSON.parse(authRaw);
-        const role = parsed?.user?.user_metadata?.role || parsed?.user?.role;
-        if (role === 'admin' || role === 'professional') {
+        const user = parsed?.user;
+        const role =
+          user?.app_metadata?.role ||
+          user?.user_metadata?.role ||
+          user?.role;
+        const roles = [
+          ...(Array.isArray(user?.app_metadata?.roles) ? user.app_metadata.roles : []),
+          ...(Array.isArray(user?.user_metadata?.roles) ? user.user_metadata.roles : [])
+        ];
+        if (
+          role === 'admin' ||
+          role === 'professional' ||
+          roles.includes('admin') ||
+          roles.includes('professional')
+        ) {
           return 'staff_internal';
         }
         return 'returning_patient';

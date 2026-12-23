@@ -92,6 +92,15 @@ export async function saveAssessmentLead({
   const sanitizedPhone = validation.sanitized.phone || null;
   const normalizedSeverity = normalizeSeverityEnum(severity);
 
+  const attribution =
+    analytics && typeof analytics.getAttributionParams === 'function'
+      ? analytics.getAttributionParams()
+      : {};
+  const cleanAnswers = answers && typeof answers === 'object' ? { ...answers } : {};
+  if (Object.keys(attribution).length > 0 && !cleanAnswers._attribution) {
+    cleanAnswers._attribution = attribution;
+  }
+
   const payload = {
     assessment_id: String(assessmentId || 'gad-7').trim(),
     assessment_title: String(assessmentTitle || 'Autoavaliação Psicométrica').trim(),
@@ -101,15 +110,23 @@ export async function saveAssessmentLead({
     patient_name: sanitizedName,
     patient_email: sanitizedEmail,
     patient_phone: sanitizedPhone,
-    answers: answers && typeof answers === 'object' ? answers : {},
+    answers: cleanAnswers,
     functional_impact: typeof functionalImpact === 'number' ? functionalImpact : null,
     status: 'novo',
     lgpd_consent: true,
+    ...(attribution.utm_source ? { utm_source: attribution.utm_source } : {}),
+    ...(attribution.utm_medium ? { utm_medium: attribution.utm_medium } : {}),
+    ...(attribution.utm_campaign ? { utm_campaign: attribution.utm_campaign } : {}),
+    ...(attribution.utm_content ? { utm_content: attribution.utm_content } : {}),
+    ...(attribution.utm_term ? { utm_term: attribution.utm_term } : {}),
+    ...(attribution.fbclid ? { fbclid: attribution.fbclid } : {}),
+    ...(attribution.gclid ? { gclid: attribution.gclid } : {}),
+    ...(typeof window !== 'undefined' && window.location?.pathname ? { source_path: window.location.pathname } : {}),
     created_at: new Date().toISOString(),
   };
 
   try {
-    // 1. Telemetria GA4
+    // 1. Telemetria GA4 + Meta Pixel Lead
     if (analytics && typeof analytics.trackEvent === 'function') {
       analytics.trackEvent('assessment_lead_captured', {
         assessment_id: payload.assessment_id,
@@ -118,6 +135,14 @@ export async function saveAssessmentLead({
         has_phone: !!sanitizedPhone,
         has_email: !!sanitizedEmail,
       });
+      if (typeof analytics.trackLeadCaptured === 'function') {
+        analytics.trackLeadCaptured({
+          source: `assessment_${payload.assessment_id}`,
+          leadType: 'assessment',
+          assessmentId: payload.assessment_id,
+          severity: payload.severity,
+        });
+      }
     }
 
     console.log('📝 Gravando lead no Supabase:', payload);

@@ -246,16 +246,21 @@ Deno.serve(async (req) => {
       currency: mpJson.currency_id || 'BRL',
       payment_method: mpJson.payment_method_id,
       payment_type: mpJson.payment_type_id,
+      external_reference: externalRef || null,
       date_created: mpJson.date_created,
       date_approved: mpJson.date_approved,
       payer_email: mpJson.payer?.email,
       payer_name: mpJson.payer?.first_name + ' ' + (mpJson.payer?.last_name || ''),
+      metadata: {
+        integration_type: 'direct_card_payment',
+        ...(package_id ? { package_id } : {}),
+        ...(booking_id ? { booking_id } : {}),
+        ...(inscricao_id ? { inscricao_id } : {}),
+      },
       raw_payload: mpJson
     };
 
-    if (package_id) {
-      paymentRecord.package_id = package_id;
-    } else if (booking_id) {
+    if (booking_id) {
       paymentRecord.booking_id = booking_id;
     } else if (inscricao_id) {
       paymentRecord.inscricao_id = inscricao_id;
@@ -335,6 +340,23 @@ Deno.serve(async (req) => {
         // Quando MP aprova imediatamente (sem aguardar webhook), dispara
         // emails de confirmação agora. Fire-and-forget.
         if (isApprovedNow) {
+          const updatedBooking = Array.isArray(updated) ? updated[0] : updated;
+          // Cancelar eventuais reservas pendentes antigas do mesmo paciente/horário
+          if (updatedBooking?.professional_id && updatedBooking?.booking_date && updatedBooking?.booking_time && updatedBooking?.user_id) {
+            fetch(
+              `${SUPABASE_URL}/rest/v1/bookings?professional_id=eq.${updatedBooking.professional_id}&booking_date=eq.${updatedBooking.booking_date}&booking_time=eq.${encodeURIComponent(updatedBooking.booking_time)}&user_id=eq.${updatedBooking.user_id}&id=neq.${booking_id}&status=in.(pending,pending_payment,awaiting_payment)`,
+              {
+                method: 'PATCH',
+                headers: {
+                  'apikey': SERVICE_ROLE,
+                  'Authorization': `Bearer ${SERVICE_ROLE}`,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ status: 'cancelled', updated_at: new Date().toISOString() }),
+              }
+            ).catch(() => {});
+          }
+
           const orchestratorEnabled = (Deno.env.get('POST_PAYMENT_ORCHESTRATOR') || 'true').toLowerCase() !== 'false';
           if (orchestratorEnabled) {
             const orchUrl = `${SUPABASE_URL}/functions/v1/post-payment-orchestrator`;
@@ -350,6 +372,99 @@ Deno.serve(async (req) => {
             }).catch(e => {
               console.error(`[MP Card] ⚠️ Orchestrator falhou (non-fatal):`, e);
             });
+          }
+        }
+      }
+
+    } else if (package_id) {
+      console.log(`[MP Card] 🔄 Atualizando pacote ${package_id} - Status MP: ${mpJson.status} (aprovado agora: ${isApprovedNow})`);
+
+      const nowIso = new Date().toISOString();
+      const packageUpdate: any = {
+        marketplace_payment_id: String(mpJson.id),
+        updated_at: nowIso
+      };
+      if (isApprovedNow) {
+        packageUpdate.status = 'paid';
+      }
+
+      const pkgUpdateRes = await fetch(`${SUPABASE_URL}/rest/v1/packages?id=eq.${package_id}`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': SERVICE_ROLE,
+          'Authorization': `Bearer ${SERVICE_ROLE}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(packageUpdate)
+      });
+
+      if (!pkgUpdateRes.ok) {
+        console.error(`[MP Card] ❌ Erro ao atualizar pacote ${package_id}:`, await pkgUpdateRes.text());
+      }
+
+      const childBookingUpdate: any = {
+        marketplace_payment_id: String(mpJson.id),
+        payment_status: mpJson.status,
+        updated_at: nowIso
+      };
+      if (isApprovedNow) {
+        childBookingUpdate.status = 'confirmed';
+      } else if ((Deno.env.get('AWAITING_PAYMENT_STATUS') || 'false').toLowerCase() === 'true') {
+        childBookingUpdate.status = 'awaiting_payment';
+      }
+
+      const childRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/bookings?package_id=eq.${package_id}&status=in.(pending,pending_payment,awaiting_payment)`,
+        {
+          method: 'PATCH',
+          headers: {
+            'apikey': SERVICE_ROLE,
+            'Authorization': `Bearer ${SERVICE_ROLE}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify(childBookingUpdate)
+        }
+      );
+
+      if (!childRes.ok) {
+        console.error(`[MP Card] ❌ Erro ao atualizar bookings do pacote ${package_id}:`, await childRes.text());
+      } else if (isApprovedNow) {
+        const updatedChildren = await childRes.json();
+        const orchestratorEnabled = (Deno.env.get('POST_PAYMENT_ORCHESTRATOR') || 'true').toLowerCase() !== 'false';
+        if (Array.isArray(updatedChildren)) {
+          for (const child of updatedChildren) {
+            // Cancelar reservas pendentes antigas duplicadas do mesmo paciente/horário
+            if (child?.professional_id && child?.booking_date && child?.booking_time && child?.user_id) {
+              fetch(
+                `${SUPABASE_URL}/rest/v1/bookings?professional_id=eq.${child.professional_id}&booking_date=eq.${child.booking_date}&booking_time=eq.${encodeURIComponent(child.booking_time)}&user_id=eq.${child.user_id}&id=neq.${child.id}&status=in.(pending,pending_payment,awaiting_payment)`,
+                {
+                  method: 'PATCH',
+                  headers: {
+                    'apikey': SERVICE_ROLE,
+                    'Authorization': `Bearer ${SERVICE_ROLE}`,
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({ status: 'cancelled', updated_at: nowIso }),
+                }
+              ).catch(() => {});
+            }
+
+            if (orchestratorEnabled && !child.notification_sent_at) {
+              fetch(`${SUPABASE_URL}/functions/v1/post-payment-orchestrator`, {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${SERVICE_ROLE}`,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ booking_id: child.id })
+              }).then(r => {
+                console.log(`[MP Card] ✅ Orchestrator invocado (pacote ${package_id}, booking ${child.id}), status: ${r.status}`);
+              }).catch(e => {
+                console.error(`[MP Card] ⚠️ Orchestrator falhou para child booking ${child.id} (non-fatal):`, e);
+              });
+            }
           }
         }
       }

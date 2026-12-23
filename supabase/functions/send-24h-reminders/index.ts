@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { shiftMinutesFromNowBrt } from '../_shared/timezone.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -65,8 +66,9 @@ function patientReminderTemplate(booking: any, baseUrl: string) {
 
     <div style="background: #dbeafe; padding: 25px; margin: 20px 0; border-radius: 8px; border-left: 4px solid #2d6a4f; text-align: center;">
       <h3 style="color: #1e3a5f; margin: 0 0 10px 0;">🌱 Aonde eu entro?</h3>
-      <p style="color: #4b5563; font-size: 14px; margin-bottom: 18px;">Sua Sala Virtual segura já está preparada. Você poderá acessá-la diretamente pela sua Área do Paciente no dia e horário agendados.</p>
-      <a href="${baseUrl}/area-do-paciente" class="btn" style="background: #2d6a4f;">Acessar Minha Área do Paciente</a>
+      <p style="color: #4b5563; font-size: 14px; margin-bottom: 18px;">Sua Sala Virtual segura já está preparada. Você pode acessar diretamente pelo botão abaixo ou pela sua Área do Paciente no dia e horário agendados.</p>
+      <a href="${baseUrl}/sala-espera/${booking.id}" class="btn" style="background: #2d6a4f;">🌱 Acessar Sala Virtual</a>
+      <a href="${baseUrl}/area-do-paciente" class="btn" style="background: #1e3a5f;">Área do Paciente</a>
     </div>
   `;
   return baseTemplate(content, "Lembrete de Consulta - Doxologos", "#2d8659", baseUrl);
@@ -114,22 +116,19 @@ serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Get tomorrow's date
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const dateStr = tomorrow.toISOString().split('T')[0];
+    // Get tomorrow's date in BRT (America/Sao_Paulo)
+    const dateStr = shiftMinutesFromNowBrt(24 * 60).date;
 
-    console.log(`Buscando consultas confirmadas para amanhã (${dateStr})...`);
+    console.log(`Buscando consultas confirmadas para amanhã (${dateStr} BRT)...`);
 
     const { data: bookings, error } = await supabase
       .from('bookings')
       .select(`
-        id, booking_date, booking_time, patient_name, patient_email, patient_phone, meeting_link,
-        reminder_24h_sent,
+        *,
         professionals ( id, name, user_id ),
         services ( id, name )
       `)
-      .eq('status', 'confirmed')
+      .in('status', ['confirmed', 'paid'])
       .eq('booking_date', dateStr);
 
     if (error) throw error;
@@ -155,7 +154,9 @@ serve(async (req) => {
             }
           }).then(async (res) => {
              if(res.error) throw res.error;
-             await supabase.from('bookings').update({ reminder_24h_sent: true }).eq('id', booking.id);
+             if (Object.prototype.hasOwnProperty.call(booking, 'reminder_24h_sent')) {
+               await supabase.from('bookings').update({ reminder_24h_sent: true }).eq('id', booking.id);
+             }
           })
         );
       }

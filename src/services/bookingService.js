@@ -32,6 +32,14 @@ export const ALLOWED_BOOKING_FIELDS = [
   'business_model',
   'session_status',
   'upsell_sent',
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+  'fbclid',
+  'gclid',
+  'landing_page',
   'created_at',
   'updated_at'
 ];
@@ -380,6 +388,132 @@ export async function listBookings({
   }
 
   return data || [];
+}
+
+function normalizeBookingTime(value) {
+  let timeStr = String(value || '').trim();
+  if (/^\d:\d\d/.test(timeStr)) {
+    timeStr = `0${timeStr}`;
+  }
+  return timeStr.length > 5 ? timeStr.slice(0, 5) : timeStr;
+}
+
+function isPendingSlotExpired(slot) {
+  if (!slot?.created_at) return false;
+  const createdAtMs = new Date(slot.created_at).getTime();
+  if (Number.isNaN(createdAtMs)) return false;
+
+  const timeStr = normalizeBookingTime(slot.booking_time || '00:00');
+  const bookingTimeMs = new Date(`${slot.booking_date}T${timeStr}:00`).getTime();
+  if (Number.isNaN(bookingTimeMs)) return false;
+
+  const leadTimeMs = bookingTimeMs - createdAtMs;
+  let allowedWindowMs = 60 * 60 * 1000;
+  if (leadTimeMs < 3 * 60 * 60 * 1000) {
+    allowedWindowMs = 15 * 60 * 1000;
+  } else if (leadTimeMs < 24 * 60 * 60 * 1000) {
+    allowedWindowMs = 30 * 60 * 1000;
+  }
+
+  return Date.now() > (createdAtMs + allowedWindowMs);
+}
+
+/**
+ * Valida disponibilidade real dos horários selecionados antes da criação e
+ * cancela reservas pendentes antigas/expiradas do mesmo paciente para o mesmo horário,
+ * evitando agendamentos duplicados no mesmo período.
+ */
+export async function prepareBookingSlots({
+  professionalId,
+  slots = [],
+  userId = null,
+  patientEmail = null,
+} = {}) {
+  if (!professionalId || !Array.isArray(slots) || slots.length === 0) {
+    return;
+  }
+
+  const normalizedSlots = slots
+    .filter((s) => s?.date && s?.time)
+    .map((s) => ({
+      date: String(s.date).trim(),
+      time: normalizeBookingTime(s.time),
+    }));
+
+  if (normalizedSlots.length === 0) return;
+
+  const uniqueDates = [...new Set(normalizedSlots.map((s) => s.date))];
+  const slotKeySet = new Set(normalizedSlots.map((s) => `${s.date}|${s.time}`));
+
+  let existingBookings = [];
+  try {
+    const { data, error } = await supabase
+      .from('bookings')
+      .select('id, user_id, patient_email, booking_date, booking_time, status, payment_status, created_at')
+      .eq('professional_id', professionalId)
+      .in('booking_date', uniqueDates)
+      .in('status', ['confirmed', 'paid', 'completed', 'awaiting_payment', 'pending', 'pending_payment']);
+
+    if (error) {
+      console.warn('bookingService.prepareBookingSlots: falha ao consultar conflitos:', error.message);
+      return;
+    }
+    existingBookings = data || [];
+  } catch (queryException) {
+    console.warn('bookingService.prepareBookingSlots: exceção não-crítica ao consultar conflitos:', queryException?.message || queryException);
+    return;
+  }
+
+  const normalizedEmail = patientEmail ? String(patientEmail).trim().toLowerCase() : null;
+  const idsToSupersede = [];
+
+  for (const existing of existingBookings) {
+    const existingTime = normalizeBookingTime(existing.booking_time);
+    const key = `${existing.booking_date}|${existingTime}`;
+    if (!slotKeySet.has(key)) continue;
+
+    if (['confirmed', 'paid', 'completed', 'awaiting_payment'].includes(existing.status)) {
+      const err = new Error('Este horário acabou de ser reservado. Por favor, escolha outro horário disponível.');
+      err.code = 'SLOT_CONFLICT';
+      throw err;
+    }
+
+    // Status pending / pending_payment
+    const isSameOwner = Boolean(
+      (userId && existing.user_id === userId) ||
+      (normalizedEmail && existing.patient_email && existing.patient_email.trim().toLowerCase() === normalizedEmail)
+    );
+    const isExpired = isPendingSlotExpired(existing);
+
+    if (isSameOwner && existing.payment_status !== 'approved' && existing.payment_status !== 'in_process') {
+      idsToSupersede.push(existing.id);
+      continue;
+    }
+
+    if (!isExpired) {
+      const err = new Error('Este horário está temporariamente reservado por outro atendimento. Por favor, escolha outro horário.');
+      err.code = 'SLOT_CONFLICT';
+      throw err;
+    }
+  }
+
+  if (idsToSupersede.length > 0) {
+    try {
+      const { error: cancelErr } = await supabase
+        .from('bookings')
+        .update({
+          status: 'cancelled',
+          updated_at: new Date().toISOString(),
+        })
+        .in('id', idsToSupersede);
+
+      if (cancelErr) {
+        console.warn('bookingService.prepareBookingSlots: não foi possível cancelar pendências anteriores:', cancelErr.message);
+      }
+    } catch (cancelException) {
+      console.warn('bookingService.prepareBookingSlots: exceção não-crítica ao cancelar pendências:', cancelException?.message || cancelException);
+    }
+  }
 }
 
 /**

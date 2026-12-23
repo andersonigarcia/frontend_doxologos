@@ -23,7 +23,6 @@ import {
 } from 'lucide-react';
 import HomeHeader from '@/components/home/HomeHeader';
 import SiteFooter from '@/components/common/SiteFooter';
-import FloatingWhatsAppButton from '@/components/FloatingWhatsAppButton';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -32,6 +31,8 @@ import { ENEM_CAMPAIGN } from '@/config/enemCampaign';
 import { validateLeadData } from '@/lib/leadValidator';
 import { formatPhoneNumber } from '@/hooks/booking/usePatientForm';
 import { supabase } from '@/lib/customSupabaseClient';
+import emailService from '@/lib/emailService';
+import analytics from '@/lib/analytics';
 
 const CHECKLIST_ITEMS = [
   { id: 'inep', text: 'Conferir no site do Inep o local exato de prova, o horário de abertura dos portões e o que levar.' },
@@ -114,26 +115,77 @@ export default function GuiaEnemPage() {
 
     setLeadLoading(true);
     try {
-      await Promise.resolve(
-        supabase.from('assessment_leads').insert([
+      const normalizedEmail = leadEmail.trim().toLowerCase();
+      const trimmedName = leadName.trim();
+      const trimmedPhone = leadPhone.trim();
+      const attribution = analytics.getAttributionParams();
+
+      const { error: insertError } = await supabase
+        .from('assessment_leads')
+        .insert([
           {
-            assessment_slug: 'guia-enem',
+            assessment_id: 'guia-enem',
             assessment_title: 'Guia Prático ENEM para Famílias',
-            patient_name: leadName.trim(),
-            patient_email: leadEmail.trim().toLowerCase(),
-            patient_phone: leadPhone.trim(),
+            patient_name: trimmedName,
+            patient_email: normalizedEmail,
+            patient_phone: trimmedPhone,
             score: 0,
             max_score: 0,
             severity: 'minimal',
-            source_path: '/guia-enem'
+            answers: {
+              source_path: '/guia-enem',
+              ...attribution
+            },
+            source_path: '/guia-enem',
+            ...(attribution.utm_source ? { utm_source: attribution.utm_source } : {}),
+            ...(attribution.utm_medium ? { utm_medium: attribution.utm_medium } : {}),
+            ...(attribution.utm_campaign ? { utm_campaign: attribution.utm_campaign } : {}),
+            ...(attribution.utm_content ? { utm_content: attribution.utm_content } : {}),
+            ...(attribution.utm_term ? { utm_term: attribution.utm_term } : {}),
+            ...(attribution.fbclid ? { fbclid: attribution.fbclid } : {}),
+            ...(attribution.gclid ? { gclid: attribution.gclid } : {}),
+            status: 'novo',
+            lgpd_consent: true
           }
-        ])
-      ).catch(() => {});
+        ]);
 
-      trackEvent('generate_lead', {
-        event_category: 'LeadMagnet',
-        event_label: 'solicitar_guia_enem',
-        source: 'guia_enem_form'
+      if (insertError) {
+        console.warn('[GuiaEnemPage] Erro ao registrar lead em assessment_leads:', insertError.message);
+      }
+
+      const appOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://doxologos.com.br';
+      const pdfUrl = `${appOrigin}/materiais/guia-enem-pais.pdf`;
+      const bookingUrl = `${appOrigin}/agendamento?service=Psicoterapia&specialty=enem`;
+
+      emailService
+        .sendEmail({
+          to: normalizedEmail,
+          subject: 'Seu Guia Pratico do ENEM para Familias - Doxologos',
+          type: 'guia_enem_delivery',
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #262624; line-height: 1.6;">
+              <div style="background-color: #1b3c37; padding: 24px; text-align: center; border-radius: 8px 8px 0 0;">
+                <h1 style="color: #f0ebe1; margin: 0; font-size: 22px;">Guia Prático ENEM para Famílias</h1>
+              </div>
+              <div style="padding: 28px; background: #ffffff; border: 1px solid #e4ded5; border-top: none;">
+                <p>Olá, <strong>${trimmedName}</strong>!</p>
+                <p>Aqui está o acesso direto ao seu <strong>Guia Prático ENEM para Famílias</strong>, preparado pela equipe clínica da Doxologos.</p>
+                <p style="text-align: center; margin: 24px 0;">
+                  <a href="${pdfUrl}" style="background-color: #2d8659; color: #ffffff; padding: 14px 26px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Baixar Guia em PDF</a>
+                </p>
+                <p>Se perceber que a ansiedade desta reta final está pesando em casa, você também pode agendar uma primeira conversa com nossos psicólogos:</p>
+                <p style="text-align: center; margin: 20px 0;">
+                  <a href="${bookingUrl}" style="background-color: #1b3c37; color: #f0ebe1; padding: 12px 22px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Agendar Primeira Conversa</a>
+                </p>
+              </div>
+            </div>
+          `
+        })
+        .catch((emailErr) => console.warn('[GuiaEnemPage] Falha ao enviar email do guia:', emailErr));
+
+      analytics.trackLeadCaptured({
+        source: 'solicitar_guia_enem',
+        leadType: 'guia_enem'
       });
 
       setLeadSubmitted(true);
@@ -888,6 +940,7 @@ export default function GuiaEnemPage() {
                   href={ENEM_CAMPAIGN.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => analytics.trackWhatsAppClick({ label: 'guia_enem_whatsapp', source: 'guia_enem' })}
                   className="bg-white/10 hover:bg-white/20 text-white border border-white/25 px-6 py-4 rounded-full font-semibold text-base transition-all flex items-center justify-center gap-2 text-center"
                 >
                   <MessageCircle className="w-5 h-5 text-[#25D366]" />
@@ -914,7 +967,6 @@ export default function GuiaEnemPage() {
         </div>
       </main>
 
-      <FloatingWhatsAppButton />
       <SiteFooter />
     </div>
   );

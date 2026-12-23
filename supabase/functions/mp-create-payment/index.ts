@@ -200,9 +200,11 @@ serve(async (req) => {
     const paymentDescription = description || (
       isDigitalResource
         ? `Material Clínico Doxologos - Recurso ${resource_id}`
-        : isBookingPayment
-          ? `Consulta ${booking?.services?.name || 'Doxologos'} - Agendamento ${booking_id}`
-          : `Evento ${inscricao?.evento?.titulo || 'Doxologos'} - Inscrição ${inscricao_id}`
+        : isPackagePayment
+          ? `Pacote de Consultas Doxologos - ${package_id}`
+          : isBookingPayment
+            ? `Consulta ${booking?.services?.name || 'Doxologos'} - Agendamento ${booking_id}`
+            : `Evento ${inscricao?.evento?.titulo || 'Doxologos'} - Inscrição ${inscricao_id}`
     );
 
     const metadata: Record<string, unknown> = {
@@ -211,6 +213,7 @@ serve(async (req) => {
 
     if (booking_id) metadata.booking_id = booking_id;
     if (inscricao_id) metadata.inscricao_id = inscricao_id;
+    if (package_id) metadata.package_id = package_id;
     if (resource_id) metadata.resource_id = resource_id;
     if (download_record_id) metadata.download_record_id = download_record_id;
 
@@ -331,12 +334,12 @@ serve(async (req) => {
         qr_code: qrCodeData.qr_code,
         qr_code_base64: qrCodeData.qr_code_base64,
         ticket_url: qrCodeData.ticket_url,
+        metadata,
         raw_payload: paymentResult
       };
 
       if (booking_id) paymentInsert.booking_id = booking_id;
       if (inscricao_id) paymentInsert.inscricao_id = inscricao_id;
-      if (package_id) paymentInsert.package_id = package_id;
 
       const { data: insertedPayment, error: insertErr } = await supabaseAdmin
         .from('payments')

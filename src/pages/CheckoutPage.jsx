@@ -479,9 +479,9 @@ const CheckoutPage = () => {
                         });
                         try {
                             analytics.trackBookingCompleted(
-                                bookingId || packageId,
-                                booking?.professional_id || packageData?.professional_id,
-                                booking?.service_id || 'booking',
+                                bookingId || packageId || inscricaoId,
+                                booking?.professional_id || packageData?.professional_id || 'clinic',
+                                booking?.service_id || (type === 'evento' ? `evento_${inscricao?.evento_id || 'workshop'}` : 'booking'),
                                 bookingTotal,
                                 existing.payment_method_id || 'unknown'
                             );
@@ -630,9 +630,9 @@ const CheckoutPage = () => {
 
                         try {
                             analytics.trackBookingCompleted(
-                                bookingId || packageId,
-                                booking?.professional_id || packageData?.professional_id,
-                                booking?.service_id || 'booking',
+                                bookingId || packageId || inscricaoId,
+                                booking?.professional_id || packageData?.professional_id || 'clinic',
+                                booking?.service_id || (type === 'evento' ? `evento_${inscricao?.evento_id || 'workshop'}` : 'booking'),
                                 bookingTotal,
                                 selectedMethod || 'credit_card'
                             );
@@ -752,9 +752,9 @@ const CheckoutPage = () => {
 
                         try {
                             analytics.trackBookingCompleted(
-                                bookingId || packageId,
-                                booking?.professional_id || packageData?.professional_id,
-                                booking?.service_id || 'booking',
+                                bookingId || packageId || inscricaoId,
+                                booking?.professional_id || packageData?.professional_id || 'clinic',
+                                booking?.service_id || (type === 'evento' ? `evento_${inscricao?.evento_id || 'workshop'}` : 'booking'),
                                 bookingTotal,
                                 'pix'
                             );
@@ -841,26 +841,48 @@ const CheckoutPage = () => {
                     .update({ status: 'paid' })
                     .eq('id', packageId);
 
-                const { error: childError } = await supabase
+                const { data: updatedChildren, error: childError } = await supabase
                     .from('bookings')
-                    .update({ status: 'confirmed' })
-                    .eq('package_id', packageId);
+                    .update({
+                        status: 'confirmed',
+                        payment_status: 'approved',
+                        marketplace_payment_id: paymentId.toString(),
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('package_id', packageId)
+                    .in('status', ['pending', 'pending_payment', 'awaiting_payment'])
+                    .select('id, notification_sent_at');
 
                 if (pkgError || childError) {
                     logger.error('CheckoutPage.updateBookingPaymentStatus:package-error', pkgError || childError, buildLogContext({ paymentId, packageId }));
                 } else {
                     logger.success('CheckoutPage.updateBookingPaymentStatus:package-updated', buildLogContext({ paymentId, packageId }));
+                    for (const child of (updatedChildren || [])) {
+                        if (!child.notification_sent_at) {
+                            supabase.functions.invoke('post-payment-orchestrator', {
+                                body: { booking_id: child.id }
+                            }).catch(() => {});
+                        }
+                    }
                 }
             } else {
                 const { error: bookingError } = await supabase
                     .from('bookings')
-                    .update({ status: 'confirmed' })
+                    .update({
+                        status: 'confirmed',
+                        payment_status: 'approved',
+                        marketplace_payment_id: paymentId.toString(),
+                        updated_at: new Date().toISOString()
+                    })
                     .eq('id', bookingId);
 
                 if (bookingError) {
                     logger.error('CheckoutPage.updateBookingPaymentStatus:booking-error', bookingError, buildLogContext({ paymentId, bookingId }));
                 } else {
                     logger.success('CheckoutPage.updateBookingPaymentStatus:booking-updated', buildLogContext({ paymentId, bookingId }));
+                    supabase.functions.invoke('post-payment-orchestrator', {
+                        body: { booking_id: bookingId }
+                    }).catch(() => {});
                 }
             }
         } catch (error) {

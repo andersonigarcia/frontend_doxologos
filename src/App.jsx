@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
@@ -92,6 +92,32 @@ const PageLoadingSpinner = () => (
   </div>
 );
 
+const BlogSlugRedirect = () => {
+  const { slug } = useParams();
+  return <Navigate to={slug ? `/artigos/${slug}` : '/artigos'} replace />;
+};
+
+const WHATSAPP_MESSAGE_BY_PATH = {
+  '/': 'Olá! Gostaria de tirar algumas dúvidas sobre o atendimento psicológico.',
+  '/agendamento': 'Olá! Estou na página de agendamento e preciso de ajuda para escolher um horário ou profissional.',
+  '/ferramentas': 'Olá! Fiz uma autoavaliação emocional na plataforma e gostaria de conversar sobre os próximos passos.',
+  '/guia-enem': 'Olá! Li o Guia Prático ENEM para Famílias e gostaria de saber mais sobre apoio psicológico.',
+  '/enem': 'Olá! Li o Guia Prático ENEM para Famílias e gostaria de saber mais sobre apoio psicológico.',
+  '/artigos': 'Olá! Estava lendo os artigos da Doxologos e gostaria de tirar uma dúvida sobre atendimento.',
+  '/terapia/ansiedade': 'Olá! Gostaria de saber mais sobre a terapia online para ansiedade.',
+  '/terapia/depressao': 'Olá! Gostaria de saber mais sobre a terapia online para depressão.',
+  '/terapia/luto': 'Olá! Gostaria de saber mais sobre a terapia online para luto e depressão.',
+  '/terapia/tdah': 'Olá! Gostaria de saber mais sobre a terapia para TDAH em adultos.',
+  '/terapia/casal': 'Olá! Gostaria de saber mais sobre a terapia de casal.',
+  '/terapia/familiar': 'Olá! Gostaria de saber mais sobre a terapia familiar e de casal.',
+  '/terapia/burnout': 'Olá! Gostaria de saber mais sobre a terapia para Burnout e Sobrecarga Emocional.',
+  '/terapia/dependencia-emocional': 'Olá! Gostaria de saber mais sobre a terapia para dependência emocional e autoestima.',
+  '/terapia/autoestima': 'Olá! Gostaria de saber mais sobre a terapia para autoestima e dependência emocional.',
+  '/terapia/vicio-apostas': 'Olá! Preciso de ajuda urgente e sigilosa sobre vício em apostas/jogos.',
+  '/terapia/abuso-espiritual': 'Olá! Gostaria de saber mais sobre a terapia para vítimas de abuso espiritual.',
+  '/terapia/conflitos-religiosos': 'Olá! Gostaria de saber mais sobre acolhimento para conflitos religiosos e abuso espiritual.',
+};
+
 function AppContent() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -119,9 +145,10 @@ function AppContent() {
     }
   }, [location, navigate]);
 
-  // Oculta botão flutuante de WhatsApp em rotas clínicas/internas onde há navegação inferior ou teleconsulta
-  const shouldHideWhatsApp = ['/sala-espera', '/profissional', '/admin', '/checkout-direct']
+  // Oculta botão flutuante de WhatsApp em rotas clínicas/internas e checkout onde há navegação/barra inferior
+  const shouldHideWhatsApp = ['/sala-espera', '/profissional', '/admin', '/checkout', '/checkout-direct']
     .some((prefix) => location.pathname.startsWith(prefix));
+  const whatsappMessage = WHATSAPP_MESSAGE_BY_PATH[location.pathname];
 
   return (
     <div className="min-h-screen">
@@ -213,6 +240,8 @@ function AppContent() {
               <ArticlePage />
             </PageErrorBoundary>
           } />
+          <Route path="/blog" element={<Navigate to="/artigos" replace />} />
+          <Route path="/blog/:slug" element={<BlogSlugRedirect />} />
           <Route path="/quem-somos" element={
             <PageErrorBoundary pageName="Quem Somos">
               <QuemSomosPage />
@@ -566,7 +595,7 @@ function AppContent() {
       </Suspense>
       <Toaster />
       <Suspense fallback={null}>
-        <FloatingWhatsAppButton isHidden={shouldHideWhatsApp} />
+        <FloatingWhatsAppButton isHidden={shouldHideWhatsApp} message={whatsappMessage} />
         <LgpdCookieBanner />
       </Suspense>
     </div>

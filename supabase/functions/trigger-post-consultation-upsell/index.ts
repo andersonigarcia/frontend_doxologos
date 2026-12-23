@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { shiftMinutesFromNowBrt } from '../_shared/timezone.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -23,15 +24,15 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const now = new Date();
-    // Procurar consultas que começaram há 2 horas (exemplo: agora são 14h, procuramos consultas de 12h)
-    const twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000);
-    const twoHours15Ago = new Date(now.getTime() - 2.25 * 60 * 60 * 1000);
+    // Procurar consultas que começaram há ~2 horas em horário de Brasília (BRT)
+    const startBrt = shiftMinutesFromNowBrt(-135, now);
+    const endBrt = shiftMinutesFromNowBrt(-120, now);
 
-    const currentDate = twoHoursAgo.toISOString().split('T')[0];
-    const startTime = twoHours15Ago.toTimeString().split(' ')[0].substring(0, 5);
-    const endTime = twoHoursAgo.toTimeString().split(' ')[0].substring(0, 5);
+    const currentDate = endBrt.date;
+    const startTime = startBrt.date === endBrt.date ? startBrt.time : '00:00';
+    const endTime = endBrt.time;
 
-    console.log(`Buscando consultas finalizadas entre ${startTime} e ${endTime} para hoje (${currentDate}) para envio de Upsell`);
+    console.log(`Buscando consultas finalizadas entre ${startTime} e ${endTime} para ${currentDate} (BRT) para envio de Upsell`);
 
     const { data: bookings, error } = await supabase
       .from('bookings')
@@ -41,7 +42,7 @@ serve(async (req) => {
         professionals ( id, name, user_id ),
         services ( id, name )
       `)
-      .eq('status', 'confirmed')
+      .in('status', ['confirmed', 'completed'])
       .eq('booking_date', currentDate)
       .gte('booking_time', startTime)
       .lte('booking_time', endTime)

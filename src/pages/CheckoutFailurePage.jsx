@@ -9,6 +9,7 @@ import { getPaymentByMpId } from '@/services/paymentService';
 import analytics from '@/lib/analytics';
 import { logger } from '@/lib/logger';
 import MercadoPagoService from '@/lib/mercadoPagoService';
+import { CLINIC_CONTACT } from '@/constants/contact';
 
 const CheckoutFailurePage = () => {
     const [searchParams] = useSearchParams();
@@ -246,9 +247,10 @@ const CheckoutFailurePage = () => {
                             <p>
                                 Precisa de ajuda? Entre em contato conosco pelo WhatsApp:{' '}
                                 <a 
-                                    href="https://wa.me/5511917287583" 
+                                    href={`https://wa.me/${CLINIC_CONTACT.whatsappNumber}`} 
                                     target="_blank" 
                                     rel="noopener noreferrer"
+                                    onClick={() => analytics.trackWhatsAppClick({ label: 'checkout_failure_whatsapp', source: 'checkout_failure' })}
                                     className="text-[#2d8659] hover:underline font-semibold"
                                 >
                                     (11) 91728-7583

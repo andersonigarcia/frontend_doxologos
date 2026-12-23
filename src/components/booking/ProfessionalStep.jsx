@@ -16,6 +16,8 @@ const ProfessionalStep = ({
   onBack,
   availability = {},
   displayMode = 'combined',
+  minBookingAdvanceHours = null,
+  initialSpecialty = null,
 }) => {
   const [isMobile, setIsMobile] = useState(false);
   const [mobileStage, setMobileStage] = useState('service');
@@ -114,10 +116,44 @@ const ProfessionalStep = ({
       return [];
     };
 
+    const now = new Date();
+    const todayIdx = now.getDay();
+    const todayKeyName = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][todayIdx];
+    const minAdvanceTime =
+      minBookingAdvanceHours !== null && minBookingAdvanceHours >= 0
+        ? new Date(now.getTime() + Number(minBookingAdvanceHours) * 60 * 60 * 1000)
+        : null;
+
+    const filterValidTimesForDay = (dayKey, rawTimes) => {
+      const normalized = rawTimes
+        .map((t) => (typeof t === 'string' ? t : t?.time || ''))
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b));
+
+      if (!minAdvanceTime || dayKey?.toLowerCase?.() !== todayKeyName) {
+        return normalized;
+      }
+
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+
+      return normalized.filter((timeStr) => {
+        const slotDate = new Date(`${yyyy}-${mm}-${dd}T${timeStr}:00`);
+        return !Number.isNaN(slotDate.getTime()) && slotDate >= minAdvanceTime;
+      });
+    };
+
     const days = Object.entries(schedule)
-      .map(([day, dayData]) => [day, extractTimes(dayData)])
+      .map(([day, dayData]) => [day, filterValidTimesForDay(day, extractTimes(dayData))])
       .filter(([, times]) => times.length > 0)
-      .sort((a, b) => a[0].localeCompare(b[0]));
+      .sort((a, b) => {
+        const aIdx = dayLabelMap[a[0]?.toLowerCase?.()]?.index ?? 99;
+        const bIdx = dayLabelMap[b[0]?.toLowerCase?.()]?.index ?? 99;
+        const aOffset = aIdx <= 6 ? (aIdx - todayIdx + 7) % 7 : 99;
+        const bOffset = bIdx <= 6 ? (bIdx - todayIdx + 7) % 7 : 99;
+        return aOffset - bOffset;
+      });
 
     if (!days.length) {
       return null;
@@ -221,7 +257,27 @@ const ProfessionalStep = ({
     );
   }, [activeFilters, availableProfessionals, quickFilterDefinitions]);
 
-  // Sort professionals: available first, then by next available slot dynamically starting from TODAY, with Fair Share Rotation
+  const SPECIALTY_CONTEXT = {
+    ansiedade: { label: 'Ansiedade', keywords: ['ansiedade', 'pânico', 'estresse', 'tcc'] },
+    depressao: { label: 'Depressão & Luto', keywords: ['depressão', 'luto', 'humor', 'tristeza'] },
+    tdah: { label: 'TDAH em Adultos', keywords: ['tdah', 'atenção', 'foco', 'neurodiverg'] },
+    casal: { label: 'Terapia de Casal & Família', keywords: ['casal', 'família', 'conjugal', 'sistêmica'] },
+    burnout: { label: 'Burnout & Sobrecarga', keywords: ['burnout', 'esgotamento', 'trabalho', 'estresse'] },
+    'dependencia-emocional': { label: 'Dependência Emocional & Autoestima', keywords: ['dependência', 'autoestima', 'vínculo', 'limites'] },
+    'vicio-apostas': { label: 'Vício em Jogos e Apostas', keywords: ['dependência', 'compulsão', 'aposta', 'vício'] },
+    'abuso-espiritual': { label: 'Abuso Espiritual & Trauma Religioso', keywords: ['espiritual', 'religi', 'trauma', 'fé'] },
+    enem: { label: 'Apoio Emocional (ENEM / Vestibular)', keywords: ['ansiedade', 'jovem', 'adolescente', 'estudo', 'tcc'] },
+  };
+
+  const normalizedSpecialtyKey = initialSpecialty ? String(initialSpecialty).toLowerCase().trim() : '';
+  const specialtyConfig = SPECIALTY_CONTEXT[normalizedSpecialtyKey] || null;
+  const matchesInitialSpecialty = (professional) => {
+    if (!specialtyConfig) return false;
+    const text = `${professional?.specialty || ''} ${professional?.mini_curriculum || ''} ${professional?.description || ''}`.toLowerCase();
+    return specialtyConfig.keywords.some((kw) => text.includes(kw));
+  };
+
+  // Sort professionals: available first, then specialty match (if deep-linked), then next slot from TODAY, with Fair Share Rotation
   const sortedProfessionals = useMemo(() => {
     return [...filteredProfessionals].sort((a, b) => {
       const aHasAvail = professionalHasAvailability(a);
@@ -230,6 +286,14 @@ const ProfessionalStep = ({
       // Available professionals first
       if (aHasAvail && !bHasAvail) return -1;
       if (!aHasAvail && bHasAvail) return 1;
+
+      // If deep-linked with ?specialty=, prioritize matching specialists among available professionals
+      if (aHasAvail && bHasAvail && specialtyConfig) {
+        const aMatch = matchesInitialSpecialty(a);
+        const bMatch = matchesInitialSpecialty(b);
+        if (aMatch && !bMatch) return -1;
+        if (!aMatch && bMatch) return 1;
+      }
 
       // If both have availability, sort by next available slot
       if (aHasAvail && bHasAvail) {
@@ -261,7 +325,7 @@ const ProfessionalStep = ({
       // Keep original order for professionals without availability
       return (a.name || '').localeCompare(b.name || '');
     });
-  }, [filteredProfessionals, availability]);
+  }, [filteredProfessionals, availability, normalizedSpecialtyKey]);
 
   // Separate available and unavailable professionals
   const { availableProfessionals: sortedAvailable, unavailableProfessionals } = useMemo(() => {
@@ -737,7 +801,10 @@ const ProfessionalStep = ({
                   <span>
                     {showUnavailableServices
                       ? 'Ocultar especialidades sem agenda aberta'
-                      : `Ver ${filteredAndSortedServices.filter((s) => s.professionalCount === 0).length} especialidades sem agenda no momento`}
+                      : (() => {
+                          const unavailableCount = filteredAndSortedServices.filter((s) => s.professionalCount === 0).length;
+                          return `Ver ${unavailableCount} ${unavailableCount === 1 ? 'especialidade' : 'especialidades'} sem agenda no momento`;
+                        })()}
                   </span>
                   {showUnavailableServices ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
@@ -764,6 +831,13 @@ const ProfessionalStep = ({
                 Serviço selecionado:
                 <span className="font-semibold text-[#1b3c37] ml-1">{selectedServiceData?.name}</span>
               </p>
+              {specialtyConfig && (
+                <div className="mt-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#edf0ed] text-[#1b3c37] border border-[#9bab9b]/40 px-3 py-1 rounded-full">
+                    Foco sugerido: {specialtyConfig.label}
+                  </span>
+                </div>
+              )}
               <p className="text-sm text-[#262624]/70 mt-2">
                 {(() => {
                   const availableCount = sortedAvailable.length;

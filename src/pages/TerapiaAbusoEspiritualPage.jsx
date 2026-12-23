@@ -5,7 +5,6 @@ import { usePageTracking, useEventTracking } from '@/hooks/useAnalytics';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import HomeHeader from '@/components/home/HomeHeader';
 import { Calendar, CheckCircle, Brain, Heart, ArrowRight } from 'lucide-react';
-import FloatingWhatsAppButton from '@/components/FloatingWhatsAppButton';
 import SiteFooter from '@/components/common/SiteFooter';
 
 const TerapiaAbusoEspiritualPage = () => {
@@ -77,6 +76,13 @@ const TerapiaAbusoEspiritualPage = () => {
               <Link to="/agendamento?service=Psicoterapia&specialty=abuso-espiritual" onClick={handleCtaClick} className="bg-[#2d8659] hover:bg-[#236b46] text-white px-8 py-4 rounded-full font-bold text-lg transition-colors flex items-center justify-center">
                 <Calendar className="w-5 h-5 mr-2" />
                 Agendar Consulta Segura
+              </Link>
+              <Link
+                to="/teste-abuso-espiritual"
+                onClick={() => trackEvent('cta_click', { event_category: 'LeadMagnet', event_label: 'lp_to_teste_abuso_espiritual', service_type: 'terapia_abuso_espiritual' })}
+                className="bg-white text-[#1b3c37] hover:bg-gray-100 px-8 py-4 rounded-full font-bold text-lg transition-colors flex items-center justify-center"
+              >
+                Autoavaliação Confidencial
               </Link>
             </div>
           </div>
@@ -177,7 +183,6 @@ const TerapiaAbusoEspiritualPage = () => {
       </main>
 
       <SiteFooter />
-      <FloatingWhatsAppButton phoneNumber="5511917287583" message="Olá! Gostaria de saber mais sobre a terapia para vítimas de abuso espiritual." />
     </div>
   );
 };

@@ -599,20 +599,24 @@ const TrabalheConoscoPage = () => {
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2d8659] focus:border-transparent"
                     />
                   </div>
-                  <select
-                    name="specialty"
-                    required
-                    value={formData.specialty}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2d8659] focus:border-transparent"
-                  >
-                    <option value="">Selecione...</option>
-                    <option value="psicologia-clinica">Psicologia Clínica</option>
-                    <option value="terapia-familiar">Terapia Familiar</option>
-                    <option value="psicologia-infantil">Psicologia Infantil</option>
-                    <option value="aconselhamento">Aconselhamento Cristão</option>
-                    <option value="outra">Outra</option>
-                  </select>
+                  <div>
+                    <label htmlFor="specialty-select" className="block text-sm font-medium mb-2">Especialidade *</label>
+                    <select
+                      id="specialty-select"
+                      name="specialty"
+                      required
+                      value={formData.specialty}
+                      onChange={handleInputChange}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#2d8659] focus:border-transparent"
+                    >
+                      <option value="">Selecione...</option>
+                      <option value="psicologia-clinica">Psicologia Clínica</option>
+                      <option value="terapia-familiar">Terapia Familiar</option>
+                      <option value="psicologia-infantil">Psicologia Infantil</option>
+                      <option value="aconselhamento">Aconselhamento Cristão</option>
+                      <option value="outra">Outra</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div>

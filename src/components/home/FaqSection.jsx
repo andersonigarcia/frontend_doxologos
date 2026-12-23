@@ -2,6 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { CLINIC_CONTACT } from '@/constants/contact';
+import analytics from '@/lib/analytics';
 
 const FaqSection = ({ faqs = [] }) => {
   const [showAll, setShowAll] = useState(false);
@@ -166,7 +168,8 @@ const FaqSection = ({ faqs = [] }) => {
             </p>
             <Button
               onClick={() => {
-                window.open('https://wa.me/5511917287583', '_blank');
+                analytics.trackWhatsAppClick({ label: 'faq_search_empty_whatsapp', source: 'faq_section' });
+                window.open(`https://wa.me/${CLINIC_CONTACT.whatsappNumber}`, '_blank');
               }}
               className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1]
                 active:scale-95 transition-all touch-manipulation gap-2"
@@ -183,7 +186,8 @@ const FaqSection = ({ faqs = [] }) => {
             <p className="text-[#262624]/80 mb-6">Nossa equipe está pronta para ajudar você a entender melhor nossos serviços e iniciar sua jornada de cuidado.</p>
             <Button
               onClick={() => {
-                window.open('https://wa.me/5511917287583', '_blank');
+                analytics.trackWhatsAppClick({ label: 'faq_cta_whatsapp', source: 'faq_section' });
+                window.open(`https://wa.me/${CLINIC_CONTACT.whatsappNumber}`, '_blank');
               }}
               className="bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] active:scale-95 transition-all text-base px-8 py-6 rounded-xl shadow-md gap-2"
             >

@@ -261,7 +261,17 @@ serve(async (req: Request) => {
       if (externalRef.startsWith('PACOTE_')) {
         const pkgId = externalRef.replace('PACOTE_', '');
         const { data: pkg } = await supabase.from('packages').select('status').eq('id', pkgId).maybeSingle();
-        isBusinessEntityFullyUpdated = isApprovedStatus ? (pkg?.status === 'paid') : (pkg?.status === mpPayment.status);
+        if (isApprovedStatus) {
+          const { count: unnotifiedCount } = await supabase
+            .from('bookings')
+            .select('id', { count: 'exact', head: true })
+            .eq('package_id', pkgId)
+            .eq('status', 'confirmed')
+            .is('notification_sent_at', null);
+          isBusinessEntityFullyUpdated = (pkg?.status === 'paid') && (unnotifiedCount === 0);
+        } else {
+          isBusinessEntityFullyUpdated = (pkg?.status === mpPayment.status);
+        }
       } else if (externalRef.startsWith('EVENTO_')) {
         const evId = externalRef.replace('EVENTO_', '');
         const { data: ev } = await supabase.from('inscricoes_eventos').select('payment_status').eq('id', evId).maybeSingle();
@@ -482,50 +492,142 @@ serve(async (req: Request) => {
       if (pkgFetchError || !pkgData) {
         console.error(`❌ Package ${packageId} not found!`, pkgFetchError);
       } else {
+        const isPkgApproved = ['approved', 'authorized', 'paid'].includes(mpPayment.status);
+        const isPkgRejected = ['rejected', 'cancelled', 'refunded', 'charged_back'].includes(mpPayment.status);
+        const nowIso = new Date().toISOString();
+
         // Update Package status
         await supabase.from('packages').update({
-          status: mpPayment.status === 'approved' ? 'paid' : mpPayment.status,
+          status: isPkgApproved ? 'paid' : mpPayment.status,
           marketplace_payment_id: paymentId.toString(),
-          updated_at: new Date().toISOString()
+          updated_at: nowIso
         }).eq('id', packageId);
 
-        // Update all child bookings
-        await supabase.from('bookings').update({
-          status: mpPayment.status === 'approved' ? 'confirmed' : 'pending',
+        // Update child bookings safely (preserva sessões já canceladas/concluídas individualmente)
+        const childStatusUpdate: Record<string, any> = {
           payment_status: mpPayment.status,
           marketplace_payment_id: paymentId.toString(),
-          updated_at: new Date().toISOString()
-        }).eq('package_id', packageId);
+          updated_at: nowIso
+        };
+        if (isPkgApproved) {
+          childStatusUpdate.status = 'confirmed';
+        } else if (isPkgRejected) {
+          childStatusUpdate.status = 'cancelled';
+        } else {
+          childStatusUpdate.status = 'pending';
+        }
 
-        // Update Payments table
-        const { data: payData } = await supabase.from('payments')
-          .update({ status: mpPayment.status, raw_payload: mpPayment })
+        const { data: updatedChildren } = await supabase.from('bookings')
+          .update(childStatusUpdate)
+          .eq('package_id', packageId)
+          .in('status', ['pending', 'pending_payment', 'awaiting_payment', 'confirmed'])
+          .select('id, professional_id, booking_date, booking_time, user_id, status, notification_sent_at');
+
+        // Update or backfill Payments table (evita perda de ledger em pagamentos via Checkout Pro ou falha anterior)
+        let { data: payData } = await supabase.from('payments')
+          .update({ status: mpPayment.status, status_detail: mpPayment.status_detail, raw_payload: mpPayment, updated_at: nowIso })
           .eq('mp_payment_id', paymentId.toString())
           .select()
-          .single();
+          .maybeSingle();
+
+        if (!payData) {
+          const { data: insertedPay, error: insertPayErr } = await supabase.from('payments')
+            .insert({
+              mp_payment_id: paymentId.toString(),
+              status: mpPayment.status,
+              status_detail: mpPayment.status_detail,
+              amount: mpPayment.transaction_amount || pkgData.gross_amount,
+              currency: mpPayment.currency_id || 'BRL',
+              payment_method: mpPayment.payment_method_id,
+              payment_type: mpPayment.payment_type_id,
+              external_reference: externalRef,
+              payer_email: mpPayment.payer?.email || pkgData.patient_email,
+              payer_name: pkgData.patient_name,
+              date_created: mpPayment.date_created,
+              date_approved: mpPayment.date_approved,
+              metadata: { package_id: packageId, backfilled_by_webhook: true },
+              raw_payload: mpPayment,
+            })
+            .select()
+            .maybeSingle();
+
+          if (insertPayErr) {
+            console.error('⚠️ Erro ao registrar pagamento do pacote em payments:', insertPayErr);
+          } else {
+            payData = insertedPay;
+          }
+        }
 
         if (payData) ledgerTransactionId = payData.id;
 
-        // Register Ledger Entry for Package Custody: CASH_BANK (Debit) -> PACKAGE_ESCROW (Credit)
-        if (mpPayment.status === 'approved' && payData) {
-          await supabase.from('payment_ledger_entries').insert([
-            {
-              transaction_id: payData.id,
-              entry_type: 'DEBIT',
-              account_code: 'CASH_BANK',
-              amount: pkgData.gross_amount,
-              description: `Recebimento Pacote #${packageId} (${pkgData.total_sessions} sessões)`,
-              created_at: new Date().toISOString()
-            },
-            {
-              transaction_id: payData.id,
-              entry_type: 'CREDIT',
-              account_code: 'PACKAGE_ESCROW',
-              amount: pkgData.gross_amount,
-              description: `Custódia Pacote #${packageId} (${pkgData.total_sessions} sessões)`,
-              created_at: new Date().toISOString()
+        if (isPkgApproved) {
+          // Buscar todas as sessões confirmadas do pacote que ainda não foram notificadas
+          const { data: childrenToNotify } = await supabase
+            .from('bookings')
+            .select('id, professional_id, booking_date, booking_time, user_id, notification_sent_at')
+            .eq('package_id', packageId)
+            .eq('status', 'confirmed');
+
+          const activeChildren = childrenToNotify || updatedChildren || [];
+          const orchestratorEnabled = (Deno.env.get('POST_PAYMENT_ORCHESTRATOR') || 'true').toLowerCase() !== 'false';
+
+          for (const child of activeChildren) {
+            // Cancelar eventuais reservas pendentes duplicadas do mesmo paciente/horário
+            if (child?.professional_id && child?.booking_date && child?.booking_time && child?.user_id) {
+              await supabase.from('bookings')
+                .update({ status: 'cancelled', updated_at: nowIso })
+                .eq('professional_id', child.professional_id)
+                .eq('booking_date', child.booking_date)
+                .eq('booking_time', child.booking_time)
+                .eq('user_id', child.user_id)
+                .neq('id', child.id)
+                .in('status', ['pending', 'pending_payment', 'awaiting_payment']);
             }
-          ]);
+
+            if (orchestratorEnabled && !child.notification_sent_at) {
+              console.log(`📨 [Pacote ${packageId}] Disparando post-payment-orchestrator para booking ${child.id}...`);
+              supabase.functions.invoke('post-payment-orchestrator', {
+                body: { booking_id: child.id }
+              }).then(({ error: orchErr }: any) => {
+                if (orchErr) {
+                  console.error(`⚠️ [Orchestrator] Falha para booking ${child.id} do pacote ${packageId}:`, orchErr);
+                } else {
+                  console.log(`✅ [Orchestrator] Invocado com sucesso para booking ${child.id}`);
+                }
+              }).catch((e: any) => {
+                console.error(`⚠️ [Orchestrator] Exceção para booking ${child.id}:`, e);
+              });
+            }
+          }
+        }
+
+        // Register Ledger Entry for Package Custody: CASH_BANK (Debit) -> PACKAGE_ESCROW (Credit)
+        if (isPkgApproved && payData) {
+          const { data: existingPkgLedger } = await supabase.from('payment_ledger_entries')
+            .select('id')
+            .eq('transaction_id', payData.id)
+            .limit(1);
+
+          if (!existingPkgLedger || existingPkgLedger.length === 0) {
+            await supabase.from('payment_ledger_entries').insert([
+              {
+                transaction_id: payData.id,
+                entry_type: 'DEBIT',
+                account_code: 'CASH_BANK',
+                amount: pkgData.gross_amount,
+                description: `Recebimento Pacote #${packageId} (${pkgData.total_sessions} sessões)`,
+                created_at: nowIso
+              },
+              {
+                transaction_id: payData.id,
+                entry_type: 'CREDIT',
+                account_code: 'PACKAGE_ESCROW',
+                amount: pkgData.gross_amount,
+                description: `Custódia Pacote #${packageId} (${pkgData.total_sessions} sessões)`,
+                created_at: nowIso
+              }
+            ]);
+          }
 
           // FIX #6: Emissão inline de NFS-e para pacotes (assíncrona / não bloqueante - Onda 2)
           nfseHandledInline = true;
@@ -576,7 +678,7 @@ serve(async (req: Request) => {
         // Verify booking exists before updating
         const { data: bookingData, error: fetchError } = await supabase
           .from('bookings')
-          .select('id, user_id, status, valor_consulta, valor_repasse_profissional, professional_id, patient_name, booking_date')
+          .select('id, user_id, status, payment_status, notification_sent_at, valor_consulta, valor_repasse_profissional, professional_id, patient_name, patient_email, booking_date, booking_time')
           .eq('id', bookingId)
           .single();
 
@@ -704,6 +806,17 @@ serve(async (req: Request) => {
           // Falha aqui NÃO impede o webhook de retornar 200.
           // Controlado por variável de ambiente POST_PAYMENT_ORCHESTRATOR.
           if (newStatus === 'confirmed') {
+            if (existingBooking?.professional_id && existingBooking?.booking_date && existingBooking?.booking_time && existingBooking?.user_id) {
+              await supabase.from('bookings')
+                .update({ status: 'cancelled', updated_at: new Date().toISOString() })
+                .eq('professional_id', existingBooking.professional_id)
+                .eq('booking_date', existingBooking.booking_date)
+                .eq('booking_time', existingBooking.booking_time)
+                .eq('user_id', existingBooking.user_id)
+                .neq('id', bookingId)
+                .in('status', ['pending', 'pending_payment', 'awaiting_payment']);
+            }
+
             const orchestratorEnabled = (Deno.env.get('POST_PAYMENT_ORCHESTRATOR') || 'true').toLowerCase() !== 'false';
             if (orchestratorEnabled && !existingBooking.notification_sent_at) {
               console.log(`📨 Disparando post-payment-orchestrator para booking ${bookingId}...`);

@@ -109,18 +109,26 @@ class SupabaseClientWrapper {
   }
 
   cleanCorruptedData() {
-    // Limpeza simples e eficaz
-    Object.keys(localStorage).forEach(key => {
-      if (key.includes('supabase') || key.includes('sb-')) {
-        localStorage.removeItem(key);
-      }
-    });
+    // Limpeza simples e eficaz (tolerante a WebViews restritas onde storage pode lançar SecurityError)
+    try {
+      Object.keys(localStorage).forEach(key => {
+        if (key.includes('supabase') || key.includes('sb-')) {
+          localStorage.removeItem(key);
+        }
+      });
+    } catch {
+      // ignore storage errors
+    }
 
-    Object.keys(sessionStorage).forEach(key => {
-      if (key.includes('supabase') || key.includes('sb-')) {
-        sessionStorage.removeItem(key);
-      }
-    });
+    try {
+      Object.keys(sessionStorage).forEach(key => {
+        if (key.includes('supabase') || key.includes('sb-')) {
+          sessionStorage.removeItem(key);
+        }
+      });
+    } catch {
+      // ignore storage errors
+    }
 
     console.log('✅ Storage limpo');
   }

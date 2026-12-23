@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Cookie, Settings, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
+import analytics from '@/lib/analytics';
 
 /**
  * Banner de Consentimento de Cookies LGPD (Doxologos Saúde Mental)
@@ -20,8 +21,19 @@ const LgpdCookieBanner = () => {
     const savedConsent = localStorage.getItem('doxologos_cookie_consent');
     if (!savedConsent) {
       setIsVisible(true);
+      return;
+    }
+    try {
+      const parsed = JSON.parse(savedConsent);
+      analytics.updateConsentMode(parsed);
+    } catch {
+      // ignore malformed stored consent
     }
   }, []);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('doxologos:cookie-banner-change', { detail: { visible: isVisible } }));
+  }, [isVisible]);
 
   const handleAcceptAll = () => {
     const consent = {
@@ -31,6 +43,7 @@ const LgpdCookieBanner = () => {
       timestamp: new Date().toISOString(),
     };
     localStorage.setItem('doxologos_cookie_consent', JSON.stringify(consent));
+    analytics.updateConsentMode(consent);
     setIsVisible(false);
   };
 
@@ -42,6 +55,7 @@ const LgpdCookieBanner = () => {
       timestamp: new Date().toISOString(),
     };
     localStorage.setItem('doxologos_cookie_consent', JSON.stringify(consent));
+    analytics.updateConsentMode(consent);
     setIsVisible(false);
   };
 
@@ -52,6 +66,7 @@ const LgpdCookieBanner = () => {
       timestamp: new Date().toISOString(),
     };
     localStorage.setItem('doxologos_cookie_consent', JSON.stringify(consent));
+    analytics.updateConsentMode(consent);
     setIsVisible(false);
   };
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, Heart, CheckCircle, ArrowRight, ArrowLeft, Sparkles, MessageCircle, Gift, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { X, Heart, CheckCircle, ArrowRight, ArrowLeft, Sparkles, MessageCircle, Gift, ShieldCheck, Calendar } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +8,9 @@ import { useToast } from '@/components/ui/use-toast';
 import emailService from '@/lib/emailService';
 import { useEventTracking } from '@/hooks/useAnalytics';
 import { validateLeadData } from '@/lib/leadValidator';
+import { supabase } from '@/lib/customSupabaseClient';
+import analytics from '@/lib/analytics';
+import { CLINIC_CONTACT } from '@/constants/contact';
 
 const QUESTIONS = [
   {
@@ -154,7 +158,13 @@ const AnxietyGuideModal = ({ enabled = true }) => {
 
     setLoading(true);
     try {
-      trackEvent('lead_quiz_start', { name, email, phone });
+      trackEvent('lead_quiz_start', {
+        event_category: 'LeadMagnet',
+        source: 'anxiety_guide_modal',
+        has_name: Boolean(name.trim()),
+        has_email: Boolean(email.trim()),
+        has_phone: Boolean(phone.trim())
+      });
 
       // Notificação imediata para a equipe (Garante a captação antes mesmo das perguntas)
       const initialLeadHtml = `
@@ -195,7 +205,39 @@ const AnxietyGuideModal = ({ enabled = true }) => {
   const handleFinalizeQuiz = async () => {
     setLoading(true);
     try {
-      trackEvent('lead_quiz_complete', { name, email, phone });
+      const attribution = analytics.getAttributionParams();
+      trackEvent('lead_quiz_complete', {
+        event_category: 'LeadMagnet',
+        source: 'anxiety_guide_modal',
+        answered_questions: Object.values(answers).filter(Boolean).length
+      });
+      analytics.trackLeadCaptured({
+        source: 'anxiety_guide_quiz',
+        leadType: 'quiz'
+      });
+
+      // Persistir lead na tabela canônica public.leads (sem bloquear o fluxo caso RLS restrinja)
+      supabase
+        .from('leads')
+        .insert([
+          {
+            name: name.trim(),
+            email: email.trim().toLowerCase(),
+            phone: phone.trim(),
+            lead_magnet_type: 'anxiety_guide_quiz',
+            source_page: '/',
+            metadata: {
+              answers,
+              ...attribution
+            }
+          }
+        ])
+        .then(({ error: leadErr }) => {
+          if (leadErr) {
+            console.warn('[AnxietyGuideModal] Falha ao gravar lead no banco:', leadErr.message);
+          }
+        })
+        .catch(() => {});
 
       // Relatório tabulado limpo para planilha
       const tabulatedReportHtml = `
@@ -576,6 +618,14 @@ const AnxietyGuideModal = ({ enabled = true }) => {
                 </p>
 
                 <div className="pt-4 space-y-3">
+                  <Link
+                    to="/agendamento"
+                    onClick={handleClose}
+                    className="w-full inline-flex items-center justify-center gap-2 bg-[#1b3c37] hover:bg-[#132d29] text-[#f0ebe1] font-bold py-3 px-4 rounded-md transition-colors"
+                  >
+                    <Calendar className="w-4 h-4" /> Agendar Primeira Sessão
+                  </Link>
+
                   <Button
                     onClick={handleClose}
                     variant="outline"
@@ -585,9 +635,10 @@ const AnxietyGuideModal = ({ enabled = true }) => {
                   </Button>
 
                   <a
-                    href="https://wa.me/5511917287583?text=Ol%C3%A1%2C%20acabei%20de%20responder%20o%20quiz%20no%20site%20e%20gostaria%20de%20falar%20com%20a%20equipe!"
+                    href={`https://wa.me/${CLINIC_CONTACT.whatsappNumber}?text=Ol%C3%A1%2C%20acabei%20de%20responder%20o%20quiz%20no%20site%20e%20gostaria%20de%20falar%20com%20a%20equipe!`}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => analytics.trackWhatsAppClick({ label: 'anxiety_quiz_whatsapp', source: 'anxiety_guide_modal' })}
                     className="inline-flex items-center justify-center gap-2 text-sm font-bold text-[#1b3c37] hover:underline pt-2"
                   >
                     <MessageCircle className="w-4 h-4 text-green-600" /> Falar com a equipe no WhatsApp agora

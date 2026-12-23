@@ -4,6 +4,7 @@ import { Phone, Mail, MapPin, MessageCircle, Lock, AlertTriangle } from 'lucide-
 import { Button } from '@/components/ui/button';
 
 import { CLINIC_CONTACT } from '@/constants/contact';
+import analytics from '@/lib/analytics';
 
 const ContactSection = ({
   formData,
@@ -135,6 +136,7 @@ const ContactSection = ({
                 href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => analytics.trackWhatsAppClick({ label: 'contact_section_whatsapp', source: 'contact_section' })}
                 className="block w-full"
               >
                 <Button className="w-full bg-[#f0ebe1] text-[#1b3c37] hover:bg-white font-bold text-base py-6 rounded-xl transition-all shadow-sm">

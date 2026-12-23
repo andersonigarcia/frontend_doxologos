@@ -55,7 +55,7 @@ Deno.serve(async (req: Request) => {
     // ── 1. Buscar bookings pendentes há mais de PENDING_THRESHOLD_MINUTES ──
     const { data: pendingBookings, error: fetchErr } = await supabase
       .from('bookings')
-      .select('id, status, marketplace_payment_id, notification_sent_at, created_at, patient_name')
+      .select('id, status, marketplace_payment_id, package_id, booking_date, booking_time, notification_sent_at, created_at, patient_name')
       .in('status', ['pending_payment', 'awaiting_payment'])
       .is('notification_sent_at', null)
       .lt('created_at', thresholdDate)
@@ -69,58 +69,86 @@ Deno.serve(async (req: Request) => {
 
     console.log(`[Reconcile] ${pendingBookings?.length || 0} booking(s) pendente(s) encontrado(s).`);
 
-    if (!pendingBookings || pendingBookings.length === 0) {
-      return new Response(
-        JSON.stringify({ success: true, processed: 0, message: 'Nenhum booking pendente encontrado.' }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    if (pendingBookings && pendingBookings.length > 0) {
+      // ── 2. Para cada booking pendente, verificar status no MP ──────────────
+      for (const booking of pendingBookings) {
+        const result: any = { booking_id: booking.id, patient: booking.patient_name, action: 'none' };
 
-    // ── 2. Para cada booking pendente, verificar status no MP ──────────────
-    for (const booking of pendingBookings) {
-      const result: any = { booking_id: booking.id, patient: booking.patient_name, action: 'none' };
+        try {
+          // Se não tem mp_payment_id ainda, procurar na tabela payments ou no pacote vinculado
+          let mpPaymentId = booking.marketplace_payment_id;
 
-      try {
-        // Se não tem mp_payment_id ainda, procurar na tabela payments
-        let mpPaymentId = booking.marketplace_payment_id;
+          if (!mpPaymentId && booking.package_id) {
+            const { data: pkg } = await supabase
+              .from('packages')
+              .select('marketplace_payment_id')
+              .eq('id', booking.package_id)
+              .maybeSingle();
 
-        if (!mpPaymentId) {
-          const { data: payment } = await supabase
-            .from('payments')
-            .select('mp_payment_id, status')
-            .eq('booking_id', booking.id)
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .maybeSingle();
-
-          if (payment?.mp_payment_id) {
-            mpPaymentId = payment.mp_payment_id;
-            console.log(`[Reconcile] Booking ${booking.id}: mp_payment_id encontrado na tabela payments: ${mpPaymentId}`);
+            if (pkg?.marketplace_payment_id) {
+              mpPaymentId = pkg.marketplace_payment_id;
+              console.log(`[Reconcile] Booking ${booking.id}: mp_payment_id encontrado no pacote ${booking.package_id}: ${mpPaymentId}`);
+            }
           }
-        }
 
-        if (!mpPaymentId) {
-          // Sem pagamento vinculado — pode ser booking órfão
-          const minutesPending = Math.round((Date.now() - new Date(booking.created_at).getTime()) / 60000);
-          result.action = 'no_payment_id';
-          result.minutes_pending = minutesPending;
+          if (!mpPaymentId) {
+            const { data: payment } = await supabase
+              .from('payments')
+              .select('mp_payment_id, status')
+              .eq('booking_id', booking.id)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle();
 
-          if (minutesPending > 60) {
-            // Mais de 1h sem pagamento — criar alerta admin
-            await supabase.from('notifications').insert([{
-              user_id: null,
-              type: 'system:booking_alert',
-              title: '⚠️ Booking órfão sem pagamento',
-              message: `Booking #${booking.id} (${booking.patient_name}) está em '${booking.status}' há ${minutesPending} minutos sem mp_payment_id vinculado.`,
-              link: `/admin?tab=bookings&booking_id=${booking.id}`,
-              metadata: { booking_id: booking.id, minutes_pending: minutesPending }
-            }]).catch((e: any) => console.error('[Reconcile] Falha ao criar alerta:', e));
-
-            result.action = 'admin_alerted';
+            if (payment?.mp_payment_id) {
+              mpPaymentId = payment.mp_payment_id;
+              console.log(`[Reconcile] Booking ${booking.id}: mp_payment_id encontrado na tabela payments: ${mpPaymentId}`);
+            }
           }
-          results.push(result);
-          continue;
-        }
+
+          if (!mpPaymentId) {
+            // Sem pagamento vinculado — expirar e cancelar após a janela de reserva (15/30/60 min)
+            const createdAtMs = new Date(booking.created_at).getTime();
+            const minutesPending = Math.round((Date.now() - createdAtMs) / 60000);
+            let allowedWindowMinutes = 60;
+            if (booking.booking_date) {
+              let bTime = booking.booking_time || '00:00';
+              if (bTime.length === 5) bTime += ':00';
+              const bookingMs = new Date(`${booking.booking_date}T${bTime}`).getTime();
+              if (!Number.isNaN(bookingMs)) {
+                const leadTimeMs = bookingMs - createdAtMs;
+                if (leadTimeMs < 3 * 60 * 60 * 1000) {
+                  allowedWindowMinutes = 15;
+                } else if (leadTimeMs < 24 * 60 * 60 * 1000) {
+                  allowedWindowMinutes = 30;
+                }
+              }
+            }
+
+            result.action = 'no_payment_id';
+            result.minutes_pending = minutesPending;
+
+            if (minutesPending >= allowedWindowMinutes) {
+              const { error: cancelOrphanErr } = await supabase
+                .from('bookings')
+                .update({
+                  status: 'cancelled',
+                  updated_at: new Date().toISOString()
+                })
+                .eq('id', booking.id)
+                .in('status', ['pending_payment', 'awaiting_payment']);
+
+              if (cancelOrphanErr) {
+                console.error(`[Reconcile] Erro ao cancelar booking órfão ${booking.id}:`, cancelOrphanErr);
+                result.action = 'orphan_cancel_failed';
+              } else {
+                console.log(`[Reconcile] 🧹 Booking órfão ${booking.id} (${minutesPending}min >= ${allowedWindowMinutes}min) cancelado automaticamente.`);
+                result.action = 'cancelled_expired_orphan';
+              }
+            }
+            results.push(result);
+            continue;
+          }
 
         // ── 3. Double-check na API do MP ─────────────────────────────────
         console.log(`[Reconcile] Verificando MP para booking ${booking.id}, payment ${mpPaymentId}...`);
@@ -208,6 +236,41 @@ Deno.serve(async (req: Request) => {
       }
 
       results.push(result);
+    }
+    } // end if (pendingBookings && pendingBookings.length > 0)
+
+    // ── 5. Safety net de notificações: bookings confirmados sem notificação ─
+    const orchestratorEnabled = (Deno.env.get('POST_PAYMENT_ORCHESTRATOR') || 'true').toLowerCase() !== 'false';
+    if (orchestratorEnabled) {
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const { data: unnotifiedConfirmed } = await supabase
+        .from('bookings')
+        .select('id, patient_name')
+        .in('status', ['confirmed', 'paid'])
+        .is('notification_sent_at', null)
+        .gte('created_at', sevenDaysAgo)
+        .order('created_at', { ascending: true })
+        .limit(BATCH_LIMIT);
+
+      for (const confirmedBooking of (unnotifiedConfirmed || [])) {
+        try {
+          const { error: orchErr } = await supabase.functions.invoke('post-payment-orchestrator', {
+            body: { booking_id: confirmedBooking.id }
+          });
+          results.push({
+            booking_id: confirmedBooking.id,
+            patient: confirmedBooking.patient_name,
+            action: orchErr ? 'confirmed_notification_retry_failed' : 'confirmed_notification_recovered'
+          });
+        } catch (orchEx: any) {
+          results.push({
+            booking_id: confirmedBooking.id,
+            patient: confirmedBooking.patient_name,
+            action: 'confirmed_notification_exception',
+            error: orchEx.message
+          });
+        }
+      }
     }
 
     console.log(`[Reconcile] Concluído. ${results.length} booking(s) processado(s).`);

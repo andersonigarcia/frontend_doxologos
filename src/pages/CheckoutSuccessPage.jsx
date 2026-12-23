@@ -79,8 +79,7 @@ const CheckoutSuccessPage = () => {
                                     service:services(name, price, duration_minutes)
                                 `)
                                 .eq('package_id', pkgData.id)
-                                .order('booking_date', { ascending: true })
-                                .limit(1);
+                                .order('booking_date', { ascending: true });
 
                             const firstChild = childBookings?.[0];
                             resolvedItem = {
@@ -88,13 +87,15 @@ const CheckoutSuccessPage = () => {
                                 professional_id: pkgData.professional_id,
                                 professional: pkgData.professional || firstChild?.professional,
                                 booking_date: firstChild?.booking_date || pkgData.created_at,
-                                booking_time: firstChild?.booking_time || 'Multiplas sessões',
+                                booking_time: firstChild?.booking_time || 'Múltiplas sessões',
                                 service: {
                                     name: `Pacote (${pkgData.total_sessions} sessões)`,
                                     price: pkgData.gross_amount
                                 },
                                 isPackage: true,
                                 totalSessions: pkgData.total_sessions,
+                                childBookings: childBookings || [],
+                                primaryBookingId: firstChild?.id || null,
                                 zoom_link: firstChild?.zoom_link,
                                 meeting_link: firstChild?.meeting_link
                             };
@@ -300,13 +301,41 @@ const CheckoutSuccessPage = () => {
                                                 <p className="text-sm text-emerald-50 mb-3">
                                                     Sua consulta acontecerá em ambiente seguro da plataforma. Acesse no dia e horário marcados.
                                                 </p>
-                                                <Link
-                                                    to={`/sala-espera/${booking.id}`}
-                                                    className="inline-flex items-center bg-[#f0ebe1] text-[#1b3c37] px-4 py-2 rounded-lg font-semibold hover:bg-white transition-colors shadow-sm"
-                                                >
-                                                    Acessar Sala Virtual
-                                                    <ArrowRight className="w-4 h-4 ml-2" />
-                                                </Link>
+                                                {booking.isPackage && Array.isArray(booking.childBookings) && booking.childBookings.length > 0 ? (
+                                                    <div className="space-y-2">
+                                                        {booking.childBookings.map((child, idx) => (
+                                                            <div
+                                                                key={child.id}
+                                                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/10 rounded-lg px-3 py-2 text-sm"
+                                                            >
+                                                                <span>
+                                                                    Sessão {idx + 1}:{' '}
+                                                                    <strong>
+                                                                        {child.booking_date
+                                                                            ? new Date(`${child.booking_date}T00:00:00`).toLocaleDateString('pt-BR')
+                                                                            : 'Data'}{' '}
+                                                                        às {child.booking_time?.slice(0, 5)}
+                                                                    </strong>
+                                                                </span>
+                                                                <Link
+                                                                    to={`/sala-espera/${child.id}`}
+                                                                    className="inline-flex items-center justify-center bg-[#f0ebe1] text-[#1b3c37] px-3 py-1.5 rounded-md font-semibold hover:bg-white transition-colors shadow-sm text-xs"
+                                                                >
+                                                                    Acessar Sala Virtual
+                                                                    <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                                                                </Link>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                ) : !booking.isEvent && (booking.primaryBookingId || !booking.isPackage) ? (
+                                                    <Link
+                                                        to={`/sala-espera/${booking.primaryBookingId || booking.id}`}
+                                                        className="inline-flex items-center bg-[#f0ebe1] text-[#1b3c37] px-4 py-2 rounded-lg font-semibold hover:bg-white transition-colors shadow-sm"
+                                                    >
+                                                        Acessar Sala Virtual
+                                                        <ArrowRight className="w-4 h-4 ml-2" />
+                                                    </Link>
+                                                ) : null}
                                             </div>
                                         </div>
                                     </motion.div>
